@@ -1692,14 +1692,14 @@
   (function travellingAstronaut() {
     const heroEl = document.querySelector(".hero");
     if (!heroEl || reduce) return;
-    const poses = window.__astroPoses || {};
+    const posesNow = function () { return window.__astroPoses || {}; };
     const shell = document.createElement("div");
     shell.className = "astroside";
     shell.setAttribute("aria-hidden", "true");
     const img = document.createElement("img");
     img.alt = "";
     img.setAttribute("draggable", "false");
-    img.src = poses.stand || "";
+    img.src = (posesNow().stand) || "";
     shell.appendChild(img);
     document.body.appendChild(shell);
 
@@ -1714,7 +1714,7 @@
     };
     const setPose = (i) => {
       const key = order[((i % order.length) + order.length) % order.length];
-      const src = poses[key];
+      const src = posesNow()[key];
       if (!src) return;
       img.style.opacity = "0";
       setTimeout(function () { img.src = src; img.style.opacity = "1"; }, 180);
