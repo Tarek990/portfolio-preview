@@ -687,7 +687,7 @@
   }
   .portrait img{ pointer-events:none; }
 
-  .idcard{ position:absolute; top:0; left:0; width:236px; padding:14px 16px 15px; border-radius:16px;
+  .idcard{ position:absolute; top:0; left:0; width:288px; padding:14px 16px 15px; border-radius:16px;
     background:linear-gradient(150deg,rgba(24,26,20,.96),rgba(14,15,12,.96));
     border:1px solid rgba(200,255,61,.35); box-shadow:0 18px 40px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.4) inset;
     cursor:grab; touch-action:none; z-index:5; will-change:transform;
@@ -699,9 +699,9 @@
   .idcard__body b{ font-size:14px; letter-spacing:-.01em; color:#f4f4f0; }
   .idcard__body span{ font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:rgba(244,244,240,.55);
     font-family:"JetBrains Mono",monospace; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .idcard__body em{ font-style:normal; font-size:11px; color:rgba(200,255,61,.85); font-family:"JetBrains Mono",monospace;
+  .idcard__body em{ font-style:normal; font-size:10.5px; color:rgba(200,255,61,.85); font-family:"JetBrains Mono",monospace;
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .idcard__hint{ position:absolute; right:10px; bottom:8px; font-family:"JetBrains Mono",monospace;
+  .idcard__hint{ position:absolute; right:10px; top:8px; font-family:"JetBrains Mono",monospace;
     font-size:8px; letter-spacing:.12em; text-transform:uppercase; color:rgba(244,244,240,.4); }
   .idcard.is-known .idcard__hint{ display:none; }
 
@@ -735,7 +735,7 @@
     font-size:11px; letter-spacing:.12em; text-transform:uppercase; padding:10px 16px; border-radius:999px;
     opacity:0; transition:opacity .3s ease, transform .3s ease; pointer-events:none; }
   .toy__toast.is-on{ opacity:1; transform:translate(-50%,0); }
-  @media (max-width:720px){ .toy__pad{ flex:1 1 100%; } .idcard{ width:206px; padding:12px 14px; } }
+  @media (max-width:720px){ .toy__pad{ flex:1 1 100%; } .idcard{ width:250px; padding:12px 14px; } }
   @media (prefers-reduced-motion:reduce){ .toy{ opacity:1; transform:none; } }
   `;
   document.head.appendChild(css);
@@ -986,8 +986,8 @@
 
     const dock = () => {
       const w = hero.clientWidth, h = hero.clientHeight;
-      const left = w < 760 ? Math.max(14, w * 0.5 - 103) : Math.max(24, w * 0.52);
-      const top = Math.min(h * 0.58, h - 160);
+      const left = w < 760 ? Math.max(14, w * 0.5 - 125) : Math.max(24, w * 0.055);
+      const top = Math.min(h * 0.7, h - 150);
       card.style.left = left + "px";
       card.style.top = top + "px";
       paint();
