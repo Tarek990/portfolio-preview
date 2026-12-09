@@ -2066,6 +2066,21 @@ div[id="top"] {
   color: #f8f3e8;
 }
 
+/* ---------- v56: on phones the hero planet must not touch the open-to-work pill ---------- */
+@media (max-width: 560px) {
+  .bigplanet {
+    display: none !important;
+  }
+
+  .hero__bg .blob {
+    opacity: 0.45;
+  }
+
+  .skillsball span {
+    font-size: 11px !important;
+  }
+}
+
 /* ---------- the email must read as one unbroken string ---------- */
 a[href^="mailto:"] {
   letter-spacing: 0 !important;
