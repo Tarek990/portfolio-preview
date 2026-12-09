@@ -152,7 +152,159 @@
     });
   }
 
-  /* ---------------- custom cursor ---------------- */
+  /* ---------------- one bar: the nav contracts onto the logo ---------------- */
+(() => {
+  const nav = document.getElementById("nav");
+  if (!nav) return;
+  let inner = nav.querySelector(".nav__inner");
+  if (!inner) {
+    inner = document.createElement("div");
+    inner.className = "nav__inner";
+    while (nav.firstChild) inner.appendChild(nav.firstChild);
+    nav.appendChild(inner);
+  }
+  const logo = nav.querySelector(".nav__logo");
+  let lastY = window.scrollY;
+  logo &&
+    logo.addEventListener(
+      "click",
+      (e) => {
+        if (nav.classList.contains("is-shrunk")) {
+          e.preventDefault();
+          e.stopPropagation();
+          nav.classList.remove("is-shrunk");
+        }
+      },
+      true
+    );
+  window.addEventListener(
+    "scroll",
+    () => {
+      const y = window.scrollY;
+      const dy = y - lastY;
+      if (y <= 160) nav.classList.remove("is-shrunk");
+      else if (dy > 6) nav.classList.add("is-shrunk");
+      else if (dy < -6) nav.classList.remove("is-shrunk");
+      lastY = y;
+    },
+    { passive: true }
+  );
+})();
+
+/* ---------------- projects open in place ---------------- */
+(() => {
+  const work = document.getElementById("work");
+  if (!work) return;
+  const stage = work.querySelector(".planets-stage");
+  const planets = stage ? Array.from(stage.querySelectorAll(".planet")) : [];
+  const cards = Array.from(work.querySelectorAll(".project"));
+  if (!planets.length || !cards.length) return;
+
+  const clean = (s) => (s || "").replace(/\s+/g, " ").trim();
+  const data = planets.map((p, i) => {
+    const name = clean((p.querySelector(".planet__name") || {}).textContent);
+    const card =
+      cards.find((c) => clean((c.querySelector("h3") || {}).textContent).toLowerCase() === name.toLowerCase()) ||
+      cards[i];
+    const img = card && card.querySelector("img");
+    const link = card && card.querySelector("a[href]");
+    const desc = card && (card.querySelector(".project__body p") || card.querySelector("p"));
+    const tags = card ? Array.from(card.querySelectorAll(".tags li")).map((li) => clean(li.textContent)) : [];
+    return {
+      name: name || "Project",
+      img: img ? img.getAttribute("src") : "",
+      href: link ? link.href : "",
+      desc: clean(desc ? desc.textContent : ""),
+      tags: tags.filter(Boolean).slice(0, 5),
+      mid: (p.style.getPropertyValue("--p-mid") || "#f4b860").trim(),
+    };
+  });
+
+  work.classList.add("work--modal");
+
+  const modal = document.createElement("div");
+  modal.className = "projmodal";
+  modal.setAttribute("role", "dialog");
+  modal.setAttribute("aria-modal", "true");
+  modal.setAttribute("aria-label", "Selected work");
+  modal.innerHTML =
+    '<div class="projmodal__panel" role="document">' +
+    '<button class="projmodal__close" type="button" aria-label="Close project">&times;</button>' +
+    '<div class="projmodal__art"><span class="projmodal__glyph" aria-hidden="true"></span><img alt="" /></div>' +
+    '<div class="projmodal__body">' +
+    '<p class="projmodal__label">Selected work</p>' +
+    '<h3 class="projmodal__title"></h3>' +
+    '<p class="projmodal__desc"></p>' +
+    '<ul class="projmodal__tags"></ul>' +
+    '<a class="projmodal__visit" target="_blank" rel="noopener"><span>Visit site</span><i>&rarr;</i></a>' +
+    "</div>" +
+    "</div>";
+  document.body.appendChild(modal);
+
+  const panel = modal.querySelector(".projmodal__panel");
+  const imgEl = modal.querySelector(".projmodal__art img");
+  const glyph = modal.querySelector(".projmodal__glyph");
+  const titleEl = modal.querySelector(".projmodal__title");
+  const descEl = modal.querySelector(".projmodal__desc");
+  const tagsEl = modal.querySelector(".projmodal__tags");
+  const visitEl = modal.querySelector(".projmodal__visit");
+  const closeEl = modal.querySelector(".projmodal__close");
+  let lastFocus = null;
+
+  const open = (i) => {
+    const d = data[i];
+    if (!d) return;
+    lastFocus = document.activeElement;
+    titleEl.textContent = d.name;
+    descEl.textContent = d.desc;
+    tagsEl.innerHTML = d.tags.map((t) => "<li>" + t + "</li>").join("");
+    if (d.img) {
+      imgEl.src = d.img;
+      imgEl.style.display = "block";
+    } else {
+      imgEl.removeAttribute("src");
+      imgEl.style.display = "none";
+    }
+    glyph.style.setProperty("--g", d.mid);
+    visitEl.href = d.href || "#";
+    visitEl.style.display = d.href ? "inline-flex" : "none";
+    modal.classList.add("is-open");
+    document.documentElement.classList.add("is-locked");
+    panel.scrollTop = 0;
+    closeEl.focus({ preventScroll: true });
+  };
+  const close = () => {
+    modal.classList.remove("is-open");
+    document.documentElement.classList.remove("is-locked");
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  };
+
+  stage.addEventListener(
+    "click",
+    (e) => {
+      const p = e.target.closest(".planet");
+      if (!p) return;
+      e.preventDefault();
+      e.stopPropagation();
+      planets.forEach((x) => {
+        const on = x === p;
+        x.classList.toggle("is-active", on);
+        x.setAttribute("aria-pressed", String(on));
+      });
+      open(planets.indexOf(p));
+    },
+    true
+  );
+  closeEl.addEventListener("click", close);
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) close();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && modal.classList.contains("is-open")) close();
+  });
+})();
+
+/* ---------------- custom cursor ---------------- */
   const cursor = document.getElementById("cursor");
   if (cursor && fine && !reduce) {
     const dot = cursor.querySelector(".cursor__dot");
