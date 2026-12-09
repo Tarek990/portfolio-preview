@@ -316,6 +316,7 @@ html[data-theme="light"][dir="rtl"] .course__list li {
   unicode-bidi: isolate;
 }
 
+
 /* --- light theme: controls and arrows that kept dark ink on dark chips --- */
 html[data-theme="light"] .pstage__arrow{color:#f6f1e7;border-color:rgba(58,40,22,.35)}
 html[data-theme="light"] .pstage__arrow:hover{color:#ffd79a}
@@ -323,3 +324,5 @@ html[data-theme="light"] .planet.is-active{color:#f6f1e7}
 html[data-theme="light"] .link-more{color:#8a5411}
 html[data-theme="light"] .link-more:hover{color:#6d3f0b}
 html[data-theme="light"] .pstage__visit{color:#8a5411}
+html[data-theme="light"] .doodle{color:#a96a15;opacity:.85}
+html[data-theme="light"] .doodle path,html[data-theme="light"] .doodle line,html[data-theme="light"] .doodle circle{stroke:currentColor}
