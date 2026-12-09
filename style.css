@@ -2410,6 +2410,9 @@ html.is-locked {
 }
 
 /* ---------- projects: one stage, a rail that grows with the list ---------- */
+.work--stage .planet-panel {
+  display: none !important;
+}
 .work--stage .project {
   display: none !important;
 }
