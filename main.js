@@ -1197,8 +1197,8 @@
             <defs>
               <radialGradient id="pg" cx="36%" cy="30%" r="76%">
                 <stop offset="0" stop-color="#d9c9ff"/>
-                <stop offset=".5" stop-color="#9ee22a"/>
-                <stop offset="1" stop-color="#2f5d12"/>
+                <stop offset=".5" stop-color="#a78bfa"/>
+                <stop offset="1" stop-color="#3b2a6b"/>
               </radialGradient>
             </defs>
           </svg>
