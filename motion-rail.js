@@ -88,11 +88,12 @@ function __stepperInit() {
     if (!centers.length) measure();
     var want = (centers[i0] || 0) + ((centers[i1] || 0) - (centers[i0] || 0)) * t;
     var x = stage.clientWidth / 2 - want;
-    var firstC = centers[0], lastC = centers[centers.length - 1];
-    var lo = stage.clientWidth - (lastC + halfW);
-    var hi = -firstC + halfW;
-    if (lo > hi) { x = (lo + hi) / 2; }
-    else x = Math.min(Math.max(x, lo), hi);
+    track.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)';
+    var sr = stage.getBoundingClientRect();
+    var fr = planets[0].getBoundingClientRect();
+    var lr2 = planets[planets.length - 1].getBoundingClientRect();
+    if (lr2.right > sr.right + 0.5) x -= (lr2.right - sr.right);
+    else if (fr.left < sr.left - 0.5) x += (sr.left - fr.left);
     track.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)';
     fill.style.width = (p * 100).toFixed(1) + '%';
     var idx = Math.round(frac);
