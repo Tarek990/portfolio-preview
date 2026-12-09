@@ -1650,6 +1650,67 @@
     }, { threshold: 0.1 }).observe(hero);
   }
 
+  /* ---------------- the astronaut who travels down with him ---------------- */
+  (function travellingAstronaut() {
+    const heroEl = document.querySelector(".hero");
+    if (!heroEl || reduce) return;
+    const posesNow = function () { return window.__astroPoses || {}; };
+    const shell = document.createElement("div");
+    shell.className = "astroside";
+    shell.setAttribute("aria-hidden", "true");
+    const img = document.createElement("img");
+    img.alt = "";
+    img.setAttribute("draggable", "false");
+    img.src = (posesNow().stand) || "";
+    shell.appendChild(img);
+    document.body.appendChild(shell);
+    const secs = [].slice.call(document.querySelectorAll(".section"));
+    const order = ["stand", "visor", "float"];
+    let active = -1, parkY = 0, y = 0, drift = 0, lastY = window.scrollY, raf = null;
+    const parkFor = (sec) => {
+      const r = sec.getBoundingClientRect();
+      const vh = window.innerHeight;
+      return Math.max(110, Math.min(vh - 190, r.top + Math.min(160, r.height * 0.32)));
+    };
+    const setPose = (i) => {
+      const key = order[((i % order.length) + order.length) % order.length];
+      const src = posesNow()[key];
+      if (!src) return;
+      img.style.opacity = "0";
+      setTimeout(function () { img.src = src; img.style.opacity = "1"; }, 180);
+    };
+    const paint = () => {
+      raf = null;
+      const vh = window.innerHeight;
+      const mid = vh * 0.55;
+      let idx = -1;
+      for (let i = 0; i < secs.length; i++) {
+        if (secs[i].getBoundingClientRect().top <= mid) idx = i;
+      }
+      shell.classList.toggle("is-on", window.scrollY > heroEl.clientHeight * 0.55);
+      if (idx !== active && idx >= 0) {
+        active = idx;
+        setPose(idx);
+        parkY = parkFor(secs[idx]);
+      }
+      if (idx >= 0) parkY += (parkFor(secs[idx]) - parkY) * 0.12;
+      const v = Math.max(-120, Math.min(120, window.scrollY - lastY));
+      lastY = window.scrollY;
+      drift = Math.max(-46, Math.min(46, drift * 0.82 + v * 0.55));
+      y += (parkY - y) * 0.08;
+      shell.style.transform = `translate3d(0,${(y + drift).toFixed(1)}px,0) rotate(${(drift * 0.16).toFixed(1)}deg)`;
+      if (Math.abs(drift) > 0.6 || Math.abs(parkY - y) > 0.6) kick();
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(paint); };
+    window.addEventListener("scroll", kick, { passive: true });
+    window.addEventListener("resize", kick);
+    setTimeout(function () {
+      const first = secs[1] || secs[0];
+      if (first) { parkY = parkFor(first); y = parkY; }
+      paint();
+    }, 400);
+  })();
+
   /* ---------------- skills ball, inside the stack section ---------------- */
   const stack = document.querySelector("#stack");
   const WORDS = ["React", "Next.js", "TypeScript", "JavaScript", "Tailwind", "Redux", "REST APIs", "Git"];
