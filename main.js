@@ -1,0 +1,624 @@
+/* =========================================================
+   Tarek Eltohamy — portfolio behaviour
+   vanilla only: reveals, tilt, marquee, counters, 3D globe
+   ========================================================= */
+(() => {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  /* ---------------- split text ---------------- */
+  const splitTargets = document.querySelectorAll("[data-split]");
+  splitTargets.forEach((el) => {
+    const words = el.textContent.trim().split(/\s+/);
+    el.textContent = "";
+    words.forEach((w, i) => {
+      const wrap = document.createElement("span");
+      wrap.className = "word";
+      const inner = document.createElement("i");
+      inner.textContent = w;
+      wrap.appendChild(inner);
+      wrap.style.setProperty("--d", `${i * 70}ms`);
+      el.appendChild(wrap);
+      if (i < words.length - 1) el.appendChild(document.createTextNode(" "));
+    });
+  });
+
+  /* ---------------- reveal on scroll ---------------- */
+  const revealEls = document.querySelectorAll(
+    "[data-reveal], [data-split], [data-split-lines]"
+  );
+  const revealObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        if (el.hasAttribute("data-split")) {
+          el.querySelectorAll(".word").forEach((w, i) => {
+            w.style.setProperty("--d", `${i * 70}ms`);
+            requestAnimationFrame(() => w.classList.add("is-in"));
+          });
+        } else if (el.hasAttribute("data-split-lines")) {
+          const words = el.textContent.trim().split(/\s+/);
+          el.textContent = "";
+          words.forEach((w, i) => {
+            const wrap = document.createElement("span");
+            wrap.className = "word";
+            const inner = document.createElement("i");
+            inner.textContent = w;
+            wrap.appendChild(inner);
+            wrap.style.setProperty("--d", `${i * 26}ms`);
+            el.appendChild(wrap);
+            el.appendChild(document.createTextNode(" "));
+            requestAnimationFrame(() => wrap.classList.add("is-in"));
+          });
+        } else {
+          el.classList.add("is-in");
+        }
+        revealObserver.unobserve(el);
+      });
+    },
+    { rootMargin: "0px 0px -12% 0px", threshold: 0.12 }
+  );
+  revealEls.forEach((el) => revealObserver.observe(el));
+
+  /* ---------------- nav ---------------- */
+  const nav = document.getElementById("nav");
+  const burger = document.getElementById("navBurger");
+  const navLinks = document.getElementById("navLinks");
+  let lastY = window.scrollY;
+
+  burger?.addEventListener("click", () => {
+    const open = navLinks.classList.toggle("is-open");
+    burger.setAttribute("aria-expanded", String(open));
+  });
+  navLinks?.querySelectorAll("a").forEach((a) =>
+    a.addEventListener("click", () => {
+      navLinks.classList.remove("is-open");
+      burger?.setAttribute("aria-expanded", "false");
+    })
+  );
+
+  /* ---------------- scroll progress + nav state ---------------- */
+  const progress = document.getElementById("scrollProgress");
+  const onScroll = () => {
+    const y = window.scrollY;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    if (progress) progress.style.width = `${max > 0 ? (y / max) * 100 : 0}%`;
+
+    nav?.classList.toggle("is-scrolled", y > 24);
+    if (nav) {
+      if (y > lastY && y > 240) nav.classList.add("is-hidden");
+      else nav.classList.remove("is-hidden");
+    }
+    lastY = y;
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+
+  /* ---------------- scroll spy ---------------- */
+  const spyLinks = [...document.querySelectorAll("[data-spy]")];
+  if (spyLinks.length) {
+    const spy = () => {
+      const y = window.scrollY + window.innerHeight * 0.35;
+      let current = null;
+      spyLinks.forEach((link) => {
+        const sec = document.getElementById(link.dataset.spy);
+        if (sec && sec.offsetTop <= y) current = link;
+      });
+      spyLinks.forEach((l) => l.classList.toggle("is-active", l === current));
+    };
+    window.addEventListener("scroll", spy, { passive: true });
+    spy();
+  }
+
+  /* ---------------- cursor light ---------------- */
+  const light = document.getElementById("cursorLight");
+  if (light && fine && !reduce) {
+    let tx = window.innerWidth / 2;
+    let ty = window.innerHeight / 2;
+    let cx = tx;
+    let cy = ty;
+    window.addEventListener(
+      "pointermove",
+      (e) => {
+        tx = e.clientX;
+        ty = e.clientY;
+        light.style.opacity = "1";
+      },
+      { passive: true }
+    );
+    const loop = () => {
+      cx += (tx - cx) * 0.09;
+      cy += (ty - cy) * 0.09;
+      light.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+      requestAnimationFrame(loop);
+    };
+    loop();
+  }
+
+  /* ---------------- magnetic buttons ---------------- */
+  if (fine && !reduce) {
+    document.querySelectorAll("[data-magnetic]").forEach((el) => {
+      el.addEventListener("pointermove", (e) => {
+        const r = el.getBoundingClientRect();
+        const dx = (e.clientX - (r.left + r.width / 2)) / r.width;
+        const dy = (e.clientY - (r.top + r.height / 2)) / r.height;
+        el.style.transform = `translate(${dx * 10}px, ${dy * 8}px)`;
+      });
+      el.addEventListener("pointerleave", () => {
+        el.style.transform = "";
+      });
+    });
+  }
+
+  /* ---------------- custom cursor ---------------- */
+  const cursor = document.getElementById("cursor");
+  if (cursor && fine && !reduce) {
+    const dot = cursor.querySelector(".cursor__dot");
+    const ring = cursor.querySelector(".cursor__ring");
+    const label = cursor.querySelector(".cursor__label");
+    let mx = window.innerWidth / 2;
+    let my = window.innerHeight / 2;
+    let rx = mx;
+    let ry = my;
+
+    window.addEventListener(
+      "pointermove",
+      (e) => {
+        mx = e.clientX;
+        my = e.clientY;
+        cursor.classList.add("is-on");
+        dot.style.transform = `translate3d(${mx}px, ${my}px, 0)`;
+      },
+      { passive: true }
+    );
+
+    const tick = () => {
+      rx += (mx - rx) * 0.16;
+      ry += (my - ry) * 0.16;
+      ring.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
+      requestAnimationFrame(tick);
+    };
+    tick();
+
+    const hoverables = document.querySelectorAll(
+      "a, button, [data-cursor], .skill, .project__link"
+    );
+    hoverables.forEach((el) => {
+      el.addEventListener("pointerenter", () => {
+        const text = el.dataset.cursor;
+        if (text) {
+          label.textContent = text;
+          cursor.classList.add("is-hover");
+        } else {
+          cursor.classList.remove("is-hover");
+          cursor.classList.add("is-link");
+        }
+      });
+      el.addEventListener("pointerleave", () => {
+        cursor.classList.remove("is-hover", "is-link");
+      });
+    });
+
+    document.addEventListener("pointerleave", () => cursor.classList.remove("is-on"));
+  }
+
+  /* ---------------- spotlight inside project media ---------------- */
+  if (fine && !reduce) {
+    document.querySelectorAll(".project__media").forEach((media) => {
+      media.addEventListener("pointermove", (e) => {
+        const r = media.getBoundingClientRect();
+        media.style.setProperty("--mx", `${((e.clientX - r.left) / r.width) * 100}%`);
+        media.style.setProperty("--my", `${((e.clientY - r.top) / r.height) * 100}%`);
+      });
+    });
+  }
+
+  /* ---------------- hero parallax ---------------- */
+  if (fine && !reduce) {
+    const hero = document.getElementById("hero");
+    const portrait = document.getElementById("portrait");
+    const layers = document.querySelectorAll("[data-parallax]");
+    if (hero && portrait) {
+      let tx = 0;
+      let ty = 0;
+      let cx = 0;
+      let cy = 0;
+      hero.addEventListener(
+        "pointermove",
+        (e) => {
+          const r = hero.getBoundingClientRect();
+          tx = (e.clientX - r.left) / r.width - 0.5;
+          ty = (e.clientY - r.top) / r.height - 0.5;
+        },
+        { passive: true }
+      );
+      const loop = () => {
+        cx += (tx - cx) * 0.06;
+        cy += (ty - cy) * 0.06;
+        portrait.style.transform = `translate3d(${cx * 14}px, ${cy * 12}px, 0)`;
+        layers.forEach((l) => {
+          const k = Number(l.dataset.parallax) || 1;
+          l.style.translate = `${cx * k * 8}px ${cy * k * 8}px`;
+        });
+        requestAnimationFrame(loop);
+      };
+      loop();
+    }
+  }
+
+  /* ---------------- 3D tilt ---------------- */
+  if (fine && !reduce) {
+    document.querySelectorAll("[data-tilt]").forEach((el) => {
+      const depthEls = el.querySelectorAll("[data-depth]");
+      el.addEventListener("pointermove", (e) => {
+        const r = el.getBoundingClientRect();
+        const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+        const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+        el.style.transform = `perspective(900px) rotateY(${dx * 7}deg) rotateX(${
+          -dy * 7
+        }deg) translateZ(0)`;
+        depthEls.forEach((d) => {
+          const k = Number(d.dataset.depth) || 20;
+          d.style.transform = `translate3d(${dx * k}px, ${dy * k}px, 0)`;
+        });
+      });
+      el.addEventListener("pointerleave", () => {
+        el.style.transform = "";
+        depthEls.forEach((d) => (d.style.transform = ""));
+      });
+    });
+  }
+
+  /* ---------------- counters ---------------- */
+  const counters = document.querySelectorAll("[data-count]");
+  const countObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        const target = Number(el.dataset.count);
+        const suffix = el.dataset.suffix || "";
+        if (reduce) {
+          el.textContent = target + suffix;
+          countObserver.unobserve(el);
+          return;
+        }
+        const start = performance.now();
+        const dur = 1400;
+        const step = (now) => {
+          const p = Math.min((now - start) / dur, 1);
+          const eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = Math.round(target * eased) + suffix;
+          if (p < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+        countObserver.unobserve(el);
+      });
+    },
+    { threshold: 0.6 }
+  );
+  counters.forEach((c) => countObserver.observe(c));
+
+  /* ---------------- timeline progress ---------------- */
+  const fill = document.getElementById("timelineFill");
+  const timeline = document.querySelector(".timeline");
+  if (fill && timeline) {
+    const updateFill = () => {
+      const r = timeline.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const p = Math.min(Math.max((vh * 0.75 - r.top) / r.height, 0), 1);
+      fill.style.transform = `scaleY(${p})`;
+    };
+    window.addEventListener("scroll", updateFill, { passive: true });
+    updateFill();
+  }
+
+  /* ---------------- copy email ---------------- */
+  const copyBtn = document.getElementById("copyEmail");
+  const toast = document.getElementById("toast");
+  const email = "tarekeltohamy74@gmail.com";
+  const showToast = (msg) => {
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.classList.add("is-visible");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => toast.classList.remove("is-visible"), 2200);
+  };
+  copyBtn?.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(email);
+      showToast("Email copied");
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = email;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Email copied");
+      } catch {
+        showToast(email);
+      }
+      ta.remove();
+    }
+  });
+
+  /* ---------------- portrait fallback ---------------- */
+  const portraitImg = document.getElementById("portraitImg");
+  const portraitFallback = document.getElementById("portraitFallback");
+  if (portraitImg && portraitFallback) {
+    const fail = () => {
+      portraitImg.dataset.missing = "true";
+      portraitFallback.classList.remove("is-hidden");
+    };
+    if (portraitImg.complete && portraitImg.naturalWidth === 0) fail();
+    portraitImg.addEventListener("error", fail);
+    const show = () => {
+      if (portraitImg.naturalWidth > 0) portraitFallback.classList.add("is-hidden");
+    };
+    portraitImg.addEventListener("load", show);
+    if (portraitImg.complete && portraitImg.naturalWidth > 0) show();
+  }
+
+  document.getElementById("year").textContent = new Date().getFullYear();
+
+  /* =========================================================
+     3D globe — canvas, no dependencies
+     ========================================================= */
+  const canvas = document.getElementById("globe");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  let W = 0;
+  let H = 0;
+  let DPR = Math.min(window.devicePixelRatio || 1, 2);
+  const N = 560;
+  const pts = [];
+  const arcs = [];
+  const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+  let spin = 0;
+  let visible = true;
+  let rafId = null;
+
+  for (let i = 0; i < N; i++) {
+    const y = 1 - (i / (N - 1)) * 2;
+    const r = Math.sqrt(Math.max(0, 1 - y * y));
+    const theta = i * 2.399963229728653;
+    pts.push({
+      x: Math.cos(theta) * r,
+      y,
+      z: Math.sin(theta) * r,
+      hue: i % 7 === 0 ? "violet" : "lime",
+    });
+  }
+
+  // arcs between random surface points
+  const randPoint = () => pts[(Math.random() * pts.length) | 0];
+  for (let i = 0; i < 16; i++) {
+    const a = randPoint();
+    const b = randPoint();
+    arcs.push({ a, b, t: Math.random(), speed: 0.0016 + Math.random() * 0.0032 });
+  }
+
+  const resize = () => {
+    const rect = canvas.getBoundingClientRect();
+    W = rect.width;
+    H = rect.height;
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  };
+
+  const project = (p, radius, cosX, sinX, cosY, sinY) => {
+    // rotate around Y then X
+    let x = p.x * cosY - p.z * sinY;
+    let z = p.x * sinY + p.z * cosY;
+    let y = p.y * cosX - z * sinX;
+    z = p.y * sinX + z * cosX;
+    const persp = 1 / (1.9 - z * 0.55);
+    return {
+      x: x * radius * persp,
+      y: y * radius * persp,
+      z,
+      scale: persp,
+    };
+  };
+
+  const draw = () => {
+    if (!W || !H) resize();
+    const cx = W / 2;
+    const cy = H / 2;
+    const radius = Math.min(W, H) * 0.44;
+
+    ctx.clearRect(0, 0, W, H);
+
+    pointer.x += (pointer.tx - pointer.x) * 0.05;
+    pointer.y += (pointer.ty - pointer.y) * 0.05;
+    if (!reduce) spin += 0.0022;
+
+    const angleY = spin + pointer.x * 0.6;
+    const angleX = -0.28 + pointer.y * 0.35;
+    const cosY = Math.cos(angleY);
+    const sinY = Math.sin(angleY);
+    const cosX = Math.cos(angleX);
+    const sinX = Math.sin(angleX);
+
+    // orbit rings
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(-0.22 + pointer.x * 0.2);
+    for (let i = 0; i < 3; i++) {
+      const rr = radius * (1.04 + i * 0.13);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rr, rr * 0.28, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(200,255,61,${0.1 - i * 0.025})`;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // points
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      const q = project(p, radius, cosX, sinX, cosY, sinY);
+      const depth = (q.z + 1) / 2; // 0 back .. 1 front
+      const alpha = 0.06 + depth * 0.72;
+      const size = 0.6 + depth * 1.9;
+      ctx.beginPath();
+      ctx.arc(cx + q.x, cy + q.y, size, 0, Math.PI * 2);
+      ctx.fillStyle =
+        p.hue === "violet"
+          ? `rgba(123,92,255,${alpha * 0.9})`
+          : `rgba(200,255,61,${alpha})`;
+      ctx.fill();
+    }
+
+    // arcs
+    arcs.forEach((arc) => {
+      const a = project(arc.a, radius, cosX, sinX, cosY, sinY);
+      const b = project(arc.b, radius, cosX, sinX, cosY, sinY);
+      const steps = 34;
+      ctx.beginPath();
+      for (let s = 0; s <= steps; s++) {
+        const t = s / steps;
+        const x = a.x + (b.x - a.x) * t;
+        const y = a.y + (b.y - a.y) * t;
+        const bulge = Math.sin(Math.PI * t) * radius * 0.22;
+        const px = cx + x * (1 + bulge / radius / 2);
+        const py = cy + y * (1 + bulge / radius / 2) - bulge * 0.5;
+        s === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      const grad = ctx.createLinearGradient(cx + a.x, cy + a.y, cx + b.x, cy + b.y);
+      grad.addColorStop(0, "rgba(200,255,61,0.0)");
+      grad.addColorStop(0.5, "rgba(200,255,61,0.22)");
+      grad.addColorStop(1, "rgba(123,92,255,0.0)");
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      if (!reduce) {
+        arc.t += arc.speed;
+        if (arc.t > 1) arc.t = 0;
+        const t = arc.t;
+        const x = a.x + (b.x - a.x) * t;
+        const y = a.y + (b.y - a.y) * t;
+        const bulge = Math.sin(Math.PI * t) * radius * 0.22;
+        const px = cx + x * (1 + bulge / radius / 2);
+        const py = cy + y * (1 + bulge / radius / 2) - bulge * 0.5;
+        ctx.beginPath();
+        ctx.arc(px, py, 2.1, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(200,255,61,0.95)";
+        ctx.fill();
+      }
+    });
+
+    if (!reduce && visible) rafId = requestAnimationFrame(draw);
+  };
+
+  resize();
+  draw();
+  if (reduce) {
+    // one static frame, redrawn on resize
+    window.addEventListener("resize", () => {
+      resize();
+      draw();
+    });
+  } else {
+    window.addEventListener("resize", resize);
+  }
+
+  window.addEventListener(
+    "pointermove",
+    (e) => {
+      const rect = canvas.getBoundingClientRect();
+      pointer.tx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+      pointer.ty = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+    },
+    { passive: true }
+  );
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      visible = false;
+      if (rafId) cancelAnimationFrame(rafId);
+    } else if (!reduce) {
+      visible = true;
+      draw();
+    }
+  });
+})();
+
+
+/* ---------- Hero name: light beam reveals the letters ---------- */
+(function heroBeam() {
+  const title = document.getElementById("heroTitle");
+  const hero = document.querySelector(".hero");
+  if (!title || !hero) return;
+
+  const spot = document.getElementById("heroSpot");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const overlay = document.createElement("span");
+  overlay.className = "hero__beam";
+  overlay.setAttribute("aria-hidden", "true");
+  overlay.innerHTML = title.innerHTML;
+  title.appendChild(overlay);
+  title.classList.add("beam-on");
+
+  let bx = 0.5;
+  let by = 0.45;
+  let tx = 0.5;
+  let ty = 0.45;
+  let lastMove = 0;
+
+  const clamp = (v) => Math.max(-0.1, Math.min(1.1, v));
+
+  hero.addEventListener(
+    "pointermove",
+    (e) => {
+      const r = title.getBoundingClientRect();
+      tx = (e.clientX - r.left) / r.width;
+      ty = (e.clientY - r.top) / r.height;
+      lastMove = performance.now();
+    },
+    { passive: true }
+  );
+
+  const paint = () => {
+    title.style.setProperty("--bx", (bx * 100).toFixed(2) + "%");
+    title.style.setProperty("--by", (by * 100).toFixed(2) + "%");
+    if (spot) {
+      const hr = hero.getBoundingClientRect();
+      const r = title.getBoundingClientRect();
+      const x = r.left - hr.left + bx * r.width;
+      const y = r.top - hr.top + by * r.height;
+      spot.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0)";
+    }
+  };
+
+  if (reduce) {
+    paint();
+    if (spot) spot.classList.add("is-on");
+    return;
+  }
+
+  const t0 = performance.now();
+  if (spot) spot.classList.add("is-on");
+
+  const frame = (now) => {
+    if (now - lastMove > 2200) {
+      const t = (now - t0) / 1000;
+      tx = 0.5 + Math.sin(t * 0.5) * 0.36;
+      ty = 0.48 + Math.sin(t * 0.79 + 1.2) * 0.3;
+    }
+    bx += (clamp(tx) - bx) * 0.11;
+    by += (clamp(ty) - by) * 0.11;
+    paint();
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+})();
