@@ -84,6 +84,10 @@
   const progress = document.getElementById("scrollProgress");
   const onScroll = () => {
     const y = window.scrollY;
+    if (y > 40 && navLinks && navLinks.classList.contains("is-open")) {
+      navLinks.classList.remove("is-open");
+      burger?.setAttribute("aria-expanded", "false");
+    }
     const max = document.documentElement.scrollHeight - window.innerHeight;
     if (progress) progress.style.width = `${max > 0 ? (y / max) * 100 : 0}%`;
 
