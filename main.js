@@ -919,7 +919,8 @@
     justify-content:center; overflow:hidden; border-radius:18px;
     background:rgba(9,7,18,.86); border:1px solid rgba(183,156,250,.26);
     box-shadow:0 12px 34px rgba(0,0,0,.5); backdrop-filter:blur(18px) saturate(140%); }
-  .nav.is-compact .nav__links, .nav.is-compact .nav__cta{ display:none; }
+  .nav.is-compact > *:not(.nav__logo){ display:none !important; }
+  .nav.is-compact{ overflow:hidden !important; }
   .nav.is-compact .nav__logo{ margin:0 auto; }
   .nav.is-compact .nav__logo-dot{ opacity:0; }
   @media (max-width:1100px){
