@@ -168,3 +168,8 @@ html[data-theme="light"] .band {
   filter: brightness(1.08) saturate(0.9);
   opacity: 0.9;
 }
+
+/* the hero art is pinned to one side; in Arabic keep the copy clear of it */
+[dir="rtl"] .hero__inner { direction: ltr; }
+[dir="rtl"] .hero__copy { direction: rtl; text-align: right; }
+[dir="rtl"] .hero__copy .hero__cta { justify-content: flex-start; }

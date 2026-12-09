@@ -62,7 +62,8 @@
       if (n.__en == null) n.__en = n.nodeValue;
       var key = norm(n.__en);
       var ar = DATA.ar[key];
-      n.nodeValue = lang === 'ar' && ar ? n.nodeValue.replace(key, ar) : n.__en;
+      var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(n.__en) || [n.__en, '', n.__en, ''];
+      n.nodeValue = lang === 'ar' && ar ? m[1] + ar + m[3] : n.__en;
     });
 
     document.querySelectorAll('[aria-label], [placeholder], [title], [alt]').forEach(function (el) {
