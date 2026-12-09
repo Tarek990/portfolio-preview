@@ -621,7 +621,16 @@
   overlay.setAttribute("aria-hidden", "true");
   overlay.innerHTML = title.innerHTML;
   title.appendChild(overlay);
-  title.classList.add("beam-on");
+  /* the beam copy carries the whole name at full opacity, so it may only fade in
+     once the real letters have arrived, or the name reads as popping in twice. */
+  const beamIn = () => title.classList.add("beam-on");
+  if (reduce) {
+    beamIn();
+  } else {
+    const fontsDone = document.fonts ? document.fonts.ready : Promise.resolve();
+    const cap = new Promise((r) => setTimeout(r, 1400));
+    Promise.race([fontsDone, cap]).then(() => setTimeout(beamIn, 950));
+  }
 
   let bx = 0.5;
   let by = 0.45;
