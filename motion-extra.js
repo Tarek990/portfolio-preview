@@ -37,6 +37,31 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', function () { if ((window.scrollY || 0) < 80) setCompact(false); });
 
+
+  /* ---- put every timeline dot on the track, whichever direction the page runs ---- */
+  function alignDots() {
+    var tl = document.querySelector('.timeline');
+    if (!tl) return;
+    var line = tl.querySelector('.timeline__line');
+    if (!line) return;
+    var lr = line.getBoundingClientRect();
+    if (!lr.width && !lr.height) return;
+    var center = lr.left + lr.width / 2;
+    tl.querySelectorAll('.timeline__item').forEach(function (item) {
+      var dot = item.querySelector('.timeline__dot');
+      if (!dot) return;
+      var ir = item.getBoundingClientRect();
+      dot.style.left = (center - ir.left - dot.offsetWidth / 2) + 'px';
+      dot.style.right = 'auto';
+    });
+  }
+  window.addEventListener('load', alignDots);
+  window.addEventListener('resize', alignDots);
+  new MutationObserver(alignDots).observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
+  setTimeout(alignDots, 300);
+  setTimeout(alignDots, 1200);
+  setTimeout(alignDots, 2400);
+
   /* ---- timeline: dim the unreached line, flare each point as the fill arrives ---- */
   var tl = document.querySelector('.timeline');
   var fill = document.getElementById('timelineFill');
