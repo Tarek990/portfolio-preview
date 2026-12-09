@@ -25,7 +25,8 @@ function __stepperInit() {
     '.stepper-progress{position:relative;height:3px;margin:14px auto 0;width:min(420px,60%);border-radius:2px;background:rgba(246,241,231,.16);overflow:hidden}',
     '.stepper-progress i{position:absolute;top:0;bottom:0;left:0;width:0;background:#f4b860;border-radius:2px;transition:width .18s linear}',
     'html[dir="rtl"] .stepper-progress i{left:auto;right:0}',
-    '@media (max-width:720px){.pin-stage{top:64px;padding:8px 0 6px}.stepper-progress{width:70%}}'
+    '@media (max-width:720px){.pin-stage{top:64px;padding:8px 0 6px}.stepper-progress{width:70%}}',
+    'html[dir="rtl"] .ar-flip{display:inline-block;transform:scaleX(-1)}'
   ].join('\n');
   document.head.appendChild(st);
 
@@ -96,7 +97,8 @@ function __stepperInit() {
     var i0 = Math.floor(frac);
     var i1 = Math.min(i0 + 1, planets.length - 1);
     var t = frac - i0;
-    if (!centers.length || !tw) measure();
+    if (!centers.length || !tw || rail.clientWidth !== cw ||
+        Math.abs(track.getBoundingClientRect().width - tw) > 0.5) measure();
     var want = (centers[i0] || 0) + ((centers[i1] || 0) - (centers[i0] || 0)) * t;
     /* put the wanted point at the clip centre, then pull it back so the track's own
        start edge or end edge sits flush and never leaves empty space */
@@ -136,6 +138,24 @@ function __stepperInit() {
     }, true);
   });
 
+  var FLIP = { '\u2192': 1, '\u2190': 1, '\u2197': 1, '\u2196': 1 };
+  function fixArrows() {
+    var rtl = getComputedStyle(document.documentElement).direction === 'rtl';
+    var cands = document.querySelectorAll('i, span, b, em, button, a');
+    for (var i = 0; i < cands.length; i++) {
+      var el = cands[i];
+      var own = '';
+      for (var c = 0; c < el.childNodes.length; c++) {
+        var n = el.childNodes[c];
+        if (n.nodeType === 3) own += n.textContent;
+      }
+      own = own.replace(/\s+/g, '');
+      var isGlyph = own.length === 1 && FLIP[own];
+      if (isGlyph && rtl) el.classList.add('ar-flip');
+      else if (el.classList.contains('ar-flip') && (!isGlyph || !rtl)) el.classList.remove('ar-flip');
+    }
+  }
+
   function onScroll() {
     if (ticking) return;
     ticking = true;
@@ -146,6 +166,13 @@ function __stepperInit() {
   window.addEventListener('load', layout);
   layout();
   setTimeout(layout, 800);
+  fixArrows();
+  setTimeout(fixArrows, 1200);
+  setTimeout(fixArrows, 3000);
+  try {
+    new MutationObserver(function () { setTimeout(fixArrows, 60); })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['dir', 'lang'] });
+  } catch (err) {}
 }
 function __stepperBoot() { setTimeout(__stepperInit, 350); }
 if (document.readyState === 'complete') __stepperBoot();
