@@ -315,3 +315,8 @@ html[data-theme="light"][dir="rtl"] .course__list li {
   direction: ltr;
   unicode-bidi: isolate;
 }
+
+/* --- RTL directional glyphs (arrows mirror in Arabic) --- */
+.dir-glyph{display:inline-block;line-height:1;transform:translateZ(0)}
+[dir="rtl"] .dir-glyph{transform:scaleX(-1)}
+[dir="rtl"] .link-more,[dir="rtl"] .pstage__visit{gap:.35em}
