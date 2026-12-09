@@ -816,6 +816,10 @@
   @media (max-width:1099px){
     .astroside{ display:none !important; }
   }
+  /* phones: the drag card is a toy, it leaves rather than covering the astronaut and the marquee */
+  @media (max-width:900px){
+    .idcard, .idcard__hint{ display:none !important; }
+  }
   @media (max-width:720px){
     .shuttle, .star{ display:none !important; }
     .shuttle__hint{ display:none !important; }
