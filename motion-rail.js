@@ -95,6 +95,14 @@ function __stepperInit() {
     track.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)';
     fill.style.width = (p * 100).toFixed(1) + '%';
     var idx = Math.round(frac);
+    if (mode === 'rail') {
+      var live = p > 0.001 && p < 0.999;
+      pin.style.position = live ? 'fixed' : 'sticky';
+      pin.style.left = live ? '0' : '';
+      pin.style.right = live ? '0' : '';
+      pin.style.top = '64px';
+      pin.style.zIndex = live ? '5' : '3';
+    }
     planets.forEach(function (pl, i) { pl.classList.toggle('is-active', i === idx); });
     work.dataset.step = idx;
   }
