@@ -10,7 +10,7 @@
   --acc-deep: #c8811f;     /* burnt amber shadow */
   --acc-soft: #ffe9c2;     /* pale warm highlight */
   --warm: #ffc773;         /* the one warm emphasis */
-  --cool: #7fb8c9;         /* the one cool counterpoint, used sparingly */
+  --cool: #8eaeba;         /* the one cool counterpoint, used sparingly */
   --bg: #0a0806;
   --bg-2: #12100c;
   --panel: #17140f;
@@ -106,7 +106,7 @@ ul {
   background: radial-gradient(
     circle,
     rgba(var(--acc-rgb), 0.09),
-    rgba(127, 184, 201, 0.05) 45%,
+    rgb(142, 174, 186, 0.05) 45%,
     transparent 68%
   );
   pointer-events: none;
@@ -143,7 +143,7 @@ ul {
 }
 
 .nav.is-scrolled {
-  background: rgba(7, 7, 12, 0.72);
+  background: rgb(41, 34, 25, 0.72);
   backdrop-filter: blur(16px) saturate(140%);
   border-bottom-color: var(--line);
 }
@@ -451,7 +451,7 @@ ul {
   height: 680px;
   left: -14%;
   bottom: -26%;
-  background: radial-gradient(circle, rgba(127, 184, 201, 0.45), transparent 66%);
+  background: radial-gradient(circle, rgb(142, 174, 186, 0.45), transparent 66%);
   animation: drift 22s ease-in-out infinite alternate-reverse;
 }
 
@@ -690,7 +690,7 @@ ul {
   gap: 8px;
   padding: 9px 14px;
   border-radius: 14px;
-  background: rgba(16, 16, 24, 0.86);
+  background: rgb(39, 34, 27, 0.86);
   border: 1px solid rgba(255, 255, 255, 0.14);
   backdrop-filter: blur(10px);
   font-size: 12.5px;
@@ -1020,7 +1020,7 @@ ul {
   overflow: hidden;
   border-radius: 16px;
   aspect-ratio: 16 / 10;
-  background: #0a0a10;
+  background: #28221a;
   transform-style: preserve-3d;
 }
 
@@ -1047,7 +1047,7 @@ ul {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 40%, rgba(7, 7, 12, 0.55));
+  background: linear-gradient(180deg, transparent 40%, rgb(41, 34, 25, 0.55));
   pointer-events: none;
 }
 
@@ -1061,7 +1061,7 @@ ul {
   letter-spacing: 0.1em;
   padding: 6px 10px;
   border-radius: 8px;
-  background: rgba(7, 7, 12, 0.7);
+  background: rgb(41, 34, 25, 0.7);
   border: 1px solid rgba(255, 255, 255, 0.16);
   color: var(--lime);
   backdrop-filter: blur(6px);
@@ -1387,7 +1387,7 @@ ul {
     flex-direction: column;
     gap: 0;
     padding: 10px 22px 22px;
-    background: rgba(7, 7, 12, 0.96);
+    background: rgb(41, 34, 25, 0.96);
     backdrop-filter: blur(18px);
     border-bottom: 1px solid var(--line);
     transform: translateY(-130%);
@@ -1975,7 +1975,7 @@ div[id="top"] {
     radial-gradient(2px 2px at 41% 14%, rgba(var(--acc-rgb), 0.6), transparent 100%),
     radial-gradient(1.2px 1.2px at 58% 38%, rgba(255, 255, 255, 0.5), transparent 100%),
     radial-gradient(1.6px 1.6px at 69% 12%, rgba(255, 255, 255, 0.6), transparent 100%),
-    radial-gradient(1.4px 1.4px at 78% 56%, rgba(127, 184, 201, 0.7), transparent 100%),
+    radial-gradient(1.4px 1.4px at 78% 56%, rgb(142, 174, 186, 0.7), transparent 100%),
     radial-gradient(1.9px 1.9px at 88% 28%, rgba(255, 255, 255, 0.55), transparent 100%),
     radial-gradient(1.2px 1.2px at 33% 82%, rgba(255, 255, 255, 0.45), transparent 100%),
     radial-gradient(1.5px 1.5px at 8% 74%, rgba(255, 255, 255, 0.5), transparent 100%),
