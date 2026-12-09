@@ -828,12 +828,12 @@
   /* ---- sections arrive as the rocket reaches them ---- */
   html.reveal-on .section{ opacity:.001; transition:opacity .8s ease; }
   html.reveal-on .section.sec-in{ opacity:1; }
-  .astroside{ position:fixed; left:22px; top:0; width:72px; z-index:2; pointer-events:none;
+  .astroside{ position:fixed; left:4px; top:0; width:52px; z-index:2; pointer-events:none;
     opacity:0; transition:opacity .5s ease; will-change:transform; }
-  .astroside.is-on{ opacity:.9; }
+  .astroside.is-on{ opacity:.82; }
   .astroside img{ width:100%; display:block; filter:drop-shadow(0 8px 20px rgba(0,0,0,.55)); }
   .astroside img{ transition:opacity .18s ease; }
-  @media (max-width:900px){ .astroside{ width:52px; left:8px; } }
+  @media (max-width:1100px){ .astroside{ display:none; } }
   @media (prefers-reduced-motion:reduce){
     html.reveal-on .section{ opacity:1 !important; transform:none !important; }
     .astroside{ display:none; }
