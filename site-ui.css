@@ -334,7 +334,10 @@ html[data-theme="light"] .doodle,html[data-theme="light"] .doodle *{color:#a96a1
              background-color 420ms ease-out,
              box-shadow 420ms ease-out;
 }
-.nav.is-compact .nav__inner{width:108px;min-width:108px}
+.nav .nav__inner{width:100%}
+.nav.is-compact .nav__inner{width:108px}
+/* the old build slid the whole bar off on scroll down; the measured behaviour shrinks it instead */
+.nav.is-hidden{transform:none!important}
 .nav .nav__links,
 .nav .nav__inner > .btn,
 .nav .nav__burger{
