@@ -6,6 +6,15 @@
    scroll change caused by the page growing or shrinking under the reader. */
 (function () {
   var nav = document.querySelector('.nav');
+  /* The bar must overlay the page, never sit in the flow: if its own height
+     change shifts the document, the browser moves the scroll position for us
+     and that movement reads back as a direction change. */
+  if (!document.getElementById('nav-overlay-fix')) {
+    var fix = document.createElement('style');
+    fix.id = 'nav-overlay-fix';
+    fix.textContent = '.nav{position:fixed;top:0;left:0;right:0}';
+    (document.head || document.documentElement).appendChild(fix);
+  }
   var se = document.scrollingElement || document.documentElement;
 
   function scrollY() {
@@ -25,7 +34,8 @@
   var acc = 0;
   var lockUntil = 0;
   var lastFlip = 0;
-  var FLIP_AT = 30;    /* net px in one direction before the state flips */
+  var COLLAPSE_AT = 44; /* net px down before the bar tightens */
+  var EXPAND_AT = 26;   /* net px up before the bar opens again */
   var JUMP = 150;      /* a single frame this big is a layout jump, not a scroll */
   var SETTLE = 480;    /* ms after a flip during which we do not flip back */
   var TICKING = false;
@@ -71,6 +81,7 @@
       lastH = h;
       lastY = y;
       acc = 0;
+      lockUntil = Math.max(lockUntil, now() + 240);
       return;
     }
     var d = y - lastY;
@@ -86,8 +97,8 @@
     if (d > 0 && acc < 0) acc = 0;
     if (d < 0 && acc > 0) acc = 0;
     acc += d;
-    if (acc >= FLIP_AT) setCompact(true, 'down');
-    else if (acc <= -FLIP_AT) setCompact(false, 'up');
+    if (acc >= COLLAPSE_AT) setCompact(true, 'down');
+    else if (acc <= -EXPAND_AT) setCompact(false, 'up');
   }
 
   function onScroll() {
