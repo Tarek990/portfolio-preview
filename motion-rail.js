@@ -18,6 +18,7 @@ function __stepperInit() {
   st.textContent = [
     '.pin-stage{position:sticky;top:84px;z-index:3}',
     '.work.stepper-on{position:relative}',
+    '@media (min-width:721px){.planets-track .planet{flex:0 0 240px}}',
     '.planets-track{display:flex;align-items:flex-end;gap:18px;width:max-content;will-change:transform;transition:transform .12s linear}',
     '.planets-stage .planet{opacity:.38;filter:saturate(.45);transition:opacity .45s ease,filter .45s ease}',
     '.planets-stage .planet.is-active{opacity:1;filter:none}',
@@ -32,19 +33,11 @@ function __stepperInit() {
   pin.className = 'pin-stage';
   var mode = '';
   function place() {
-    var next = window.innerWidth <= 720 ? 'rail' : 'stage';
-    if (next === mode) return;
-    mode = next;
-    if (next === 'rail') {
-      if (stage.parentNode === pin) work.insertBefore(stage, pin);
-      work.insertBefore(pin, railwrap);
-      pin.appendChild(railwrap);
-    } else {
-      if (railwrap.parentNode === pin) { pin.parentNode.insertBefore(railwrap, pin.nextSibling); }
-      work.insertBefore(pin, stage);
-      pin.appendChild(stage);
-      pin.appendChild(railwrap);
-    }
+    if (mode === 'done') return;
+    mode = 'done';
+    work.insertBefore(pin, stage);
+    pin.appendChild(stage);
+    pin.appendChild(railwrap);
   }
   place();
   var bar = document.createElement('div');
@@ -93,17 +86,25 @@ function __stepperInit() {
     if (!centers.length) measure();
     var want = (centers[i0] || 0) + ((centers[i1] || 0) - (centers[i0] || 0)) * t;
     var x = stage.clientWidth / 2 - want;
+    var tw = track.scrollWidth;
+    var room = tw - stage.clientWidth;
+    if (room > 0) {
+      var rtlNow = getComputedStyle(document.documentElement).direction === 'rtl';
+      if (rtlNow) x = Math.min(Math.max(x, 0), room);
+      else x = Math.min(Math.max(x, -room), 0);
+    } else {
+      x = 0;
+    }
     track.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)';
     fill.style.width = (p * 100).toFixed(1) + '%';
     var idx = Math.round(frac);
-    if (mode === 'rail') {
-      var live = p > 0.001 && r.bottom > 140;
-      pin.style.position = live ? 'fixed' : 'sticky';
-      pin.style.left = live ? '0' : '';
-      pin.style.right = live ? '0' : '';
-      pin.style.top = '64px';
-      pin.style.zIndex = live ? '5' : '3';
-    }
+    var phone = window.innerWidth <= 720;
+    var live = phone && p > 0.001 && r.bottom > 140;
+    pin.style.position = live ? 'fixed' : 'sticky';
+    pin.style.left = live ? '0' : '';
+    pin.style.right = live ? '0' : '';
+    pin.style.top = phone ? '64px' : '84px';
+    pin.style.zIndex = live ? '5' : '3';
     planets.forEach(function (pl, i) { pl.classList.toggle('is-active', i === idx); });
     if (idx !== lastIdx) {
       lastIdx = idx;
