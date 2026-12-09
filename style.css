@@ -2349,11 +2349,45 @@ body {
   }
 }
 
+/* hero scene: dusk over the pyramids, kept clear of every text block */
+.hero__bg::after {
+  content: "";
+  position: absolute;
+  left: auto !important;
+  right: -4% !important;
+  bottom: 0 !important;
+  width: 55% !important;
+  height: 25% !important;
+  opacity: 1 !important;
+  background:
+    repeating-linear-gradient(180deg, rgba(255, 233, 194, 0.08) 0 2px, transparent 2px 13px),
+    linear-gradient(180deg, #5f4527 0%, #2b1e11 48%, #0b0805 100%) !important;
+  clip-path: polygon(0 100%, 0 90%, 12% 44%, 24% 90%, 28% 100%, 38% 100%, 52% 26%, 68% 90%, 72% 100%, 86% 100%, 92% 70%, 100% 100%);
+}
+
 .hero__bg::before {
-  left: 2%;
-  bottom: 5%;
-  width: min(30vw, 220px);
-  opacity: 0.6;
+  left: auto !important;
+  right: 20% !important;
+  bottom: 25% !important;
+  width: min(20vw, 164px) !important;
+  opacity: 0.9 !important;
+}
+
+@media (max-width: 560px) {
+  .hero__bg::after {
+    left: -4% !important;
+    right: -4% !important;
+    width: auto !important;
+    height: 16% !important;
+  }
+
+  .hero__bg::before {
+    left: 10% !important;
+    right: auto !important;
+    bottom: 14% !important;
+    width: 92px !important;
+    opacity: 0.85 !important;
+  }
 }
 
 
