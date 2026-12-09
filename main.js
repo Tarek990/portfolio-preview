@@ -828,12 +828,15 @@
   /* ---- sections arrive as the rocket reaches them ---- */
   html.reveal-on .section{ opacity:.001; transition:opacity .8s ease; }
   html.reveal-on .section.sec-in{ opacity:1; }
-  .astroside{ position:fixed; left:4px; top:0; width:52px; z-index:2; pointer-events:none;
+  .astroside{ position:fixed; left:14px; top:0; width:64px; z-index:2; pointer-events:none;
     opacity:0; transition:opacity .5s ease; will-change:transform; }
   .astroside.is-on{ opacity:.82; }
   .astroside img{ width:100%; display:block; filter:drop-shadow(0 8px 20px rgba(0,0,0,.55)); }
   .astroside img{ transition:opacity .18s ease; }
-  @media (max-width:1100px){ .astroside{ display:none; } }
+  @media (min-width:1180px){
+    .section{ padding-left:168px; }
+    .astroside{ width:122px; left:22px; }
+  }
   @media (prefers-reduced-motion:reduce){
     html.reveal-on .section{ opacity:1 !important; transform:none !important; }
     .astroside{ display:none; }
@@ -1646,110 +1649,6 @@
       if (inView) kick();
     }, { threshold: 0.1 }).observe(hero);
   }
-
-  /* ---------------- a big soft star behind each section ---------------- */
-  (function bigStars() {
-    const secs = [].slice.call(document.querySelectorAll(".section")).filter(function (el) {
-      return !el.classList.contains("hero");
-    });
-    secs.forEach(function (sec, i) {
-      const st = document.createElement("div");
-      st.className = "bigstar";
-      st.setAttribute("aria-hidden", "true");
-      const size = [230, 190, 250, 205, 185, 235][i % 6];
-      st.style.width = size + "px";
-      st.style.height = size + "px";
-      const right = i % 2 === 1;
-      st.style[right ? "right" : "left"] = (right ? "3%" : "2%");
-      st.style.top = [8, 46, 22, 60, 14, 40][i % 6] + "%";
-      sec.appendChild(st);
-    });
-  })();
-
-  /* ---------------- sections arrive as the rocket reaches them ---------------- */
-  (function sectionArrival() {
-    const secs = [].slice.call(document.querySelectorAll(".section"));
-    if (!secs.length) return;
-    const reveal = () => {
-      const vh = window.innerHeight;
-      for (const sec of secs) {
-        if (sec.classList.contains("sec-in")) continue;
-        const r = sec.getBoundingClientRect();
-        if (r.top < vh * 0.84 && r.bottom > -60) sec.classList.add("sec-in");
-      }
-    };
-    let raf = null;
-    const kick = () => { if (!raf) raf = requestAnimationFrame(() => { raf = null; reveal(); }); };
-    document.documentElement.classList.add("reveal-on");
-    window.addEventListener("scroll", kick, { passive: true });
-    window.addEventListener("resize", kick);
-    reveal();
-    setTimeout(reveal, 900);
-    setTimeout(reveal, 2400);
-  })();
-
-  /* ---------------- the astronaut who travels down with him ---------------- */
-  (function travellingAstronaut() {
-    const heroEl = document.querySelector(".hero");
-    if (!heroEl || reduce) return;
-    const posesNow = function () { return window.__astroPoses || {}; };
-    const shell = document.createElement("div");
-    shell.className = "astroside";
-    shell.setAttribute("aria-hidden", "true");
-    const img = document.createElement("img");
-    img.alt = "";
-    img.setAttribute("draggable", "false");
-    img.src = (posesNow().stand) || "";
-    shell.appendChild(img);
-    document.body.appendChild(shell);
-
-    const secs = [].slice.call(document.querySelectorAll(".section"));
-    const order = ["stand", "visor", "float"];
-    let active = -1, parkY = 0, y = 0, drift = 0, lastY = window.scrollY, raf = null;
-
-    const parkFor = (sec) => {
-      const r = sec.getBoundingClientRect();
-      const vh = window.innerHeight;
-      return Math.max(110, Math.min(vh - 170, r.top + Math.min(160, r.height * 0.32)));
-    };
-    const setPose = (i) => {
-      const key = order[((i % order.length) + order.length) % order.length];
-      const src = posesNow()[key];
-      if (!src) return;
-      img.style.opacity = "0";
-      setTimeout(function () { img.src = src; img.style.opacity = "1"; }, 180);
-    };
-    const paint = () => {
-      raf = null;
-      const vh = window.innerHeight;
-      const mid = vh * 0.55;
-      let idx = -1;
-      for (let i = 0; i < secs.length; i++) {
-        if (secs[i].getBoundingClientRect().top <= mid) idx = i;
-      }
-      shell.classList.toggle("is-on", window.scrollY > heroEl.clientHeight * 0.55);
-      if (idx !== active && idx >= 0) {
-        active = idx;
-        setPose(idx);
-        parkY = parkFor(secs[idx]);
-      }
-      if (idx >= 0) parkY += (parkFor(secs[idx]) - parkY) * 0.12;
-      const v = Math.max(-120, Math.min(120, window.scrollY - lastY));
-      lastY = window.scrollY;
-      drift = Math.max(-46, Math.min(46, drift * 0.82 + v * 0.55));
-      y += (parkY - y) * 0.08;
-      shell.style.transform = `translate3d(0,${(y + drift).toFixed(1)}px,0) rotate(${(drift * 0.16).toFixed(1)}deg)`;
-      if (Math.abs(drift) > 0.6 || Math.abs(parkY - y) > 0.6) kick();
-    };
-    const kick = () => { if (!raf) raf = requestAnimationFrame(paint); };
-    window.addEventListener("scroll", kick, { passive: true });
-    window.addEventListener("resize", kick);
-    setTimeout(function () {
-      const first = secs[1] || secs[0];
-      if (first) { parkY = parkFor(first); y = parkY; }
-      paint();
-    }, 400);
-  })();
 
   /* ---------------- skills ball, inside the stack section ---------------- */
   const stack = document.querySelector("#stack");
