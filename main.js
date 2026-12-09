@@ -660,7 +660,7 @@
   requestAnimationFrame(frame);
 })();
 
-/* toys.js - playful mouse toys: flingable orb, throwable chips, springy portrait,
+/* toys.js - playful mouse toys: his own card, throwable chips, springy portrait,
    click bursts, a scored mini game and a hidden easter egg.
    Vanilla only. Respects reduced motion. Pauses when the tab is hidden. */
 (() => {
@@ -680,15 +680,30 @@
     opacity:0; transition:opacity .3s ease; }
   .portrait:hover .portrait__grab{ opacity:1; }
 
-  .orb{ position:absolute; top:0; left:0; width:56px; height:56px; margin:-28px 0 0 -28px; border-radius:50%;
-    background:radial-gradient(circle at 34% 30%,#e8ff9a,#c8ff3d 55%,#8fc71f 100%);
-    box-shadow:0 0 0 1px rgba(200,255,61,.5), 0 14px 34px rgba(143,199,31,.42), inset 0 -8px 16px rgba(0,0,0,.22);
-    cursor:grab; touch-action:none; z-index:4; will-change:transform;
-    display:grid; place-items:center; }
-  .orb.is-known::after{ display:none; }
-  .orb::after{ content:"drag me"; font-family:"JetBrains Mono",monospace; font-size:8.5px;
-    letter-spacing:.1em; text-transform:uppercase; color:rgba(14,20,6,.62); white-space:nowrap; }
-  .orb.is-held{ cursor:grabbing; box-shadow:0 0 0 1px rgba(200,255,61,.75), 0 0 40px rgba(200,255,61,.55); }
+  /* nothing here should ever paint a selection highlight */
+  .portrait, .portrait *, .float-chip, .float-chip *, .idcard, .idcard *, .toy, .toy *,
+  .portrait img, .float-chip img, .idcard img {
+    -webkit-user-select:none; user-select:none; -webkit-user-drag:none; user-drag:none;
+  }
+  .portrait img{ pointer-events:none; }
+
+  .idcard{ position:absolute; top:0; left:0; width:236px; padding:14px 16px 15px; border-radius:16px;
+    background:linear-gradient(150deg,rgba(24,26,20,.96),rgba(14,15,12,.96));
+    border:1px solid rgba(200,255,61,.35); box-shadow:0 18px 40px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.4) inset;
+    cursor:grab; touch-action:none; z-index:5; will-change:transform;
+    display:flex; gap:12px; align-items:center; }
+  .idcard.is-held{ cursor:grabbing; border-color:rgba(200,255,61,.75); box-shadow:0 26px 54px rgba(0,0,0,.6), 0 0 30px rgba(200,255,61,.22); }
+  .idcard__logo{ flex:0 0 34px; height:34px; border-radius:10px; display:grid; place-items:center;
+    background:#c8ff3d; color:#0e1406; font-family:"JetBrains Mono",monospace; font-size:12px; font-weight:700; }
+  .idcard__body{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+  .idcard__body b{ font-size:14px; letter-spacing:-.01em; color:#f4f4f0; }
+  .idcard__body span{ font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:rgba(244,244,240,.55);
+    font-family:"JetBrains Mono",monospace; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .idcard__body em{ font-style:normal; font-size:11px; color:rgba(200,255,61,.85); font-family:"JetBrains Mono",monospace;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .idcard__hint{ position:absolute; right:10px; bottom:8px; font-family:"JetBrains Mono",monospace;
+    font-size:8px; letter-spacing:.12em; text-transform:uppercase; color:rgba(244,244,240,.4); }
+  .idcard.is-known .idcard__hint{ display:none; }
 
   .toyfx{ position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:60; }
 
@@ -720,7 +735,7 @@
     font-size:11px; letter-spacing:.12em; text-transform:uppercase; padding:10px 16px; border-radius:999px;
     opacity:0; transition:opacity .3s ease, transform .3s ease; pointer-events:none; }
   .toy__toast.is-on{ opacity:1; transform:translate(-50%,0); }
-  @media (max-width:720px){ .toy__pad{ flex:1 1 100%; } .orb{ width:46px; height:46px; margin:-23px 0 0 -23px; } }
+  @media (max-width:720px){ .toy__pad{ flex:1 1 100%; } .idcard{ width:206px; padding:12px 14px; } }
   @media (prefers-reduced-motion:reduce){ .toy{ opacity:1; transform:none; } }
   `;
   document.head.appendChild(css);
@@ -780,9 +795,25 @@
     else { fxRaf = null; ctx.clearRect(0, 0, window.innerWidth, window.innerHeight); }
   };
 
+  /* keep the browser from painting a selection over the toys */
+  const clearSel = () => {
+    const sel = window.getSelection && window.getSelection();
+    if (sel && sel.rangeCount) sel.removeAllRanges();
+  };
+  document.addEventListener("selectstart", (e) => {
+    if (e.target.closest && e.target.closest(".portrait, .float-chip, .idcard, .toy")) e.preventDefault();
+  });
+  document.addEventListener("dragstart", (e) => {
+    if (e.target.closest && e.target.closest(".portrait, .float-chip, .idcard, .toy")) e.preventDefault();
+  });
+  document.querySelectorAll(".portrait img, .hero img").forEach((img) => {
+    img.setAttribute("draggable", "false");
+    img.style.webkitUserDrag = "none";
+  });
+
   /* click bursts on anything the page treats as interactive */
   document.addEventListener("pointerdown", (e) => {
-    const t = e.target.closest("a, button, [data-cursor], .skill, .project, .float-chip, .orb, .toy__pad");
+    const t = e.target.closest("a, button, [data-cursor], .skill, .project, .float-chip, .idcard, .toy__pad");
     if (!t) return;
     burst(e.clientX, e.clientY, 12, 1, 3.4);
   }, { passive: true });
@@ -824,6 +855,8 @@
     };
 
     chip.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      clearSel();
       dragging = true;
       sx = e.clientX;
       sy = e.clientY;
@@ -898,6 +931,8 @@
 
     portrait.addEventListener("pointerdown", (e) => {
       if (e.target.closest("a, button")) return;
+      e.preventDefault();
+      clearSel();
       dragging = true;
       sx = e.clientX;
       sy = e.clientY;
@@ -927,56 +962,59 @@
     portrait.addEventListener("pointercancel", release);
   }
 
-  /* ---------------- flingable orb in the hero ---------------- */
+  /* ---------------- his card: grab it, throw it, click to copy ---------------- */
   const hero = document.querySelector(".hero");
   if (hero && !reduce) {
-    const orb = document.createElement("div");
-    orb.className = "orb";
-    orb.setAttribute("aria-hidden", "true");
-    hero.appendChild(orb);
+    const card = document.createElement("div");
+    card.className = "idcard";
+    card.setAttribute("role", "button");
+    card.setAttribute("tabindex", "0");
+    card.setAttribute("aria-label", "Tarek's card. Drag it to move it, click it to copy his email.");
+    card.innerHTML = `
+      <span class="idcard__logo">TE</span>
+      <span class="idcard__body">
+        <b>Tarek Eltohamy</b>
+        <span>Front-end developer</span>
+        <em>tarekeltohamy74@gmail.com</em>
+      </span>
+      <span class="idcard__hint">drag me</span>`;
+    hero.appendChild(card);
 
-    const R = 28;
-    let x = 0;
-    let y = 0;
-    let vx = 0;
-    let vy = 0;
-    let held = false;
-    let raf = null;
-    let last = 0;
-    let inView = true;
-    let ready = false;
+    const EMAIL = "tarekeltohamy74@gmail.com";
+    let x = 0, y = 0, vx = 0, vy = 0, rot = 0, held = false, raf = null, last = 0;
+    let inView = true, moved = 0, downAt = 0, px = 0, py = 0;
 
-    const bounds = () => ({ w: hero.clientWidth, h: hero.clientHeight });
-    const place = () => {
-      const b = bounds();
-      x = b.w < 760 ? b.w - 90 : b.w * 0.63;
-      y = b.h * 0.34;
-      vx = -0.9;
-      vy = 0.45;
-      ready = true;
+    const dock = () => {
+      const w = hero.clientWidth, h = hero.clientHeight;
+      const left = w < 760 ? Math.max(14, w * 0.5 - 103) : Math.max(24, w * 0.52);
+      const top = Math.min(h * 0.58, h - 160);
+      card.style.left = left + "px";
+      card.style.top = top + "px";
       paint();
-      kick();
     };
     const paint = () => {
-      orb.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
+      card.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${rot.toFixed(2)}deg)`;
     };
-
     const frame = (t) => {
       const dt = Math.min(34, t - (last || t)) / 16.7;
       last = t;
-      const b = bounds();
       if (!held) {
-        vx *= 0.994;
-        vy *= 0.994;
+        vx += -x * 0.075 * dt;
+        vy += -y * 0.075 * dt;
+        vx *= 0.86;
+        vy *= 0.86;
         x += vx * dt;
         y += vy * dt;
-        if (x < R) { x = R; vx = Math.abs(vx) * 0.78; }
-        if (x > b.w - R) { x = b.w - R; vx = -Math.abs(vx) * 0.78; }
-        if (y > b.h - R) { y = b.h - R; vy = -Math.abs(vy) * 0.86; }
-        if (y < R) { y = R; vy = Math.abs(vy) * 0.86; }
-        if (Math.abs(vx) < 0.35 && Math.abs(vy) < 0.35) { vx = (Math.random() < 0.5 ? -1 : 1) * 0.55; vy = (Math.random() < 0.5 ? -1 : 1) * 0.42; }
+        rot = rot * 0.9 + vx * 0.2;
+        paint();
+        if (Math.abs(x) < 0.4 && Math.abs(y) < 0.4 && Math.abs(vx) < 0.4 && Math.abs(vy) < 0.4) {
+          x = 0; y = 0; vx = 0; vy = 0; rot = 0;
+          paint();
+          raf = null;
+          last = 0;
+          return;
+        }
       }
-      paint();
       if (!inView || document.hidden) { raf = null; last = 0; return; }
       raf = requestAnimationFrame(frame);
     };
@@ -985,49 +1023,75 @@
       last = 0;
     };
 
-    let px = 0;
-    let py = 0;
-    orb.addEventListener("pointerdown", (e) => {
-      orb.classList.add("is-known");
+    card.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      clearSel();
+      card.classList.add("is-known", "is-held");
       held = true;
+      moved = 0;
+      downAt = Date.now();
       px = e.clientX;
       py = e.clientY;
       vx = 0;
       vy = 0;
-      orb.classList.add("is-held");
-      try { orb.setPointerCapture(e.pointerId); } catch (err) {}
+      try { card.setPointerCapture(e.pointerId); } catch (err) {}
       kick();
-      e.preventDefault();
     });
-    orb.addEventListener("pointermove", (e) => {
+    card.addEventListener("pointermove", (e) => {
       if (!held) return;
       const dx = e.clientX - px;
       const dy = e.clientY - py;
       px = e.clientX;
       py = e.clientY;
-      const b = bounds();
-      const r = orb.getBoundingClientRect();
-      const hb = hero.getBoundingClientRect();
-      x = Math.max(R, Math.min(b.w - R, r.left - hb.left + 28));
-      y = Math.max(R, Math.min(b.h - R, r.top - hb.top + 28));
-      vx = dx * 0.9;
-      vy = dy * 0.9;
+      moved += Math.abs(dx) + Math.abs(dy);
+      x += dx;
+      y += dy;
+      vx = dx * 0.8;
+      vy = dy * 0.8;
+      rot += dx * 0.12;
       paint();
     });
     const drop = () => {
       if (!held) return;
       held = false;
-      orb.classList.remove("is-held");
+      card.classList.remove("is-held");
+      if (moved < 6 && Date.now() - downAt < 600) copyEmail();
       kick();
     };
-    orb.addEventListener("pointerup", drop);
-    orb.addEventListener("pointercancel", drop);
-    window.addEventListener("pointerup", drop);
+    card.addEventListener("pointerup", drop);
+    card.addEventListener("pointercancel", () => {
+      held = false;
+      card.classList.remove("is-held");
+      kick();
+    });
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); copyEmail(); }
+    });
 
-    if ("ResizeObserver" in window) {
-      new ResizeObserver(() => { if (!ready) place(); }).observe(hero);
-    }
-    place();
+    const copyEmail = () => {
+      const done = () => {
+        const t = document.createElement("div");
+        t.className = "toy__toast is-on";
+        t.textContent = "email copied";
+        document.body.appendChild(t);
+        setTimeout(() => { t.classList.remove("is-on"); setTimeout(() => t.remove(), 400); }, 1500);
+        burst(window.innerWidth * 0.5, window.innerHeight * 0.45, 18, 1, 4);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(EMAIL).then(done).catch(done);
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = EMAIL;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (err) {}
+        ta.remove();
+        done();
+      }
+    };
+
+    if ("ResizeObserver" in window) new ResizeObserver(dock).observe(hero);
+    dock();
     new IntersectionObserver((entries) => {
       inView = entries[0].isIntersecting;
       if (inView) kick();
