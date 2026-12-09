@@ -1903,8 +1903,8 @@
       const R = Math.min(w, h) * (narrow ? 0.33 : 0.40);
       if (Math.abs(R - lastR) > 0.5) {
         lastR = R;
-        globe.style.width = (R * 2.14).toFixed(0) + "px";
-        globe.style.height = (R * 2.14).toFixed(0) + "px";
+        globe.style.width = (R * 1.5).toFixed(0) + "px";
+        globe.style.height = (R * 1.5).toFixed(0) + "px";
       }
       const persp = R * 3.4;
       const cx = Math.cos(rx), sx = Math.sin(rx);
@@ -1942,7 +1942,7 @@
         }
         if (hit || clips || crowded || crosses || (back && placed.length > (narrow ? 2 : 4))) { o.el.style.opacity = "0"; continue; }
         placed.push(box);
-        o.el.style.transform = `translate(-50%,-50%) translate3d(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px,0) scale(${o.sc.toFixed(3)})`;
+        o.el.style.transform = `translate(-50%,-50%) translate3d(${(o.x * 1.28).toFixed(1)}px,${(o.y * 1.28).toFixed(1)}px,0) scale(${o.sc.toFixed(3)})`;
         o.el.style.opacity = back ? (0.52 + 0.24 * o.z).toFixed(2) : "1";
         o.el.style.zIndex = String(100 + Math.round(o.z * 50));
       }
