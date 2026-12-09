@@ -912,13 +912,18 @@
   .planet:focus-visible{ outline:2px solid var(--acc-soft); outline-offset:3px; }
   .planet.is-active{ border-color:rgba(183,156,250,.6); background:rgba(26,19,45,.66); box-shadow:0 18px 44px rgba(120,86,220,.18); }
   .planet__ball{ position:relative; width:92px; height:92px; border-radius:50%; flex:0 0 auto;
-    background:radial-gradient(circle at 33% 27%, var(--p-hi), var(--p-mid) 48%, var(--p-lo) 100%);
-    box-shadow:inset -14px -12px 26px rgba(3,2,10,.78), inset 7px 7px 20px rgba(255,255,255,.12), 0 12px 28px rgba(0,0,0,.5);
+    background:radial-gradient(circle at 30% 24%, var(--p-hi), var(--p-mid) 46%, var(--p-lo) 100%);
+    box-shadow:inset -16px -14px 30px rgba(3,2,10,.86), inset 8px 8px 22px rgba(255,255,255,.14),
+      inset 0 0 0 1px rgba(255,255,255,.07), 0 14px 30px rgba(0,0,0,.55);
     transition:transform .5s var(--ease), filter .5s var(--ease); animation:planetBob 7s ease-in-out infinite; }
+  .planet__ball::before{ content:""; position:absolute; inset:0; border-radius:50%; pointer-events:none;
+    background:repeating-linear-gradient(177deg, rgba(255,255,255,.12) 0 2px, rgba(255,255,255,0) 2px 8px,
+      rgba(0,0,0,.14) 8px 10px); mix-blend-mode:overlay; opacity:.55; }
   .planet:nth-child(2n) .planet__ball{ animation-delay:-2.4s; }
   .planet:nth-child(3n) .planet__ball{ animation-delay:-4.1s; }
-  .planet__ball::after{ content:""; position:absolute; left:-26px; right:-26px; top:50%; height:52px; margin-top:-26px;
-    border-radius:50%; border:1px solid rgba(231,220,255,.3); transform:rotate(-16deg) scaleY(.34); pointer-events:none; }
+  .planet__ball::after{ content:""; position:absolute; left:-32px; right:-32px; top:50%; height:66px; margin-top:-33px;
+    border-radius:50%; border:1px solid rgba(231,220,255,.36); transform:rotate(-17deg) scaleY(.3); pointer-events:none;
+    box-shadow:0 0 0 4px rgba(231,220,255,.10), 0 0 0 9px rgba(231,220,255,.15), 0 0 0 13px rgba(231,220,255,.06); }
   .planet.is-active .planet__ball{ transform:scale(1.1); }
   .planet__name{ font-size:14px; font-weight:600; letter-spacing:.01em; color:#f3f1e9; }
   .planet.is-active .planet__name{ color:#fff; }
