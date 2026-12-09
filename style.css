@@ -2417,11 +2417,11 @@ body {
 /* stack + phone hero rework */
 /* stack card: the technology names are the content, the pyramid is a watermark */
 .skillsball {
-  display: flex !important;
-  flex-wrap: wrap !important;
+  display: grid !important;
+  grid-template-columns: repeat(3, max-content) !important;
   align-content: center !important;
   justify-content: center !important;
-  gap: 10px !important;
+  gap: 12px 14px !important;
   padding: 26px 22px !important;
 }
 
@@ -2451,7 +2451,7 @@ body {
 }
 
 .skillsball__globe {
-  opacity: 0.13 !important;
+  opacity: 0.2 !important;
   z-index: 0 !important;
   width: 250px !important;
   height: 250px !important;
@@ -2460,7 +2460,8 @@ body {
 @media (max-width: 720px) {
   .skillsball {
     padding: 20px 14px !important;
-    gap: 8px !important;
+    gap: 9px 10px !important;
+    grid-template-columns: repeat(2, max-content) !important;
   }
 
   .skillsball span {
