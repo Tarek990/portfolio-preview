@@ -2009,7 +2009,17 @@ div[id="top"] {
   }
 
   .hero__inner {
-    gap: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .hero__meta {
+    margin-bottom: 6px;
+  }
+
+  body {
+    overflow-x: hidden;
   }
 
   .hero__visual {
