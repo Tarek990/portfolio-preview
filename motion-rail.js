@@ -54,16 +54,21 @@ function __stepperInit() {
 
   var centers = [];
   var halfW = 120;
+  var edges = { min: 0, max: 0 };
 
   function measure() {
     var prev = track.style.transform;
     track.style.transform = 'translate3d(0px,0,0)';
     var sr = stage.getBoundingClientRect();
+    var minL = Infinity, maxR = -Infinity;
     centers = planets.map(function (pl) {
       var r = pl.getBoundingClientRect();
       halfW = r.width / 2;
+      if (r.left - sr.left < minL) minL = r.left - sr.left;
+      if (r.right - sr.left > maxR) maxR = r.right - sr.left;
       return r.left + r.width / 2 - sr.left;
     });
+    edges.min = minL; edges.max = maxR;
     track.style.transform = prev || 'translate3d(0px,0,0)';
   }
 
@@ -88,17 +93,12 @@ function __stepperInit() {
     if (!centers.length) measure();
     var want = (centers[i0] || 0) + ((centers[i1] || 0) - (centers[i0] || 0)) * t;
     var x = stage.clientWidth / 2 - want;
-    track.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)';
-    /* clamp with live geometry: the track may never run past its own ends */
-    var sr = stage.getBoundingClientRect();
-    var minL = Infinity, maxR = -Infinity;
-    for (var gi = 0; gi < planets.length; gi++) {
-      var gr = planets[gi].getBoundingClientRect();
-      if (gr.left < minL) minL = gr.left;
-      if (gr.right > maxR) maxR = gr.right;
-    }
-    if (minL > sr.left + 0.5) x -= (minL - sr.left);
-    else if (maxR < sr.right - 0.5) x += (sr.right - maxR);
+    /* clamp on transform-free geometry so the rail never runs past its ends */
+    var xMin = stage.clientWidth - edges.max;
+    var xMax = -edges.min;
+    if (xMin > xMax) x = (xMin + xMax) / 2;
+    else if (x < xMin) x = xMin;
+    else if (x > xMax) x = xMax;
     track.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)';
     fill.style.width = (p * 100).toFixed(1) + '%';
     var idx = Math.round(frac);
