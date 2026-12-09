@@ -319,11 +319,10 @@
   const copyBtn = document.getElementById("copyEmail");
   const toast = document.getElementById("toast");
   const email = "tarekeltohamy74@gmail.com";
-  const showToast = (msg) => {
+  const showToast = (msg, anchor) => {
     if (!toast) return;
     toast.textContent = msg;
-    const anchor = document.activeElement;
-    if (anchor && anchor.getBoundingClientRect && anchor !== document.body) {
+    if (anchor && anchor.getBoundingClientRect) {
       const r = anchor.getBoundingClientRect();
       toast.style.left = Math.round(r.left + r.width / 2) + "px";
       toast.style.top = Math.round(r.top - 8) + "px";
@@ -334,7 +333,7 @@
     showToast._t = setTimeout(() => toast.classList.remove("is-visible"), 1800);
   };
   copyBtn?.addEventListener("click", async () => {
-    showToast("Email copied");
+    showToast("Email copied", copyBtn);
     try {
       await navigator.clipboard.writeText(email);
     } catch {
@@ -344,9 +343,9 @@
       ta.select();
       try {
         document.execCommand("copy");
-        showToast("Email copied");
+        showToast("Email copied", copyBtn);
       } catch {
-        showToast(email);
+        showToast(email, copyBtn);
       }
       ta.remove();
     }
