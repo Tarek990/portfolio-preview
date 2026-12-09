@@ -1,6 +1,6 @@
 /* Arabic name in the hero, nav mark and footer. Latin name restored on English. */
 (function () {
-  var AR = { first: 'طارق', last: 'التهامي', mark: 'ط.ت' };
+  var AR = { first: 'طارق', last: 'التهامي', mark: 'ط\u200F.\u200Fت' };
   var EN = { first: 'Tarek', last: 'Eltohamy', mark: 'TE' };
   var busy = false;
 

@@ -8,6 +8,31 @@
   var DIGITS = { '\u0660':'0','\u0661':'1','\u0662':'2','\u0663':'3','\u0664':'4','\u0665':'5','\u0666':'6','\u0667':'7','\u0668':'8','\u0669':'9',
                  '\u06F0':'0','\u06F1':'1','\u06F2':'2','\u06F3':'3','\u06F4':'4','\u06F5':'5','\u06F6':'6','\u06F7':'7','\u06F8':'8','\u06F9':'9' };
   var busy = false;
+  var saved = [];   /* {node, value} for every text node we rewrite, so English can be put back exactly */
+
+  function remember(node) {
+    /* only remember nodes that are pure English text: an Arabic node's "original" is the
+       translated copy, and writing that back would leave English looking Arabic */
+    if (/[\u0600-\u06FF]/.test(node.nodeValue)) return;
+    for (var i = 0; i < saved.length; i++) if (saved[i].node === node) return;
+    saved.push({ node: node, value: node.nodeValue });
+  }
+
+  function restoreEnglish() {
+    for (var i = saved.length - 1; i >= 0; i--) {
+      var s = saved[i];
+      if (!s.node || !s.node.parentNode) continue;
+      s.node.nodeValue = s.value;
+    }
+    saved.length = 0;
+    document.querySelectorAll('.ltr-run, .dir-glyph').forEach(function (el) {
+      var parent = el.parentNode;
+      if (!parent) return;
+      while (el.firstChild) parent.insertBefore(el.firstChild, el);
+      parent.removeChild(el);
+      parent.normalize();
+    });
+  }
 
   function wrapArrows(root) {
     var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
@@ -20,6 +45,7 @@
       nodes.push(n);
     }
     nodes.forEach(function (t) {
+      remember(t);
       var frag = document.createDocumentFragment();
       t.nodeValue.split(ARROW_SPLIT).forEach(function (part) {
         if (!part) return;
@@ -60,6 +86,7 @@
       nodes.push(n);
     }
     nodes.forEach(function (t) {
+      remember(t);
       var v = t.nodeValue, m, last = 0, hit = false;
       var frag = document.createDocumentFragment();
       LATIN.lastIndex = 0;
