@@ -822,8 +822,15 @@ ul {
 
 .marquee__track i {
   font-style: normal;
-  color: var(--lime);
-  font-size: 0.9rem;
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--acc);
+  opacity: 0.55;
+  font-size: 0;
+  line-height: 0;
+  vertical-align: middle;
 }
 
 @keyframes marquee {
@@ -1990,3 +1997,40 @@ div[id="top"] {
     animation: none;
   }
 }
+
+/* ---------- phones: the hero is copy, buttons, stats and the marquee ---------- */
+/* SWITCH: the cartoon block and the card are off on phones. Delete these two
+   display rules to bring them back, nothing else needs to change. */
+@media (max-width: 560px) {
+  .hero {
+    min-height: auto;
+    padding-top: calc(var(--nav-h) + 30px);
+    padding-bottom: 26px;
+  }
+
+  .hero__inner {
+    gap: 18px;
+  }
+
+  .hero__visual {
+    display: none !important;
+  }
+
+  .idcard {
+    display: none !important;
+  }
+
+  .hero__meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, auto));
+    justify-content: start;
+    column-gap: 18px;
+    row-gap: 6px;
+    padding-top: 14px;
+  }
+
+  .marquee--hero {
+    margin-top: 6px;
+  }
+}
+
