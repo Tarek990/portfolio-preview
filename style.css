@@ -3079,9 +3079,9 @@ body {
   }
 }
 
-/* the beam copy of the hero name arrives after the letters, never before them */
+/* the beam copy fades in with the name itself: same duration and easing as [data-reveal] */
 .hero__beam {
-  transition: opacity 1.1s ease;
+  transition: opacity 0.9s var(--ease);
 }
 
 /* ---------- skills: three carved courses, narrow at the top ---------- */

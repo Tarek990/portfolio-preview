@@ -27,20 +27,13 @@
   const revealEls = document.querySelectorAll(
     "[data-reveal], [data-split], [data-split-lines]"
   );
-  const heroGate = (() => {
-    const fontsDone = document.fonts ? document.fonts.ready : Promise.resolve();
-    const cap = new Promise((r) => setTimeout(r, 1400));
-    return Promise.race([fontsDone, cap]);
-  })();
-
   const revealObserver = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
         const el = entry.target;
         revealObserver.unobserve(el);
-        const gate = !reduce && el.closest(".hero") ? heroGate : Promise.resolve();
-        gate.then(() => {
+        Promise.resolve().then(() => {
           if (el.hasAttribute("data-split")) {
             el.querySelectorAll(".word").forEach((w, i) => {
               w.style.setProperty("--d", i * 70 + "ms");
@@ -623,14 +616,8 @@
   title.appendChild(overlay);
   /* the beam copy carries the whole name at full opacity, so it may only fade in
      once the real letters have arrived, or the name reads as popping in twice. */
-  const beamIn = () => title.classList.add("beam-on");
-  if (reduce) {
-    beamIn();
-  } else {
-    const fontsDone = document.fonts ? document.fonts.ready : Promise.resolve();
-    const cap = new Promise((r) => setTimeout(r, 1400));
-    Promise.race([fontsDone, cap]).then(() => setTimeout(beamIn, 950));
-  }
+  /* the beam copy fades in with the name itself: same start, same duration */
+  title.classList.add("beam-on");
 
   let bx = 0.5;
   let by = 0.45;
