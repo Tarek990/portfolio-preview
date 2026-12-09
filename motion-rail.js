@@ -19,6 +19,7 @@ function __stepperInit() {
     '.pin-stage{position:sticky;top:84px;z-index:3}',
     '.work.stepper-on{position:relative}',
     '@media (min-width:721px){.planets-track .planet{flex:0 0 240px}}',
+    '.planets-track .planet{flex:0 0 var(--tile,240px)}',
     '.planets-track{display:flex;align-items:flex-end;gap:18px;width:max-content;will-change:transform;transition:transform .12s linear}',
     '.planets-stage .planet{opacity:.38;filter:saturate(.45);transition:opacity .45s ease,filter .45s ease}',
     '.planets-stage .planet.is-active{opacity:1;filter:none}',
@@ -65,8 +66,20 @@ function __stepperInit() {
     track.style.transition = 'none';
     track.style.transform = 'translate3d(0px,0,0)';
     var cr = rail.getBoundingClientRect();
-    var tr = track.getBoundingClientRect();
     cw = rail.clientWidth;
+    /* fit a whole number of tiles into the clip width, so neither end of the rail
+       ever shows a cut tile: total = n*tile + (n-1)*gap = cw  =>  tile = (cw+gap)/n - gap */
+    var gap = parseFloat(getComputedStyle(track).columnGap || '') || 18;
+    var curW = planets[0].getBoundingClientRect().width;
+    if (curW > 0 && cw > 0) {
+      var n = Math.max(2, Math.round((cw + gap) / (curW + gap)));
+      var tile = (cw + gap) / n - gap;
+      if (tile > 0 && Math.abs(tile - curW) > 0.5) {
+        track.style.setProperty('--tile', tile.toFixed(2) + 'px');
+        track.offsetWidth;
+      }
+    }
+    var tr = track.getBoundingClientRect();
     base = tr.left - cr.left;
     tw = tr.width;
     centers = planets.map(function (pl) {
