@@ -860,6 +860,21 @@
     .astroside{ display:none; }
   }
 
+
+  /* ---- one discovery per section: a single space object arrives as he reaches it ---- */
+  .section, .contact{ isolation: isolate; }
+  .disc{ position:absolute; z-index:-1; pointer-events:none; opacity:0;
+    transform: translate3d(0,26px,0) scale(.96);
+    transition: opacity .9s var(--ease), transform .9s var(--ease); }
+  .disc.disc-on{ opacity:.92; transform:none; }
+  .disc svg{ display:block; width:100%; height:auto; overflow:visible; }
+  .disc__in{ display:block; animation: discFloat 18s ease-in-out infinite; }
+  @keyframes discFloat{ 0%,100%{ transform:translateY(0) rotate(0deg); } 50%{ transform:translateY(-9px) rotate(.7deg); } }
+  @media (max-width:1099px){
+    .disc{ width:124px !important; right:-5% !important; top:1.5% !important; }
+    .disc.disc-on{ opacity:.5; }
+  }
+  @media (prefers-reduced-motion:reduce){ .disc{ display:none !important; } }
   /* ---- the single warm emphasis: the small section label ---- */
   .section__head .label, .section__head .label span{ color:var(--warm) !important; }
 
@@ -2283,4 +2298,43 @@
       }, 1800);
     }
   });
+  /* ---------------- one discovery per section ---------------- */
+  (function sectionDiscoveries() {
+    if (reduce) return;
+    const ART = {
+      comet: '<svg viewBox="0 0 200 130"><defs><linearGradient id="dc1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b79cff" stop-opacity="0"/><stop offset=".6" stop-color="#b79cff" stop-opacity=".55"/><stop offset="1" stop-color="#efe6ff"/></linearGradient></defs><path d="M12 112 L142 46" stroke="url(#dc1)" stroke-width="2.4" stroke-linecap="round"/><path d="M44 124 L156 70" stroke="url(#dc1)" stroke-width="1.1" stroke-linecap="round" opacity=".5"/><circle cx="148" cy="43" r="17" fill="#b79cff" opacity=".15"/><circle cx="148" cy="43" r="7.5" fill="#f3ecff"/></svg>',
+      nebula: '<svg viewBox="0 0 220 170"><defs><radialGradient id="dn1"><stop offset="0" stop-color="#c3aaff" stop-opacity=".5"/><stop offset=".5" stop-color="#8b6ce8" stop-opacity=".17"/><stop offset="1" stop-color="#8b6ce8" stop-opacity="0"/></radialGradient></defs><ellipse cx="110" cy="85" rx="104" ry="70" fill="url(#dn1)"/><circle cx="80" cy="64" r="2" fill="#fff"/><circle cx="128" cy="94" r="1.4" fill="#fff" opacity=".8"/><circle cx="112" cy="52" r="1.1" fill="#fff" opacity=".65"/><circle cx="94" cy="112" r="1.2" fill="#e7dcff" opacity=".7"/><circle cx="146" cy="64" r="1" fill="#fff" opacity=".5"/></svg>',
+      moon: '<svg viewBox="0 0 170 170"><ellipse cx="85" cy="92" rx="72" ry="27" fill="none" stroke="#b79cff" stroke-opacity=".22" stroke-width="1" transform="rotate(-16 85 92)"/><path d="M108 34a48 48 0 1 0 0 96 39 39 0 1 1 0-96z" fill="#ddd0ff" opacity=".92"/><circle cx="128" cy="58" r="2.4" fill="#ffd166" opacity=".85"/></svg>',
+      ringed: '<svg viewBox="0 0 190 150"><ellipse cx="95" cy="78" rx="74" ry="19" fill="none" stroke="#b79cff" stroke-opacity=".45" stroke-width="1.4" transform="rotate(-13 95 78)"/><circle cx="95" cy="74" r="33" fill="#8b6ce8" opacity=".5"/><circle cx="95" cy="74" r="33" fill="none" stroke="#e7dcff" stroke-opacity=".28" stroke-width="1"/><path d="M22 96a74 19 0 0 1 74-30" fill="none" stroke="#e7dcff" stroke-opacity=".3" stroke-width="1.4" transform="rotate(-13 95 78)"/></svg>',
+      signal: '<svg viewBox="0 0 170 170"><circle cx="34" cy="136" r="4.5" fill="#ffd166"/><path d="M34 106a30 30 0 0 1 30 30" fill="none" stroke="#b79cff" stroke-opacity=".55" stroke-width="1.8" stroke-linecap="round"/><path d="M34 82a54 54 0 0 1 54 54" fill="none" stroke="#b79cff" stroke-opacity=".34" stroke-width="1.8" stroke-linecap="round"/><path d="M34 58a78 78 0 0 1 78 78" fill="none" stroke="#b79cff" stroke-opacity=".2" stroke-width="1.8" stroke-linecap="round"/></svg>'
+    };
+    const PLAN = [
+      ['#about', 'comet', 186, '3%', '6%'],
+      ['#stack', 'nebula', 226, '1%', '9%'],
+      ['#work', 'moon', 168, '5%', '4%'],
+      ['#experience', 'ringed', 186, '6%', '8%'],
+      ['#contact', 'signal', 158, '8%', '10%']
+    ];
+    PLAN.forEach(function (row) {
+      const host = document.querySelector(row[0]);
+      if (!host) return;
+      if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+      const disc = document.createElement('div');
+      disc.className = 'disc';
+      disc.setAttribute('aria-hidden', 'true');
+      disc.style.width = row[2] + 'px';
+      disc.style.right = row[3];
+      disc.style.top = row[4];
+      disc.innerHTML = '<span class="disc__in">' + ART[row[1]] + '</span>';
+      host.appendChild(disc);
+      if (!('IntersectionObserver' in window)) { disc.classList.add('disc-on'); return; }
+      const io = new IntersectionObserver(function (ents) {
+        ents.forEach(function (en) {
+          if (en.isIntersecting) { disc.classList.add('disc-on'); io.disconnect(); }
+        });
+      }, { threshold: 0.12 });
+      io.observe(host);
+    });
+  })();
+
 })();
