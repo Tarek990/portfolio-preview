@@ -396,3 +396,5 @@ html[data-theme="light"] .timeline__item.is-lit .timeline__dot{
 /* RTL: the timeline track and its dots mirror so the dots sit on the line */
 [dir="rtl"] .timeline__line{left:auto;right:7px}
 [dir="rtl"] .timeline__dot{left:auto;right:-34px}
+.ltr-run--gap-start{margin-inline-start:.28em}
+.ltr-run--gap-end{margin-inline-end:.28em}

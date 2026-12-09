@@ -95,15 +95,17 @@
         var before = v.slice(last, m.index);
         var word = m[0];
         var prev = before.slice(-1);
-        if (prev && ARABIC.test(prev)) before = before + ' ';
         var next = v.slice(m.index + word.length, m.index + word.length + 1);
         frag.appendChild(document.createTextNode(before));
         var s = document.createElement('span');
-        s.className = 'ltr-run';
+        /* the gap is CSS, never a space character: changing the text would stop the
+           language engine matching its own strings when it swaps back to English */
+        s.className = 'ltr-run' +
+          (prev && ARABIC.test(prev) ? ' ltr-run--gap-start' : '') +
+          (next && ARABIC.test(next) ? ' ltr-run--gap-end' : '');
         s.setAttribute('dir', 'ltr');
         s.textContent = word;
         frag.appendChild(s);
-        if (next && ARABIC.test(next)) frag.appendChild(document.createTextNode(' '));
         last = m.index + word.length;
       }
       if (!hit) return;
