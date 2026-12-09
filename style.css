@@ -2160,4 +2160,172 @@ body {
     margin-top: 6px;
   }
 }
+/* ================= v57: the pyramids replace the space metaphor ================= */
+
+.spacefx,
+.shuttle,
+.nebula,
+.bigplanet,
+.star,
+.flightrail,
+.rocket,
+.toyfx,
+#globe,
+.blob,
+.hero__stars,
+.astroside {
+  display: none !important;
+}
+
+/* hero: dusk over the pyramids */
+.hero {
+  background:
+    radial-gradient(ellipse 80% 50% at 14% 86%, rgba(244, 184, 96, 0.22), transparent 70%),
+    linear-gradient(180deg, #0a0806 0%, #120d07 42%, #1c1409 68%, #0b0805 100%);
+}
+
+.hero__bg::before {
+  content: "";
+  position: absolute;
+  left: 6%;
+  bottom: 16%;
+  width: min(36vw, 270px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, #ffe9c2 0%, #f4b860 40%, rgba(200, 129, 31, 0.45) 60%, rgba(200, 129, 31, 0) 71%);
+  opacity: 0.8;
+}
+
+.hero__bg::after {
+  content: "";
+  position: absolute;
+  left: -2%;
+  right: -2%;
+  bottom: 0;
+  height: 44%;
+  background:
+    repeating-linear-gradient(180deg, rgba(255, 233, 194, 0.05) 0 2px, transparent 2px 16px),
+    linear-gradient(180deg, #2a1f12 0%, #150f08 58%, #0b0805 100%);
+  clip-path: polygon(0 100%, 0 88%, 9% 56%, 23% 88%, 29% 100%, 40% 100%, 47% 88%, 62% 44%, 79% 88%, 85% 100%, 100% 100%, 100% 100%, 0 100%);
+  opacity: 0.92;
+}
+
+/* a dune glow along the bottom of every section, never behind text */
+.section {
+  background-image: radial-gradient(ellipse 80% 45% at 50% 104%, rgba(244, 184, 96, 0.07), transparent 72%);
+}
+
+.section::after {
+  content: "";
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(244, 184, 96, 0.26), transparent);
+}
+
+/* projects: six different monuments, not six planets */
+.planets .planet__ball {
+  border-radius: 0 !important;
+  background: none !important;
+}
+
+.planets .planet__ball::after {
+  display: none !important;
+}
+
+.planets .planet__ball::before {
+  border-radius: 0 !important;
+  inset: 0 !important;
+  box-shadow: none !important;
+}
+
+.planets .planet:nth-child(1) .planet__ball {
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  background: linear-gradient(100deg, #d8b483 0%, #a67f4c 48%, #5f4828 100%) !important;
+  filter: none !important;
+}
+
+.planets .planet:nth-child(1) .planet__ball::before {
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  background: linear-gradient(180deg, #ffe9c2 0%, #f4b860 42%, rgba(244, 184, 96, 0) 43%) !important;
+  opacity: 0.95;
+}
+
+.planets .planet:nth-child(2) .planet__ball {
+  clip-path: polygon(50% 0, 58% 16%, 64% 16%, 64% 32%, 74% 32%, 74% 50%, 84% 50%, 84% 70%, 94% 70%, 94% 100%, 6% 100%, 6% 70%, 16% 70%, 16% 50%, 26% 50%, 26% 32%, 36% 32%, 36% 16%, 42% 16%);
+  background: repeating-linear-gradient(180deg, #c9a26b 0 12%, #8a6b3f 12% 13.5%, #b99361 13.5% 25%) !important;
+  filter: none !important;
+}
+
+.planets .planet:nth-child(3) .planet__ball {
+  clip-path: polygon(0 100%, 0 92%, 18% 58%, 34% 92%, 40% 100%, 46% 100%, 50% 94%, 70% 34%, 92% 94%, 100% 100%);
+  background: linear-gradient(180deg, #f0dfc2 0%, #c9b18c 55%, #8f7b5c 100%) !important;
+  filter: none !important;
+}
+
+.planets .planet:nth-child(4) .planet__ball {
+  clip-path: polygon(41% 0, 59% 0, 68% 100%, 32% 100%);
+  background: linear-gradient(180deg, #f4b860 0 9%, #6b4f34 9%, #3c2c1d 100%) !important;
+  filter: none !important;
+}
+
+.planets .planet:nth-child(5) .planet__ball {
+  clip-path: polygon(50% 0, 100% 22%, 100% 100%, 0 100%, 0 22%);
+  background: repeating-linear-gradient(90deg, #a8825a 0 11%, #241a11 11% 18%) !important;
+  filter: none !important;
+}
+
+.planets .planet:nth-child(6) .planet__ball {
+  clip-path: polygon(2% 100%, 4% 72%, 16% 64%, 26% 42%, 36% 34%, 46% 40%, 54% 58%, 70% 62%, 88% 58%, 97% 66%, 98% 100%);
+  background: linear-gradient(180deg, #c8a273 0%, #8d6c44 60%, #55402a 100%) !important;
+  filter: none !important;
+}
+
+.skillsball__globe svg {
+  opacity: 0.75;
+}
+
+/* ---------- the band: calm drift, with a flare at every step ---------- */
+.band {
+  position: relative;
+  overflow: hidden;
+}
+
+.band__track {
+  animation-duration: 110s !important;
+}
+
+.band__track span:nth-child(4n + 1) {
+  color: var(--acc);
+}
+
+.band__track i {
+  color: var(--acc-deep);
+}
+
+.band::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 260px;
+  height: 260px;
+  margin: -130px 0 0 -130px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 233, 194, 0.5) 0%, rgba(244, 184, 96, 0.22) 38%, rgba(244, 184, 96, 0) 70%);
+  opacity: 0;
+  pointer-events: none;
+  animation: bandSpark 110s linear infinite;
+}
+
+@keyframes bandSpark {
+  0% { opacity: 0; transform: scale(0.35); }
+  1.1% { opacity: 0.95; transform: scale(0.6); }
+  2.6% { opacity: 0.35; transform: scale(0.85); }
+  4.2% { opacity: 0; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1); }
+}
+
 
