@@ -274,22 +274,8 @@ html[data-theme="light"] .hero__title-line--outline {
 }
 
 
-/* ---------- light pass 3: the skills list on paper, and its rule in rtl ---------- */
-html[data-theme="light"] .course__list b { color: var(--ink) !important; }
-html[data-theme="light"] .course__list span {
-  color: #4d3c2b !important;
-  opacity: 1 !important;
-}
-html[data-theme="light"] .course__note,
-html[data-theme="light"] .course__num { color: #6b5844 !important; }
-html[data-theme="light"] .skill h3 { color: var(--ink) !important; }
-html[data-theme="light"] .skill p { color: #4d3c2b !important; }
-[dir="rtl"] .course__list li {
-  padding-left: 0;
-  padding-right: 14px;
-  border-left: 0;
-  border-right: 1px solid rgba(244, 184, 96, 0.22);
-}
-html[data-theme="light"][dir="rtl"] .course__list li {
-  border-right-color: rgba(58, 40, 22, 0.2);
+/* ---------- light pass 4: the outlined contact title, deeper stroke ---------- */
+html[data-theme="light"] .contact__title-accent {
+  color: transparent !important;
+  -webkit-text-stroke: 1.6px rgba(138, 84, 16, 0.92) !important;
 }
