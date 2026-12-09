@@ -98,8 +98,10 @@ function __stepperInit() {
     track.style.transition = prevTr;
   }
 
+  var sidePad = 0;
   function layout() {
     place();
+    sidePad = parseFloat(getComputedStyle(work).paddingLeft) || 0;
     var extra = (planets.length - 1) * 0.55 * window.innerHeight;
     work.style.minHeight = (window.innerHeight + extra) + 'px';
     measure();
@@ -134,6 +136,15 @@ function __stepperInit() {
     pin.style.position = live ? 'fixed' : 'sticky';
     pin.style.left = live ? '0' : '';
     pin.style.right = live ? '0' : '';
+    /* once the pin leaves the flow it loses the section's side padding, which used to
+       widen the rail mid-scroll and change how many tiles fit; put the padding back */
+    if (live) {
+      pin.style.paddingLeft = sidePad + 'px';
+      pin.style.paddingRight = sidePad + 'px';
+    } else {
+      pin.style.paddingLeft = '';
+      pin.style.paddingRight = '';
+    }
     pin.style.top = phone ? '64px' : '84px';
     pin.style.zIndex = live ? '5' : '3';
     planets.forEach(function (pl, i) { pl.classList.toggle('is-active', i === idx); });
