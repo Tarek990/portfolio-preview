@@ -4,7 +4,7 @@
    ========================================================= */
 
 :root {
-  --font-display: "Fraunces", var(--font-display), Georgia, serif;
+  --font-display: "Fraunces", "Bricolage Grotesque", Georgia, serif;
   --acc: #f4b860;          /* amber: the single accent */
   --acc-rgb: 244, 184, 96;
   --acc-deep: #c8811f;     /* burnt amber shadow */
@@ -2008,6 +2008,15 @@ div[id="top"] {
 
 .hero__copy {
   max-width: 780px;
+}
+
+@media (min-width: 901px) {
+  .idcard {
+    left: auto !important;
+    right: 5% !important;
+    top: auto !important;
+    bottom: 20% !important;
+  }
 }
 
 
