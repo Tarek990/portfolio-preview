@@ -86,6 +86,7 @@
     }
     var d = y - lastY;
     lastY = y;
+    if (y < 80) { acc = 0; if (compact) setCompact(false, 'top'); return; }
     if (!d) return;
     if (Math.abs(d) > JUMP) { acc = 0; return; }
     if (now() < lockUntil) { acc = 0; return; }
