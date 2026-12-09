@@ -810,15 +810,23 @@
   .shuttle{ animation:idleBob 7.6s ease-in-out infinite; }
   .star{ animation:idlePulse 5.2s ease-in-out infinite; }
 
+  /* ---- short viewports: nothing may sit on the copy ---- */
+  @media (max-height: 780px){
+    .idcard{ display:none !important; }
+  }
+  @media (max-height: 700px){
+    .marquee--hero{ margin-top: clamp(20px, 3vw, 34px); padding: 10px 0; }
+    .hero{ padding-bottom: 24px; }
+  }
+
   /* ---- nav: every item reads at full contrast ---- */
   .nav__links, .nav__links a{ color:var(--ink); }
   .nav__links a{ opacity:.92; }
   .nav__links a.is-active{ opacity:1; }
 
   /* ---- sections arrive as the rocket reaches them ---- */
-  html.reveal-on .section{ opacity:.001; transform:translateY(30px);
-    transition:opacity .75s ease, transform .8s cubic-bezier(.2,.8,.2,1); }
-  html.reveal-on .section.sec-in{ opacity:1; transform:none; }
+  html.reveal-on .section{ opacity:.001; transition:opacity .8s ease; }
+  html.reveal-on .section.sec-in{ opacity:1; }
   .astroside{ position:fixed; left:26px; bottom:58px; width:68px; z-index:2; pointer-events:none;
     opacity:0; transition:opacity .5s ease; will-change:transform; }
   .astroside.is-on{ opacity:.9; }
