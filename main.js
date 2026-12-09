@@ -670,8 +670,8 @@
   const css = document.createElement("style");
   css.textContent = `
   /* nothing here should ever paint a selection highlight */
-  .portrait, .portrait *, .float-chip, .float-chip *, .idcard, .idcard *, .toy, .toy *,
-  .portrait img, .float-chip img, .idcard img, .skillsball, .skillsball * {
+  .portrait, .portrait *, .float-chip, .float-chip *, .idcard, .idcard *,
+  .portrait img, .float-chip img, .idcard img, .skillsball, .skillsball *, .project__back {
     -webkit-user-select:none; user-select:none; -webkit-user-drag:none; user-drag:none;
   }
   .portrait img{ pointer-events:none; }
@@ -717,25 +717,70 @@
   .idcard__skills span{ font-family:"JetBrains Mono",monospace; font-size:9.5px; letter-spacing:.04em;
     color:rgba(244,244,240,.86); border:1px solid rgba(244,244,240,.16); border-radius:999px; padding:2px 7px; }
 
-  /* ---- skills ball ---- */
-  .toy{ max-width:1040px; margin:0 auto; padding:0 6vw 96px; opacity:0; transform:translateY(26px);
-    transition:opacity .9s cubic-bezier(.2,.8,.2,1), transform .9s cubic-bezier(.2,.8,.2,1); }
-  .toy.is-in{ opacity:1; transform:none; }
-  .toy__card{ border:1px solid rgba(244,244,240,.12); border-radius:22px; padding:26px;
-    background:linear-gradient(160deg,rgba(255,255,255,.045),rgba(255,255,255,.012));
-    display:flex; gap:24px; align-items:center; flex-wrap:wrap; }
-  .toy__copy{ flex:1 1 240px; }
-  .toy__copy h3{ font-size:22px; margin:0 0 8px; letter-spacing:-.01em; }
-  .toy__copy p{ margin:0; color:var(--muted,#a9a9a2); font-size:14.5px; line-height:1.6; }
-  .toy__copy .toy__hint{ margin-top:12px; font-family:"JetBrains Mono",monospace; font-size:11px;
-    letter-spacing:.12em; text-transform:uppercase; color:rgba(244,244,240,.45); }
-  .skillsball{ position:relative; flex:0 0 300px; height:230px; border-radius:18px; overflow:hidden;
-    background:radial-gradient(circle at 50% 46%,rgba(200,255,61,.10),transparent 68%);
-    border:1px dashed rgba(200,255,61,.22); cursor:grab; touch-action:none; }
+  /* ---- space ---- */
+  .spacefx{ position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; }
+  main{ position:relative; z-index:1; }
+  .shuttle{ position:absolute; top:9%; right:5%; width:196px; height:134px; z-index:4;
+    cursor:grab; touch-action:none; transform-style:preserve-3d; will-change:transform;
+    filter:drop-shadow(0 18px 34px rgba(0,0,0,.65)); }
+  .shuttle.is-held{ cursor:grabbing; filter:drop-shadow(0 22px 40px rgba(200,255,61,.25)); }
+  .shuttle__hint{ position:absolute; left:50%; bottom:-6px; transform:translateX(-50%);
+    font-family:"JetBrains Mono",monospace; font-size:9px; letter-spacing:.14em; text-transform:uppercase;
+    color:rgba(244,244,240,.42); pointer-events:none; }
+  @media (max-width:900px){ .shuttle{ width:132px; height:92px; top:6%; right:4%; } }
+  .star{ position:absolute; left:4%; top:56%; width:118px; height:118px; z-index:4; cursor:grab;
+    touch-action:none; transform-style:preserve-3d; will-change:transform;
+    filter:drop-shadow(0 0 22px rgba(200,255,61,.35)); }
+  .star.is-held{ cursor:grabbing; }
+  .star__inner{ position:relative; width:100%; height:100%; transform-style:preserve-3d;
+    transition:transform .7s cubic-bezier(.2,.8,.2,1); }
+  .star.is-flipped .star__inner{ transform:rotateY(180deg); }
+  .star__face{ position:absolute; inset:0; display:grid; place-items:center;
+    -webkit-backface-visibility:hidden; backface-visibility:hidden; }
+  .star__back{ transform:rotateY(180deg); text-align:center; font-family:"JetBrains Mono",monospace;
+    font-size:9px; line-height:1.5; letter-spacing:.06em; text-transform:uppercase; color:#e8ffb0; }
+  .star__back b{ display:block; color:#f4f4f0; font-size:11px; letter-spacing:.02em; text-transform:none; }
+  @media (max-width:900px){ .star{ width:86px; height:86px; left:2%; top:60%; } }
+  .flightrail{ position:fixed; right:14px; top:12vh; bottom:12vh; width:2px; z-index:2; pointer-events:none;
+    background:linear-gradient(to bottom, rgba(200,255,61,.06), rgba(200,255,61,.22), rgba(200,255,61,.06)); }
+  .flightrail__fill{ position:absolute; left:0; top:0; width:100%; height:0%;
+    background:linear-gradient(to bottom, rgba(200,255,61,.1), rgba(200,255,61,.85)); }
+  .rocket{ position:fixed; right:6px; top:0; width:22px; height:34px; z-index:3; pointer-events:none;
+    will-change:transform; filter:drop-shadow(0 0 10px rgba(200,255,61,.55)); }
+  @media (max-width:720px){ .flightrail{ right:8px; } .rocket{ right:2px; width:18px; height:28px; } }
+
+  /* ---- skills ball inside the stack section ---- */
+  .stack__ball{ position:relative; margin:0 auto 34px; width:min(100%,420px); }
+  .stack__ball-note{ position:absolute; left:50%; transform:translateX(-50%); bottom:6px; margin:0;
+    font-family:"JetBrains Mono",monospace; font-size:10px; letter-spacing:.14em; text-transform:uppercase;
+    color:rgba(244,244,240,.35); pointer-events:none; }
+  .skillsball{ position:relative; width:100%; height:250px; border-radius:20px; overflow:hidden;
+    background:radial-gradient(circle at 50% 46%,rgba(200,255,61,.12),transparent 68%);
+    border:1px dashed rgba(200,255,61,.2); cursor:grab; touch-action:none; }
   .skillsball.is-held{ cursor:grabbing; }
   .skillsball span{ position:absolute; left:50%; top:50%; font-family:"JetBrains Mono",monospace;
-    font-size:11px; letter-spacing:.06em; color:#e8ffb0; white-space:nowrap; will-change:transform,opacity; }
-  @media (max-width:720px){ .skillsball{ flex:1 1 100%; } .idcard{ width:250px; height:124px; } }
+    font-size:11.5px; letter-spacing:.06em; color:#e8ffb0; white-space:nowrap; will-change:transform,opacity; }
+
+  /* ---- project cards that turn over ---- */
+  .project--flip{ perspective:1400px; }
+  .project--flip .project__link{ position:relative; transform-style:preserve-3d;
+    transition:transform .7s cubic-bezier(.2,.8,.2,1); }
+  .project--flip .project__link > *:not(.project__back){ -webkit-backface-visibility:hidden; backface-visibility:hidden; }
+  .project--flip.is-flipped .project__link{ transform:rotateY(180deg); }
+  .project__back{ position:absolute; inset:0; transform:rotateY(180deg); -webkit-backface-visibility:hidden;
+    backface-visibility:hidden; border-radius:var(--radius,18px); padding:26px 24px;
+    border:1px solid rgba(200,255,61,.3); background:linear-gradient(155deg,rgba(26,30,20,.98),rgba(13,14,11,.98));
+    display:flex; flex-direction:column; justify-content:center; gap:12px; cursor:pointer; }
+  .project__back b{ font-size:20px; letter-spacing:-.01em; color:#f4f4f0; }
+  .project__back .tags{ display:flex; flex-wrap:wrap; gap:6px; list-style:none; margin:0; padding:0; }
+  .project__back .tags li{ font-family:"JetBrains Mono",monospace; font-size:10px; letter-spacing:.08em;
+    text-transform:uppercase; color:rgba(244,244,240,.8); border:1px solid rgba(244,244,240,.18);
+    border-radius:999px; padding:3px 9px; }
+  .project__back-cta{ align-self:flex-start; margin-top:6px; font-family:"JetBrains Mono",monospace; font-size:11px;
+    letter-spacing:.1em; text-transform:uppercase; color:#0e1406; background:#c8ff3d; border-radius:999px; padding:8px 14px; }
+  .project__back-note{ font-family:"JetBrains Mono",monospace; font-size:9px; letter-spacing:.1em;
+    text-transform:uppercase; color:rgba(244,244,240,.35); }
+  @media (max-width:720px){ .idcard{ width:250px; height:124px; } .skillsball{ height:210px; } }
 
   .toyfx{ position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:60; }
   .toy__toast{ position:fixed; left:50%; bottom:28px; transform:translate(-50%,16px); z-index:70;
@@ -743,7 +788,7 @@
     font-size:11px; letter-spacing:.12em; text-transform:uppercase; padding:10px 16px; border-radius:999px;
     opacity:0; transition:opacity .3s ease, transform .3s ease; pointer-events:none; }
   .toy__toast.is-on{ opacity:1; transform:translate(-50%,0); }
-  @media (prefers-reduced-motion:reduce){ .toy{ opacity:1; transform:none; } }
+
   `;
   document.head.appendChild(css);
 
@@ -808,10 +853,10 @@
     if (sel && sel.rangeCount) sel.removeAllRanges();
   };
   document.addEventListener("selectstart", (e) => {
-    if (e.target.closest && e.target.closest(".portrait, .float-chip, .idcard, .toy")) e.preventDefault();
+    if (e.target.closest && e.target.closest(".portrait, .float-chip, .idcard, .skillsball, .project")) e.preventDefault();
   });
   document.addEventListener("dragstart", (e) => {
-    if (e.target.closest && e.target.closest(".portrait, .float-chip, .idcard, .toy")) e.preventDefault();
+    if (e.target.closest && e.target.closest(".portrait, .float-chip, .idcard, .skillsball, .project")) e.preventDefault();
   });
   document.querySelectorAll(".portrait img, .hero img").forEach((img) => {
     img.setAttribute("draggable", "false");
@@ -824,6 +869,325 @@
     if (!t) return;
     burst(e.clientX, e.clientY, 12, 1, 3.4);
   }, { passive: true });
+
+  /* ---------------- space: starfield + a shuttle you can spin ---------------- */
+  const spaceCanvas = document.createElement("canvas");
+  spaceCanvas.className = "spacefx";
+  spaceCanvas.setAttribute("aria-hidden", "true");
+  document.body.appendChild(spaceCanvas);
+  const sctx = spaceCanvas.getContext("2d");
+  let sdpr = Math.min(2, window.devicePixelRatio || 1);
+  let stars = [];
+  let shoot = null;
+  const sizeSpace = () => {
+    sdpr = Math.min(2, window.devicePixelRatio || 1);
+    spaceCanvas.width = Math.floor(window.innerWidth * sdpr);
+    spaceCanvas.height = Math.floor(window.innerHeight * sdpr);
+    spaceCanvas.style.width = window.innerWidth + "px";
+    spaceCanvas.style.height = window.innerHeight + "px";
+    const count = Math.round((window.innerWidth * window.innerHeight) / 12000);
+    stars = Array.from({ length: Math.min(220, Math.max(70, count)) }, () => ({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      z: 0.3 + Math.random() * 0.7,
+      r: 0.4 + Math.random() * 1.3,
+      tw: Math.random() * Math.PI * 2,
+    }));
+  };
+  sizeSpace();
+  window.addEventListener("resize", sizeSpace);
+
+  let mx = 0, my = 0, tmx = 0, tmy = 0;
+  window.addEventListener("pointermove", (e) => {
+    tmx = (e.clientX / window.innerWidth - 0.5) * 2;
+    tmy = (e.clientY / window.innerHeight - 0.5) * 2;
+  }, { passive: true });
+
+  let spaceRaf = null;
+  let spaceLast = 0;
+  const spaceFrame = (t) => {
+    const dt = Math.min(40, t - (spaceLast || t)) / 16.7;
+    spaceLast = t;
+    mx += (tmx - mx) * 0.05;
+    my += (tmy - my) * 0.05;
+    sctx.setTransform(sdpr, 0, 0, sdpr, 0, 0);
+    sctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    for (const s of stars) {
+      s.tw += 0.02 * dt;
+      s.y += 0.06 * s.z * dt;
+      if (s.y > window.innerHeight) s.y = 0;
+      const px = s.x + mx * 14 * s.z;
+      const py = s.y + my * 10 * s.z;
+      const a = 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(s.tw));
+      sctx.beginPath();
+      sctx.fillStyle = `rgba(244,244,240,${a * s.z})`;
+      sctx.arc(px, py, s.r * s.z, 0, Math.PI * 2);
+      sctx.fill();
+    }
+    if (!shoot && Math.random() < 0.0035) {
+      shoot = { x: Math.random() * window.innerWidth * 0.7, y: Math.random() * window.innerHeight * 0.4, vx: 7, vy: 2.6, life: 1 };
+    }
+    if (shoot) {
+      shoot.x += shoot.vx * dt;
+      shoot.y += shoot.vy * dt;
+      shoot.life -= 0.012 * dt;
+      if (shoot.life <= 0) shoot = null;
+      else {
+        const g = sctx.createLinearGradient(shoot.x, shoot.y, shoot.x - 90, shoot.y - 34);
+        g.addColorStop(0, `rgba(232,255,176,${shoot.life})`);
+        g.addColorStop(1, "rgba(232,255,176,0)");
+        sctx.strokeStyle = g;
+        sctx.lineWidth = 1.6;
+        sctx.beginPath();
+        sctx.moveTo(shoot.x, shoot.y);
+        sctx.lineTo(shoot.x - 90, shoot.y - 34);
+        sctx.stroke();
+      }
+    }
+    if (document.hidden) { spaceRaf = null; spaceLast = 0; return; }
+    spaceRaf = requestAnimationFrame(spaceFrame);
+  };
+  const startSpace = () => {
+    if (!spaceRaf && !reduce) spaceRaf = requestAnimationFrame(spaceFrame);
+  };
+  startSpace();
+  document.addEventListener("visibilitychange", startSpace);
+
+  /* the shuttle */
+  const heroEl = document.querySelector(".hero");
+  if (heroEl && !reduce) {
+    const ship = document.createElement("div");
+    ship.className = "shuttle";
+    ship.setAttribute("role", "img");
+    ship.setAttribute("aria-label", "A small spacecraft. Drag it to spin it.");
+    ship.innerHTML = `
+      <svg viewBox="0 0 220 150" width="100%" height="100%" aria-hidden="true">
+        <defs>
+          <linearGradient id="shipBody" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#f4f4f0"/><stop offset="1" stop-color="#b9b9b0"/>
+          </linearGradient>
+          <linearGradient id="shipGlow" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#c8ff3d"/><stop offset="1" stop-color="rgba(200,255,61,0)"/>
+          </linearGradient>
+        </defs>
+        <path d="M150 62 L196 40 L206 48 L176 78 Z" fill="#8e8e86"/>
+        <path d="M150 88 L196 110 L206 102 L176 72 Z" fill="#6f6f68"/>
+        <path d="M52 75 C52 60 86 46 126 46 C158 46 176 58 176 75 C176 92 158 104 126 104 C86 104 52 90 52 75 Z" fill="url(#shipBody)" stroke="#0a0810" stroke-width="5"/>
+        <path d="M96 52 C112 46 130 46 142 50 L142 100 C130 104 112 104 96 98 Z" fill="#c8ff3d" stroke="#0a0810" stroke-width="4"/>
+        <circle cx="119" cy="75" r="13" fill="#0f1118" stroke="#0a0810" stroke-width="4"/>
+        <circle cx="119" cy="75" r="7" fill="#c8ff3d" opacity="0.9"/>
+        <path d="M52 66 L30 56 L30 94 L52 84 Z" fill="#c8ff3d" stroke="#0a0810" stroke-width="4"/>
+        <ellipse cx="26" cy="75" rx="16" ry="9" fill="url(#shipGlow)" opacity="0.85"/>
+        <circle cx="158" cy="66" r="3" fill="#0a0810"/><circle cx="158" cy="84" r="3" fill="#0a0810"/>
+      </svg>
+      <span class="shuttle__hint">spin me</span>`;
+    heroEl.appendChild(ship);
+
+    let rx = 0, ry = 0, vrx = 0, vry = 0, held = false, px = 0, py = 0;
+    let raf = null, last = 0;
+    const paintShip = () => {
+      ship.style.transform = `translate3d(0,0,0) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+    };
+    const shipFrame = (t) => {
+      const dt = Math.min(34, t - (last || t)) / 16.7;
+      last = t;
+      if (!held) {
+        rx += vrx * dt;
+        ry += vry * dt;
+        vrx *= 0.94;
+        vry *= 0.94;
+        rx += (0 - rx) * 0.02 * dt;
+        ry += (0 - ry) * 0.02 * dt;
+        if (Math.abs(vrx) < 0.02 && Math.abs(vry) < 0.02) {
+          rx += (0 - rx) * 0.05;
+          ry += (0 - ry) * 0.05;
+          if (Math.abs(rx) < 0.2 && Math.abs(ry) < 0.2) {
+            rx = 0; ry = 0; paintShip(); raf = null; last = 0; return;
+          }
+        }
+      }
+      paintShip();
+      raf = requestAnimationFrame(shipFrame);
+    };
+    const kickShip = () => {
+      if (!raf) raf = requestAnimationFrame(shipFrame);
+      last = 0;
+    };
+    ship.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      clearSel();
+      held = true;
+      ship.classList.add("is-held");
+      px = e.clientX;
+      py = e.clientY;
+      vrx = 0;
+      vry = 0;
+      try { ship.setPointerCapture(e.pointerId); } catch (err) {}
+      kickShip();
+    });
+    ship.addEventListener("pointermove", (e) => {
+      if (!held) return;
+      const dx = e.clientX - px;
+      const dy = e.clientY - py;
+      px = e.clientX;
+      py = e.clientY;
+      ry = Math.max(-80, Math.min(80, ry + dx * 0.6));
+      rx = Math.max(-45, Math.min(45, rx - dy * 0.4));
+      vry = dx * 0.5;
+      vrx = -dy * 0.35;
+      paintShip();
+    });
+    const dropShip = () => {
+      if (!held) return;
+      held = false;
+      ship.classList.remove("is-held");
+      kickShip();
+    };
+    ship.addEventListener("pointerup", dropShip);
+    ship.addEventListener("pointercancel", dropShip);
+  }
+
+  /* the star you can catch and turn over */
+  if (heroEl && !reduce) {
+    const star = document.createElement("div");
+    star.className = "star";
+    star.setAttribute("role", "button");
+    star.setAttribute("tabindex", "0");
+    star.setAttribute("aria-label", "A star you can spin. Turn it over to read what is on the back.");
+    star.innerHTML = `
+      <div class="star__inner">
+        <div class="star__face">
+          <svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">
+            <path d="M50 4 L60 38 L96 50 L60 62 L50 96 L40 62 L4 50 L40 38 Z" fill="#c8ff3d" stroke="#0a0810" stroke-width="4" stroke-linejoin="round"/>
+            <circle cx="50" cy="50" r="7" fill="#0f1118"/>
+          </svg>
+        </div>
+        <div class="star__face star__back">
+          <span><b>1+ year</b>building front-ends</span>
+          <span style="display:block;margin-top:6px;color:rgba(232,255,176,.7)">Mansoura, Egypt</span>
+        </div>
+      </div>`;
+    heroEl.appendChild(star);
+
+    let rx = 0, ry = 0, vrx = 0, vry = 0, held = false, px = 0, py = 0, moved = 0;
+    let sraf = null, slast = 0;
+    const paintStar = () => {
+      star.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+    };
+    const starFrame = (t) => {
+      const dt = Math.min(34, t - (slast || t)) / 16.7;
+      slast = t;
+      if (!held) {
+        ry += vry * dt;
+        rx += vrx * dt;
+        vry *= 0.94;
+        vrx *= 0.94;
+        if (Math.abs(vry) < 0.03 && Math.abs(vrx) < 0.03) { sraf = null; slast = 0; return; }
+      }
+      paintStar();
+      sraf = requestAnimationFrame(starFrame);
+    };
+    const kickStar = () => {
+      if (!sraf) sraf = requestAnimationFrame(starFrame);
+      slast = 0;
+    };
+    star.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      clearSel();
+      held = true;
+      moved = 0;
+      px = e.clientX;
+      py = e.clientY;
+      star.classList.add("is-held");
+      try { star.setPointerCapture(e.pointerId); } catch (err) {}
+      kickStar();
+    });
+    star.addEventListener("pointermove", (e) => {
+      if (!held) return;
+      const dx = e.clientX - px;
+      const dy = e.clientY - py;
+      px = e.clientX;
+      py = e.clientY;
+      moved += Math.abs(dx) + Math.abs(dy);
+      ry += dx * 0.7;
+      rx = Math.max(-40, Math.min(40, rx - dy * 0.5));
+      vry = dx * 0.5;
+      vrx = -dy * 0.35;
+      paintStar();
+    });
+    const dropStar = () => {
+      if (!held) return;
+      held = false;
+      star.classList.remove("is-held");
+      if (moved > 40) star.classList.toggle("is-flipped");
+      kickStar();
+    };
+    star.addEventListener("pointerup", dropStar);
+    star.addEventListener("pointercancel", dropStar);
+    star.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); star.classList.toggle("is-flipped"); }
+    });
+  }
+
+  /* the rocket that flies you down the page */
+  if (!reduce) {
+    const rail = document.createElement("div");
+    rail.className = "flightrail";
+    const fill = document.createElement("div");
+    fill.className = "flightrail__fill";
+    rail.appendChild(fill);
+    document.body.appendChild(rail);
+
+    const rocket = document.createElement("div");
+    rocket.className = "rocket";
+    rocket.setAttribute("aria-hidden", "true");
+    rocket.innerHTML = `<svg viewBox="0 0 22 34" width="100%" height="100%">
+      <path d="M11 1 C16 6 18 12 18 19 L18 26 L4 26 L4 19 C4 12 6 6 11 1 Z" fill="#f4f4f0" stroke="#0a0810" stroke-width="2"/>
+      <circle cx="11" cy="14" r="3.4" fill="#c8ff3d" stroke="#0a0810" stroke-width="1.6"/>
+      <path d="M4 20 L0 30 L4 26 Z" fill="#c8ff3d" stroke="#0a0810" stroke-width="1.6"/>
+      <path d="M18 20 L22 30 L18 26 Z" fill="#c8ff3d" stroke="#0a0810" stroke-width="1.6"/>
+      <path d="M8 26 L11 34 L14 26 Z" fill="#c8ff3d"/>
+    </svg>`;
+    document.body.appendChild(rocket);
+
+    let lastY = window.scrollY, tilt = 0, raf = null;
+    const update = () => {
+      const doc = document.documentElement;
+      const max = Math.max(1, doc.scrollHeight - window.innerHeight);
+      const p = Math.max(0, Math.min(1, window.scrollY / max));
+      const top = 12 * window.innerHeight / 100;
+      const span = window.innerHeight * 0.76;
+      const y = window.scrollY;
+      const vel = y - lastY;
+      lastY = y;
+      tilt += (Math.max(-18, Math.min(18, vel * 0.6)) - tilt) * 0.25;
+      rocket.style.transform = `translate3d(0,${(top + p * span - 17).toFixed(1)}px,0) rotate(${(-tilt).toFixed(1)}deg)`;
+      fill.style.height = (p * 100).toFixed(2) + "%";
+      raf = null;
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    update();
+
+    /* each section is a stop on the way down */
+    const stops = document.querySelectorAll("main section[id]");
+    if ("IntersectionObserver" in window && stops.length) {
+      const seen = new WeakSet();
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting && !seen.has(en.target)) {
+            seen.add(en.target);
+            const r = rocket.getBoundingClientRect();
+            burst(r.left + 11, r.top + 24, 10, 0.7, 2.6);
+          }
+        });
+      }, { threshold: 0.35 });
+      stops.forEach((s2) => obs.observe(s2));
+    }
+  }
 
   /* ---------------- throwable chips ---------------- */
   Array.from(document.querySelectorAll(".float-chip")).forEach((chip) => {
@@ -1096,29 +1460,15 @@
     }, { threshold: 0.1 }).observe(hero);
   }
 
-  /* ---------------- skills ball: spin it to read it ---------------- */
-  const footer = document.querySelector("footer.footer");
-  if (footer && !document.querySelector(".toy")) {
-    const section = document.createElement("section");
-    section.className = "toy";
-    section.innerHTML = `
-      <div class="toy__card">
-        <div class="toy__copy">
-          <h3>Spin the stack</h3>
-          <p>Everything on this ball is something he actually builds with. Grab it, spin it,
-             throw it: it keeps turning and slows down on its own.</p>
-          <div class="toy__hint">drag to spin / throw it</div>
-        </div>
-        <div class="skillsball" id="skillsBall" role="img" aria-label="Ball of Tarek's skills: React, Next.js, TypeScript, JavaScript, Tailwind, Redux, REST APIs, Git"></div>
-      </div>`;
-    footer.parentNode.insertBefore(section, footer);
-
-    new IntersectionObserver((entries, obs) => {
-      if (entries[0].isIntersecting) { section.classList.add("is-in"); obs.disabled = true; }
-    }, { threshold: 0.15 }).observe(section);
-
-    const ball = section.querySelector("#skillsBall");
-    const WORDS = ["React", "Next.js", "TypeScript", "JavaScript", "Tailwind", "Redux", "REST APIs", "Git", "HTML5", "CSS3", "Responsive UI", "Bootstrap"];
+  /* ---------------- skills ball, inside the stack section ---------------- */
+  const stack = document.querySelector("#stack");
+  const WORDS = ["React", "Next.js", "TypeScript", "JavaScript", "Tailwind", "Redux", "REST APIs", "Git", "HTML5", "CSS3", "Responsive UI", "Bootstrap"];
+  const buildBall = (host) => {
+    const ball = document.createElement("div");
+    ball.className = "skillsball";
+    ball.setAttribute("role", "img");
+    ball.setAttribute("aria-label", "Ball of Tarek's skills: " + WORDS.join(", "));
+    host.appendChild(ball);
     const nodes = WORDS.map((w) => {
       const el = document.createElement("span");
       el.textContent = w;
@@ -1135,13 +1485,13 @@
       return { x: Math.cos(phi) * r, y, z: Math.sin(phi) * r };
     });
 
-    let rx = -0.15, ry = 0, vrx = 0, vry = 0.004;
+    let rx = -0.14, ry = 0.4, vrx = 0, vry = 0.0035;
     let held = false, px = 0, py = 0, raf = null, last = 0, inView = false;
 
     const render = () => {
       const w = ball.clientWidth, h = ball.clientHeight;
       const R = Math.min(w, h) * 0.36;
-      const persp = R * 3.2;
+      const persp = R * 3.4;
       const cx = Math.cos(rx), sx = Math.sin(rx);
       const cy = Math.cos(ry), sy = Math.sin(ry);
       for (let i = 0; i < N; i++) {
@@ -1153,9 +1503,8 @@
         const sc = persp / (persp - z2 * R);
         const el = nodes[i];
         el.style.transform = `translate(-50%,-50%) translate3d(${(x1 * R * sc).toFixed(1)}px,${(y1 * R * sc).toFixed(1)}px,0) scale(${sc.toFixed(3)})`;
-        el.style.opacity = (0.18 + 0.82 * ((z2 + 1) / 2)).toFixed(3);
+        el.style.opacity = (0.16 + 0.84 * ((z2 + 1) / 2)).toFixed(3);
         el.style.zIndex = String(100 + Math.round(z2 * 50));
-        el.style.filter = z2 < -0.2 ? "blur(0.6px)" : "none";
       }
     };
     const frame = (t) => {
@@ -1166,9 +1515,9 @@
         ry += vry * dt;
         vrx *= 0.97;
         vry *= 0.97;
-        if (!reduce && Math.abs(vry) < 0.004) vry += 0.0035;
+        if (!reduce && Math.abs(vry) < 0.0035) vry += 0.003;
         if (Math.abs(vrx) < 0.0008) vrx = 0;
-        rx = Math.max(-1.1, Math.min(1.1, rx));
+        rx = Math.max(-1.05, Math.min(1.05, rx));
       }
       render();
       if (!inView || document.hidden) { raf = null; last = 0; return; }
@@ -1198,8 +1547,7 @@
       px = e.clientX;
       py = e.clientY;
       ry += dx * 0.008;
-      rx += dy * 0.006;
-      rx = Math.max(-1.1, Math.min(1.1, rx));
+      rx = Math.max(-1.05, Math.min(1.05, rx + dy * 0.006));
       vry = dx * 0.008;
       vrx = dy * 0.006;
       render();
@@ -1217,8 +1565,81 @@
     new IntersectionObserver((entries) => {
       inView = entries[0].isIntersecting;
       if (inView) kick();
-    }, { threshold: 0.1 }).observe(section);
+    }, { threshold: 0.1 }).observe(ball);
+  };
+
+  if (stack) {
+    const marquee = stack.querySelector(".stack__marquee");
+    if (marquee) marquee.style.display = "none";
+    const holder = document.createElement("div");
+    holder.className = "stack__ball";
+    holder.innerHTML = `<p class="stack__ball-note">spin it / throw it</p>`;
+    const grid = stack.querySelector(".stack__grid");
+    stack.insertBefore(holder, grid);
+    buildBall(holder);
   }
+
+  /* ---------------- project cards: drag to turn them over ---------------- */
+  document.querySelectorAll(".project").forEach((card) => {
+    const link = card.querySelector(".project__link");
+    if (!link) return;
+    const title = (card.querySelector(".project__body h3") || {}).textContent || "";
+    const tags = Array.from(card.querySelectorAll(".tags li")).map((li) => li.textContent.trim());
+    const back = document.createElement("div");
+    back.className = "project__back";
+    back.innerHTML = `<b>${title}</b>
+      <ul class="tags">${tags.map((t) => `<li>${t}</li>`).join("")}</ul>
+      <span class="project__back-cta">Open live site</span>
+      <span class="project__back-note">drag the card again to turn it back</span>`;
+    link.appendChild(back);
+    card.classList.add("project--flip");
+
+    let held = false, px = 0, py = 0, dx = 0, moved = 0, dragged = false;
+    card.addEventListener("pointerdown", (e) => {
+      if (e.target.closest(".project__back")) return;
+      held = true;
+      moved = 0;
+      dragged = false;
+      px = e.clientX;
+      py = e.clientY;
+      dx = 0;
+    });
+    card.addEventListener("pointermove", (e) => {
+      if (!held) return;
+      const step = e.clientX - px;
+      px = e.clientX;
+      moved += Math.abs(step) + Math.abs(e.clientY - py);
+      py = e.clientY;
+      if (moved > 10) {
+        dragged = true;
+        dx += step;
+        card.style.transform = `translate3d(${dx * 0.6}px,0,0) rotate(${(dx * 0.02).toFixed(2)}deg)`;
+      }
+    });
+    const end = () => {
+      if (!held) return;
+      held = false;
+      card.style.transform = "";
+      if (Math.abs(dx) > 55) {
+        card.classList.toggle("is-flipped");
+        burst(window.innerWidth * 0.5, window.innerHeight * 0.4, 12, 1, 3.2);
+      }
+      dx = 0;
+    };
+    card.addEventListener("pointerup", end);
+    card.addEventListener("pointercancel", end);
+    card.addEventListener("click", (e) => {
+      if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; return; }
+      if (card.classList.contains("is-flipped") && !e.target.closest(".project__back-cta")) {
+        e.preventDefault();
+      }
+    }, true);
+    back.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.target.closest(".project__back-cta")) window.open(link.href, "_blank", "noopener");
+    });
+  });
 
   /* ---------------- hidden easter egg: type "play" ---------------- */
   let typed = "";
