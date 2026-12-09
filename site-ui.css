@@ -341,7 +341,8 @@ html[data-theme="light"] .doodle,html[data-theme="light"] .doodle *{color:#a96a1
    the measured behaviour ties it to scroll direction instead */
 .nav.is-tight .nav__links,
 .nav.is-tight .nav__inner > .btn{opacity:1!important;filter:none!important;transform:none!important;pointer-events:auto!important}
-.nav.is-compact .nav__inner{width:238px!important;max-width:238px!important}
+.nav.is-compact .nav__inner{width:100%!important;max-width:none!important;height:50px!important}
+.nav.is-compact .nav__logo-mark{transform:scale(.9)}
 /* the old build slid the whole bar off on scroll down; the measured behaviour shrinks it instead */
 .nav.is-hidden{transform:none!important}
 .nav .nav__links,
