@@ -1919,7 +1919,7 @@
     const link = card.querySelector(".project__link");
     if (!link) return;
     const title = (card.querySelector(".project__body h3") || {}).textContent || "";
-    const tags = Array.from(card.querySelectorAll(".tags li")).map((li) => li.textContent.trim());
+    const tags = Array.from(card.querySelectorAll(".project__body .tags li")).map((li) => li.textContent.trim());
     const back = document.createElement("div");
     back.className = "project__back";
     back.innerHTML = `<b>${title}</b>
@@ -2037,7 +2037,7 @@
     const data = cards.map(function (card, i) {
       const link = card.querySelector(".project__link");
       const img = card.querySelector(".project__media img");
-      const tags = [].slice.call(card.querySelectorAll(".tags li")).map(function (t) { return t.textContent.trim(); });
+      const tags = [].slice.call(card.querySelectorAll(".project__body .tags li")).map(function (t) { return t.textContent.trim(); });
       const h = card.querySelector(".project__body h3");
       const para = card.querySelector(".project__body p");
       return {
@@ -2086,6 +2086,7 @@
         h3.textContent = d.name;
         para.textContent = d.desc;
         ul.textContent = "";
+        while (ul.firstChild) ul.removeChild(ul.firstChild);
         d.tags.forEach(function (t) { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
         cta.href = d.href;
         cta.setAttribute("aria-label", "Open " + d.name + " live site in a new tab");
