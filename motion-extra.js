@@ -130,6 +130,26 @@
     lockUntil = now() + 350;
   });
 
+
+  /* On a phone the only visible difference was 26 pixels of height, which is
+     nothing at arm's length. Compact becomes a small floating pill instead:
+     the bar detaches from the edges and keeps only the mark and the two icon
+     controls, so the state change is unmistakable on a phone recording. */
+  if (!document.getElementById('nav-pill-css')) {
+    var pill = document.createElement('style');
+    pill.id = 'nav-pill-css';
+    pill.textContent = [
+      '@media (max-width: 720px){',
+      '.nav.is-compact{background:transparent;box-shadow:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none}',
+      '.nav.is-compact .nav__inner{width:auto;max-width:calc(100vw - 40px);height:46px;margin:10px 20px 0;padding:0 12px;border-radius:999px;gap:10px;background:rgba(12,10,8,.92);box-shadow:0 10px 26px rgba(0,0,0,.38);justify-content:flex-start}',
+      '.nav.is-compact .nav__links,.nav.is-compact .btn,.nav.is-compact .nav__inner > .btn{display:none !important}',
+      '.nav.is-compact .nav__logo-mark{transform:scale(.82)}',
+      '.nav.is-compact .nav__tool{width:30px;height:30px;min-width:30px}',
+      '}'
+    ].join('\n');
+    (document.head || document.documentElement).appendChild(pill);
+  }
+
   /* ---- put every timeline dot on the track, whichever direction the page runs ---- */
   function alignDots() {
     var tl = document.querySelector('.timeline');
