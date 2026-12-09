@@ -949,10 +949,10 @@
     const bounds = () => ({ w: hero.clientWidth, h: hero.clientHeight });
     const place = () => {
       const b = bounds();
-      x = b.w < 760 ? b.w - 80 : b.w - 230;
-      y = Math.min(250, b.h * 0.4);
-      vx = -0.85;
-      vy = 0.55;
+      x = b.w < 760 ? b.w - 90 : b.w * 0.63;
+      y = b.h * 0.34;
+      vx = -0.9;
+      vy = 0.45;
       ready = true;
       paint();
       kick();
