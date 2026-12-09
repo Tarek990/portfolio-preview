@@ -812,8 +812,14 @@
   .star{ animation:idlePulse 5.2s ease-in-out infinite; }
 
   /* ---- phone: the sky objects step back so the copy owns the screen ---- */
+  /* phones: decorative objects leave the screen; text and controls own it */
+  @media (max-width:1099px){
+    .astroside{ display:none !important; }
+  }
   @media (max-width:720px){
     .shuttle, .star{ display:none !important; }
+    .shuttle__hint{ display:none !important; }
+    .bigplanet{ opacity:.42; }
     .hero{ padding-bottom: 18px; }
   }
 
