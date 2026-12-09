@@ -50,9 +50,16 @@
     tl.querySelectorAll('.timeline__item').forEach(function (item) {
       var dot = item.querySelector('.timeline__dot');
       if (!dot) return;
-      var ir = item.getBoundingClientRect();
-      dot.style.left = (center - ir.left - dot.offsetWidth / 2) + 'px';
-      dot.style.right = 'auto';
+      dot.style.left = '';
+      dot.style.right = '';
+      var dr = dot.getBoundingClientRect();
+      var dx = center - (dr.left + dr.width / 2);
+      if (Math.abs(dx) > 0.5) {
+        var prev = dot.dataset.nudge ? parseFloat(dot.dataset.nudge) : 0;
+        var total = prev + dx;
+        dot.dataset.nudge = total;
+        dot.style.transform = 'translateX(' + total + 'px)';
+      }
     });
   }
   window.addEventListener('load', alignDots);
