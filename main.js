@@ -383,38 +383,6 @@
   let visible = true;
   let rafId = null;
 
-  /* drag to spin, with inertia */
-  const drag = { on: false, x: 0, y: 0 };
-  let spinVel = 0.0022;
-  let tilt = 0;
-  canvas.style.touchAction = "pan-y";
-  canvas.style.cursor = "grab";
-  canvas.addEventListener("pointerdown", (e) => {
-    drag.on = true;
-    drag.x = e.clientX;
-    drag.y = e.clientY;
-    canvas.style.cursor = "grabbing";
-    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
-  });
-  canvas.addEventListener("pointermove", (e) => {
-    if (!drag.on) return;
-    const dx = e.clientX - drag.x;
-    const dy = e.clientY - drag.y;
-    drag.x = e.clientX;
-    drag.y = e.clientY;
-    spin += dx * 0.011;
-    spinVel = dx * 0.011;
-    tilt = Math.max(-0.7, Math.min(0.7, tilt + dy * 0.0035));
-  });
-  const endDrag = () => {
-    if (!drag.on) return;
-    drag.on = false;
-    canvas.style.cursor = "grab";
-  };
-  canvas.addEventListener("pointerup", endDrag);
-  canvas.addEventListener("pointercancel", endDrag);
-  canvas.addEventListener("pointerleave", endDrag);
-
   for (let i = 0; i < N; i++) {
     const y = 1 - (i / (N - 1)) * 2;
     const r = Math.sqrt(Math.max(0, 1 - y * y));
@@ -470,15 +438,10 @@
 
     pointer.x += (pointer.tx - pointer.x) * 0.05;
     pointer.y += (pointer.ty - pointer.y) * 0.05;
-    if (!drag.on) {
-      spin += spinVel;
-      spinVel *= 0.945;
-      tilt *= 0.94;
-      if (Math.abs(spinVel) < 0.0022 && !reduce) spinVel = 0.0022;
-    }
+    if (!reduce) spin += 0.0022;
 
     const angleY = spin + pointer.x * 0.6;
-    const angleX = -0.28 + pointer.y * 0.35 + tilt;
+    const angleX = -0.28 + pointer.y * 0.35;
     const cosY = Math.cos(angleY);
     const sinY = Math.sin(angleY);
     const cosX = Math.cos(angleX);
@@ -661,11 +624,14 @@
 })();
 
 
-/* toys.js â playful mouse toys. No dependencies, respects reduced motion. */
+/* toys.js â playful mouse toys: flingable orb, throwable chips, springy portrait,
+   click bursts, a scored mini game and a hidden easter egg.
+   Vanilla only. Respects reduced motion. Pauses when the tab is hidden. */
 (() => {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fine = window.matchMedia("(pointer: fine)").matches;
 
-  /* ---------------- injected styles ---------------- */
+  /* ---------------- styles ---------------- */
   const css = document.createElement("style");
   css.textContent = `
   .float-chip{ cursor:grab; touch-action:none; will-change:transform; }
@@ -677,30 +643,115 @@
     border:1px solid rgba(244,244,240,.18); border-radius:999px; padding:6px 10px; pointer-events:none;
     opacity:0; transition:opacity .3s ease; }
   .portrait:hover .portrait__grab{ opacity:1; }
-  .toy{ max-width:1040px; margin:0 auto; padding:0 6vw 96px; }
+
+  .orb{ position:absolute; width:56px; height:56px; margin:-28px 0 0 -28px; border-radius:50%;
+    background:radial-gradient(circle at 34% 30%,#e8ff9a,#c8ff3d 55%,#8fc71f 100%);
+    box-shadow:0 0 0 1px rgba(200,255,61,.5), 0 14px 34px rgba(143,199,31,.42), inset 0 -8px 16px rgba(0,0,0,.22);
+    cursor:grab; touch-action:none; z-index:4; will-change:transform;
+    display:grid; place-items:center; }
+  .orb::after{ content:"drag me"; font-family:"JetBrains Mono",monospace; font-size:8.5px;
+    letter-spacing:.1em; text-transform:uppercase; color:rgba(14,20,6,.62); white-space:nowrap; }
+  .orb.is-held{ cursor:grabbing; box-shadow:0 0 0 1px rgba(200,255,61,.75), 0 0 40px rgba(200,255,61,.55); }
+
+  .toyfx{ position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:60; }
+
+  .toy{ max-width:1040px; margin:0 auto; padding:0 6vw 96px; opacity:0; transform:translateY(26px);
+    transition:opacity .9s cubic-bezier(.2,.8,.2,1), transform .9s cubic-bezier(.2,.8,.2,1); }
+  .toy.is-in{ opacity:1; transform:none; }
   .toy__card{ border:1px solid rgba(244,244,240,.12); border-radius:22px; padding:26px;
     background:linear-gradient(160deg,rgba(255,255,255,.045),rgba(255,255,255,.012));
     display:flex; gap:24px; align-items:center; flex-wrap:wrap; }
-  .toy__copy{ flex:1 1 260px; }
+  .toy__copy{ flex:1 1 240px; }
   .toy__copy h3{ font-size:22px; margin:0 0 8px; letter-spacing:-.01em; }
   .toy__copy p{ margin:0; color:var(--muted,#a9a9a2); font-size:14.5px; line-height:1.6; }
+  .toy__copy .toy__best{ margin-top:12px; font-family:"JetBrains Mono",monospace; font-size:11px;
+    letter-spacing:.12em; text-transform:uppercase; color:rgba(244,244,240,.5); }
   .toy__pad{ position:relative; flex:0 0 300px; height:190px; border-radius:16px;
     background:radial-gradient(circle at 50% 45%,rgba(200,255,61,.10),transparent 70%);
     border:1px dashed rgba(200,255,61,.25); overflow:hidden; touch-action:none; cursor:crosshair; }
   .toy__dot{ position:absolute; width:26px; height:26px; margin:-13px 0 0 -13px; border-radius:50%;
     background:var(--lime,#c8ff3d); box-shadow:0 0 18px rgba(200,255,61,.6); cursor:pointer;
-    transition:transform .12s ease; }
-  .toy__dot:active{ transform:scale(.85); }
+    transition:width .2s ease,height .2s ease,margin .2s ease; }
   .toy__hud{ position:absolute; left:12px; top:10px; font-family:"JetBrains Mono",monospace;
     font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:rgba(244,244,240,.6); }
   .toy__hud b{ color:var(--lime,#c8ff3d); }
-  @media (max-width:720px){ .toy__pad{ flex:1 1 100%; } }
+  .toy__again{ position:absolute; inset:0; display:grid; place-items:center; cursor:pointer;
+    font-family:"JetBrains Mono",monospace; font-size:11px; letter-spacing:.14em; text-transform:uppercase;
+    color:#0e1406; background:rgba(200,255,61,.92); }
+  .toy__toast{ position:fixed; left:50%; bottom:28px; transform:translate(-50%,16px); z-index:70;
+    background:rgba(200,255,61,.96); color:#0e1406; font-family:"JetBrains Mono",monospace;
+    font-size:11px; letter-spacing:.12em; text-transform:uppercase; padding:10px 16px; border-radius:999px;
+    opacity:0; transition:opacity .3s ease, transform .3s ease; pointer-events:none; }
+  .toy__toast.is-on{ opacity:1; transform:translate(-50%,0); }
+  @media (max-width:720px){ .toy__pad{ flex:1 1 100%; } .orb{ width:46px; height:46px; margin:-23px 0 0 -23px; } }
+  @media (prefers-reduced-motion:reduce){ .toy{ opacity:1; transform:none; } }
   `;
   document.head.appendChild(css);
 
+  /* ---------------- shared particle canvas ---------------- */
+  const fx = document.createElement("canvas");
+  fx.className = "toyfx";
+  document.body.appendChild(fx);
+  const ctx = fx.getContext("2d");
+  let dpr = Math.min(2, window.devicePixelRatio || 1);
+  const sizeFx = () => {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    fx.width = Math.floor(window.innerWidth * dpr);
+    fx.height = Math.floor(window.innerHeight * dpr);
+    fx.style.width = window.innerWidth + "px";
+    fx.style.height = window.innerHeight + "px";
+  };
+  sizeFx();
+  window.addEventListener("resize", sizeFx);
+
+  const parts = [];
+  const burst = (x, y, n, spread, power) => {
+    if (reduce) return;
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const s = (0.35 + Math.random()) * power;
+      parts.push({
+        x, y,
+        vx: Math.cos(a) * s * spread,
+        vy: Math.sin(a) * s * spread - power * 0.35,
+        life: 1,
+        r: 1.6 + Math.random() * 2.6,
+        hue: Math.random() < 0.72 ? "200,255,61" : "244,244,240",
+      });
+    }
+    if (parts.length > 260) parts.splice(0, parts.length - 260);
+    if (!fxRaf) fxRaf = requestAnimationFrame(fxFrame);
+  };
+  let fxRaf = null;
+  const fxFrame = () => {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i];
+      p.vy += 0.34;
+      p.vx *= 0.985;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.life -= 0.022;
+      if (p.life <= 0) { parts.splice(i, 1); continue; }
+      ctx.beginPath();
+      ctx.fillStyle = `rgba(${p.hue},${Math.max(0, p.life)})`;
+      ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (parts.length) fxRaf = requestAnimationFrame(fxFrame);
+    else { fxRaf = null; ctx.clearRect(0, 0, window.innerWidth, window.innerHeight); }
+  };
+
+  /* click bursts on anything the page treats as interactive */
+  document.addEventListener("pointerdown", (e) => {
+    const t = e.target.closest("a, button, [data-cursor], .skill, .project, .float-chip, .orb, .toy__pad");
+    if (!t) return;
+    burst(e.clientX, e.clientY, 12, 1, 3.4);
+  }, { passive: true });
+
   /* ---------------- throwable chips ---------------- */
-  const chips = Array.from(document.querySelectorAll(".float-chip"));
-  chips.forEach((chip) => {
+  Array.from(document.querySelectorAll(".float-chip")).forEach((chip) => {
     let dragging = false;
     let sx = 0;
     let sy = 0;
@@ -742,7 +793,7 @@
       vx = 0;
       vy = 0;
       chip.classList.add("is-dragging");
-      chip.setPointerCapture(e.pointerId);
+      try { chip.setPointerCapture(e.pointerId); } catch (err) {}
       start();
       e.preventDefault();
     });
@@ -784,19 +835,19 @@
     let last = 0;
 
     const frame = (t) => {
-      const dt = Math.min(32, t - (last || t)) / 16;
+      const dt = Math.min(32, t - (last || t));
       last = t;
       if (!dragging) {
-        vx += -x * 0.06;
-        vy += -y * 0.06;
+        vx += -x * 0.03;
+        vy += -y * 0.03;
         vx *= 0.86;
         vy *= 0.86;
-        x += vx * dt;
-        y += vy * dt;
+        x += vx * (dt / 16);
+        y += vy * (dt / 16);
       }
-      const stretch = Math.min(0.16, Math.hypot(x, y) / 1400);
-      portrait.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${(x * 0.02).toFixed(2)}deg) scale(${(1 - stretch).toFixed(3)},${(1 + stretch).toFixed(3)})`;
-      if (!dragging && Math.abs(x) < 0.3 && Math.abs(y) < 0.3 && Math.abs(vx) < 0.04 && Math.abs(vy) < 0.04) {
+      const rot = x * 0.05;
+      portrait.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${rot.toFixed(2)}deg)`;
+      if (!dragging && Math.abs(x) < 0.3 && Math.abs(y) < 0.3 && Math.abs(vx) < 0.05 && Math.abs(vy) < 0.05) {
         portrait.style.transform = "";
         raf = null;
         return;
@@ -809,23 +860,25 @@
     };
 
     portrait.addEventListener("pointerdown", (e) => {
-      if (e.target.closest("a,button")) return;
+      if (e.target.closest("a, button")) return;
       dragging = true;
       sx = e.clientX;
       sy = e.clientY;
       vx = 0;
       vy = 0;
       portrait.classList.add("is-pulling");
+      try { portrait.setPointerCapture(e.pointerId); } catch (err) {}
       start();
     });
     portrait.addEventListener("pointermove", (e) => {
       if (!dragging) return;
-      const nx = e.clientX - sx;
-      const ny = e.clientY - sy;
+      const nx = Math.max(-90, Math.min(90, e.clientX - sx));
+      const ny = Math.max(-70, Math.min(70, e.clientY - sy));
       vx = (nx - x) * 0.6;
       vy = (ny - y) * 0.6;
       x = nx;
       y = ny;
+      e.preventDefault();
     });
     const release = () => {
       if (!dragging) return;
@@ -833,86 +886,240 @@
       portrait.classList.remove("is-pulling");
       start();
     };
-    window.addEventListener("pointerup", release);
-    window.addEventListener("pointercancel", release);
+    portrait.addEventListener("pointerup", release);
+    portrait.addEventListener("pointercancel", release);
   }
 
-  /* ---------------- catch the dot mini-game ---------------- */
+  /* ---------------- flingable orb in the hero ---------------- */
+  const hero = document.querySelector(".hero");
+  if (hero && !reduce) {
+    const orb = document.createElement("div");
+    orb.className = "orb";
+    orb.setAttribute("aria-hidden", "true");
+    hero.appendChild(orb);
+
+    const R = 28;
+    let x = 0;
+    let y = 0;
+    let vx = 0;
+    let vy = 0;
+    let held = false;
+    let raf = null;
+    let last = 0;
+    let inView = true;
+    let ready = false;
+
+    const bounds = () => ({ w: hero.clientWidth, h: hero.clientHeight });
+    const place = () => {
+      const b = bounds();
+      x = b.w - (b.w < 760 ? 74 : 190);
+      y = Math.min(230, b.h * 0.42);
+      ready = true;
+      paint();
+    };
+    const paint = () => {
+      orb.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
+    };
+
+    const frame = (t) => {
+      const dt = Math.min(34, t - (last || t)) / 16.7;
+      last = t;
+      const b = bounds();
+      if (!held) {
+        vy += 0.62 * dt;
+        vx *= 0.995;
+        vy *= 0.995;
+        x += vx * dt;
+        y += vy * dt;
+        if (x < R) { x = R; vx = Math.abs(vx) * 0.78; }
+        if (x > b.w - R) { x = b.w - R; vx = -Math.abs(vx) * 0.78; }
+        if (y > b.h - R) { y = b.h - R; vy = -Math.abs(vy) * 0.74; vx *= 0.985; if (Math.abs(vy) < 0.6) vy = 0; }
+        if (y < R) { y = R; vy = Math.abs(vy) * 0.7; }
+      }
+      paint();
+      const still = !held && Math.abs(vx) < 0.06 && Math.abs(vy) < 0.06 && y > b.h - R - 2;
+      if (still || !inView || document.hidden) { raf = null; last = 0; return; }
+      raf = requestAnimationFrame(frame);
+    };
+    const kick = () => {
+      if (!raf) raf = requestAnimationFrame(frame);
+      last = 0;
+    };
+
+    let px = 0;
+    let py = 0;
+    orb.addEventListener("pointerdown", (e) => {
+      held = true;
+      px = e.clientX;
+      py = e.clientY;
+      vx = 0;
+      vy = 0;
+      orb.classList.add("is-held");
+      try { orb.setPointerCapture(e.pointerId); } catch (err) {}
+      kick();
+      e.preventDefault();
+    });
+    orb.addEventListener("pointermove", (e) => {
+      if (!held) return;
+      const dx = e.clientX - px;
+      const dy = e.clientY - py;
+      px = e.clientX;
+      py = e.clientY;
+      const b = bounds();
+      const r = orb.getBoundingClientRect();
+      const hb = hero.getBoundingClientRect();
+      x = Math.max(R, Math.min(b.w - R, r.left - hb.left + 28));
+      y = Math.max(R, Math.min(b.h - R, r.top - hb.top + 28));
+      vx = dx * 0.9;
+      vy = dy * 0.9;
+      paint();
+    });
+    const drop = () => {
+      if (!held) return;
+      held = false;
+      orb.classList.remove("is-held");
+      kick();
+    };
+    orb.addEventListener("pointerup", drop);
+    orb.addEventListener("pointercancel", drop);
+    window.addEventListener("pointerup", drop);
+
+    if ("ResizeObserver" in window) {
+      new ResizeObserver(() => { if (!ready) place(); }).observe(hero);
+    }
+    place();
+    new IntersectionObserver((entries) => {
+      inView = entries[0].isIntersecting;
+      if (inView) kick();
+    }, { threshold: 0.1 }).observe(hero);
+  }
+
+  /* ---------------- catch the dot mini game ---------------- */
   const footer = document.querySelector("footer.footer");
   if (footer && !document.querySelector(".toy")) {
     const section = document.createElement("section");
     section.className = "toy";
     section.innerHTML = `
-      <div class="toy__card" data-reveal>
+      <div class="toy__card">
         <div class="toy__copy">
           <h3>Catch the dot</h3>
-          <p>Twelve seconds, keep clicking. It is the only thing on this page that keeps score.</p>
+          <p>Fifteen seconds. Every catch makes the next one smaller, and a clean streak scores double.
+             It is the only thing on this page that keeps score.</p>
+          <div class="toy__best">best run <b id="toyBest">0</b></div>
         </div>
         <div class="toy__pad" id="toyPad" role="application" aria-label="Catch the dot mini game">
-          <span class="toy__hud">score <b id="toyScore">0</b> Â· <span id="toyTime">12</span>s</span>
+          <span class="toy__hud">score <b id="toyScore">0</b> Â· <span id="toyTime">15</span>s Â· x<span id="toyStreak">1</span></span>
         </div>
       </div>`;
     footer.parentNode.insertBefore(section, footer);
 
+    new IntersectionObserver((entries, obs) => {
+      if (entries[0].isIntersecting) { section.classList.add("is-in"); obs.disconnect(); }
+    }, { threshold: 0.15 }).observe(section);
+
     const pad = section.querySelector("#toyPad");
     const scoreEl = section.querySelector("#toyScore");
     const timeEl = section.querySelector("#toyTime");
+    const streakEl = section.querySelector("#toyStreak");
+    const bestEl = section.querySelector("#toyBest");
+
+    const BEST = "tarekToyBest";
+    let best = 0;
+    try { best = parseInt(localStorage.getItem(BEST) || "0", 10) || 0; } catch (err) { best = 0; }
+    bestEl.textContent = String(best);
+
     let score = 0;
-    let left = 12;
+    let streak = 0;
+    let left = 15;
     let running = false;
     let timer = null;
     let dot = null;
+    let started = false;
 
     const move = () => {
       if (!dot) return;
       const w = pad.clientWidth;
       const h = pad.clientHeight;
-      dot.style.left = `${28 + Math.random() * (w - 56)}px`;
-      dot.style.top = `${34 + Math.random() * (h - 68)}px`;
+      dot.style.left = `${30 + Math.random() * (w - 60)}px`;
+      dot.style.top = `${38 + Math.random() * (h - 76)}px`;
     };
 
     const stop = () => {
       running = false;
       clearInterval(timer);
-      dot?.remove();
-      dot = null;
+      if (dot) { dot.remove(); dot = null; }
       const again = document.createElement("div");
-      again.className = "toy__dot";
-      again.style.cssText = "left:50%;top:50%;width:auto;height:auto;margin:-16px 0 0 -46px;padding:8px 14px;border-radius:999px;background:var(--lime,#c8ff3d);color:#07070c;font:600 12px/1 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;cursor:pointer";
-      again.textContent = "again";
-      again.addEventListener("click", () => {
-        again.remove();
-        score = 0;
-        left = 12;
-        scoreEl.textContent = "0";
-        timeEl.textContent = "12";
-        start();
-      });
+      again.className = "toy__again";
+      again.textContent = `again Â· score ${score}`;
+      again.addEventListener("pointerdown", (e) => { e.stopPropagation(); again.remove(); start(); });
       pad.appendChild(again);
     };
 
     const start = () => {
       if (running) return;
-      running = true;
+      started = true;
+      score = 0;
+      streak = 0;
+      left = 15;
+      scoreEl.textContent = "0";
+      streakEl.textContent = "1";
+      timeEl.textContent = "15";
+      pad.querySelector(".toy__again")?.remove();
       dot = document.createElement("div");
       dot.className = "toy__dot";
       pad.appendChild(dot);
       move();
-      dot.addEventListener("pointerdown", (e) => {
-        e.stopPropagation();
-        score += 1;
-        scoreEl.textContent = String(score);
-        move();
-      });
+      running = true;
       timer = setInterval(() => {
         left -= 1;
-        timeEl.textContent = String(Math.max(0, left));
+        timeEl.textContent = String(left);
         if (left <= 0) stop();
       }, 1000);
     };
 
-    pad.addEventListener("pointerdown", () => {
-      if (!running) start();
+    pad.addEventListener("pointerdown", (e) => {
+      if (!started || (!running && !pad.querySelector(".toy__dot"))) { start(); return; }
+      if (!running) return;
+      const d = e.target.closest(".toy__dot");
+      if (!d) { streak = 0; streakEl.textContent = "1"; return; }
+      streak += 1;
+      const mult = streak >= 6 ? 3 : streak >= 3 ? 2 : 1;
+      score += mult;
+      scoreEl.textContent = String(score);
+      streakEl.textContent = String(mult);
+      const r = d.getBoundingClientRect();
+      burst(r.left + r.width / 2, r.top + r.height / 2, 10, 1, 3);
+      const shrink = Math.max(12, 26 - score * 0.9);
+      d.style.width = shrink + "px";
+      d.style.height = shrink + "px";
+      d.style.margin = `${-shrink / 2}px 0 0 ${-shrink / 2}px`;
+      move();
+      if (score > best) {
+        best = score;
+        bestEl.textContent = String(best);
+        try { localStorage.setItem(BEST, String(best)); } catch (err) {}
+      }
     });
   }
+
+  /* ---------------- hidden easter egg: type "play" ---------------- */
+  let typed = "";
+  let toastTimer = null;
+  window.addEventListener("keydown", (e) => {
+    if (e.key.length !== 1) return;
+    typed = (typed + e.key.toLowerCase()).slice(-6);
+    if (typed.endsWith("play")) {
+      burst(window.innerWidth / 2, window.innerHeight * 0.42, 90, 1.6, 7);
+      const t = document.createElement("div");
+      t.className = "toy__toast is-on";
+      t.textContent = "you found the toy box";
+      document.body.appendChild(t);
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        t.classList.remove("is-on");
+        setTimeout(() => t.remove(), 400);
+      }, 1800);
+    }
+  });
 })();
+
