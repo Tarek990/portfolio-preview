@@ -732,7 +732,7 @@
     font-family:"JetBrains Mono",monospace; font-size:9px; letter-spacing:.14em; text-transform:uppercase;
     color:rgba(244,244,240,.42); pointer-events:none; }
   @media (max-width:900px){ .shuttle{ width:132px; height:92px; top:6%; right:4%; } }
-  .star{ position:absolute; left:40%; top:29%; width:118px; height:118px; z-index:4; cursor:grab;
+  .star{ position:absolute; left:40%; top:13%; width:118px; height:118px; z-index:4; cursor:grab;
     touch-action:none; transform-style:preserve-3d; will-change:transform;
     filter:drop-shadow(0 0 22px rgba(200,255,61,.35)); }
   .star.is-held{ cursor:grabbing; }
