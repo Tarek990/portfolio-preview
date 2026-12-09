@@ -61,7 +61,7 @@ function __stepperInit() {
     var prevTr = track.style.transition;
     track.style.transition = 'none';
     track.style.transform = 'translate3d(0px,0,0)';
-    var sr = stage.getBoundingClientRect();
+    var sr = rail.getBoundingClientRect();
     var minL = Infinity, maxR = -Infinity;
     centers = planets.map(function (pl) {
       var r = pl.getBoundingClientRect();
@@ -98,7 +98,7 @@ function __stepperInit() {
     var want = (centers[i0] || 0) + ((centers[i1] || 0) - (centers[i0] || 0)) * t;
     var x = stage.clientWidth / 2 - want;
     /* clamp on transform-free geometry so the rail never runs past its ends */
-    var xMin = stage.clientWidth - edges.max;
+    var xMin = rail.clientWidth - edges.max;
     var xMax = -edges.min;
     if (xMin > xMax) x = (xMin + xMax) / 2;
     else if (x < xMin) x = xMin;
@@ -107,7 +107,7 @@ function __stepperInit() {
     fill.style.width = (p * 100).toFixed(1) + '%';
     var idx = Math.round(frac);
     var phone = window.innerWidth <= 720;
-    var live = phone && p > 0.001 && r.bottom > 140;
+    var live = phone && r.top < -160 && r.bottom > 140;
     pin.style.position = live ? 'fixed' : 'sticky';
     pin.style.left = live ? '0' : '';
     pin.style.right = live ? '0' : '';
