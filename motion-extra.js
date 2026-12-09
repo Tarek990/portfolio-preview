@@ -1,16 +1,42 @@
 /* Navbar shrink-on-scroll + timeline fill flare.
-   Thresholds and easing follow the measurements taken from the reference site:
-   collapse past 80px, a downward move over 4px collapses, an upward move over 4px expands. */
+   Behaviour follows the measurements taken from the reference site:
+   collapse past 80px of scroll on the way down, expand on the way up.
+   The direction test accumulates movement over a window, needs a real distance
+   before it flips, locks for a settle period after each flip, and ignores any
+   scroll change caused by the page growing or shrinking under the reader. */
 (function () {
   var nav = document.querySelector('.nav');
-  var lastY = window.scrollY || 0;
-  var compact = false;
-  var ticking = false;
+  var se = document.scrollingElement || document.documentElement;
 
-  function setCompact(next) {
+  function scrollY() {
+    return (se && typeof se.scrollTop === 'number') ? se.scrollTop : (window.scrollY || 0);
+  }
+  function docHeight() {
+    return (se ? se.scrollHeight : document.documentElement.scrollHeight) || 0;
+  }
+  function now() {
+    return (window.performance && performance.now) ? performance.now() : Date.now();
+  }
+
+  var compact = false;
+  var lastY = scrollY();
+  var lastH = docHeight();
+  var acc = 0;
+  var lockUntil = 0;
+  var lastFlip = 0;
+  var FLIP_AT = 26;    /* net px in one direction before the state flips */
+  var SETTLE = 480;    /* ms after a flip during which we do not flip back */
+  var TICKING = false;
+
+  function setCompact(next, why) {
     if (!nav || next === compact) return;
     compact = next;
     nav.classList.toggle('is-compact', compact);
+    lastFlip = now();
+    lockUntil = lastFlip + SETTLE;
+    acc = 0;
+    lastY = scrollY();
+    lastH = docHeight();
     if (compact) {
       var links = nav.querySelector('.nav__links.is-open');
       var burger = nav.querySelector('.nav__burger[aria-expanded="true"]');
@@ -21,22 +47,54 @@
     }
   }
 
-  function onScroll() {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(function () {
-      var y = window.scrollY || 0;
-      var d = y - lastY;
+  function sample() {
+    TICKING = false;
+    var y = scrollY();
+    var h = docHeight();
+    /* the page itself changed size (bar grew, image decoded, address bar): the
+       browser may move the scroll position for us, which is not the reader scrolling */
+    if (Math.abs(h - lastH) > 0.5) {
+      lastH = h;
       lastY = y;
-      if (y < 80) { setCompact(false); ticking = false; return; }
-      if (d > 4) setCompact(true);
-      else if (d < -4) setCompact(false);
-      ticking = false;
-    });
+      acc = 0;
+      return;
+    }
+    var d = y - lastY;
+    lastY = y;
+    if (!d) return;
+    if (now() < lockUntil) { acc = 0; return; }
+    if (y < 80) {
+      acc = 0;
+      if (compact) setCompact(false, 'top');
+      return;
+    }
+    if (d > 0 && acc < 0) acc = 0;
+    if (d < 0 && acc > 0) acc = 0;
+    acc += d;
+    if (acc >= FLIP_AT) setCompact(true, 'down');
+    else if (acc <= -FLIP_AT) setCompact(false, 'up');
   }
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', function () { if ((window.scrollY || 0) < 80) setCompact(false); });
 
+  function onScroll() {
+    if (TICKING) return;
+    TICKING = true;
+    requestAnimationFrame(sample);
+  }
+
+  /* every scroll, wherever it comes from: window, document, or an inner scroller */
+  window.addEventListener('scroll', onScroll, { passive: true });
+  document.addEventListener('scroll', onScroll, { capture: true, passive: true });
+  window.addEventListener('touchmove', onScroll, { passive: true });
+  window.addEventListener('touchend', onScroll, { passive: true });
+  window.addEventListener('wheel', onScroll, { passive: true });
+  if (window.visualViewport) window.visualViewport.addEventListener('scroll', onScroll, { passive: true });
+  /* safety net: if a browser swallows the scroll event entirely, this still runs */
+  setInterval(onScroll, 180);
+  window.addEventListener('resize', function () {
+    lastH = docHeight();
+    lastY = scrollY();
+    if (scrollY() < 80 && compact) setCompact(false, 'resize');
+  });
 
   /* ---- put every timeline dot on the track, whichever direction the page runs ---- */
   function alignDots() {
@@ -91,13 +149,15 @@
         }
       });
     };
-    var ticking2 = false;
+    var t2 = false;
     window.addEventListener('scroll', function () {
-      if (ticking2) return;
-      ticking2 = true;
-      requestAnimationFrame(function () { update(); ticking2 = false; });
+      if (t2) return;
+      t2 = true;
+      requestAnimationFrame(function () { update(); t2 = false; });
     }, { passive: true });
     window.addEventListener('load', update);
     update();
   }
+
+  window.__navState = function () { return compact ? 'compact' : 'full'; };
 })();
