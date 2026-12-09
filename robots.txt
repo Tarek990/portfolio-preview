@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tarek990.github.io/my-protifolio/sitemap.xml
