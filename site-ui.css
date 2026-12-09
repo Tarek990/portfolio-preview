@@ -334,8 +334,12 @@ html[data-theme="light"] .doodle,html[data-theme="light"] .doodle *{color:#a96a1
              background-color 420ms ease-out,
              box-shadow 420ms ease-out;
 }
-.nav .nav__inner{width:100%}
-.nav.is-compact .nav__inner{width:108px}
+.nav .nav__inner{width:100%!important}
+/* the build's old progress-based shrink hid the links on any deep scroll;
+   the measured behaviour ties it to scroll direction instead */
+.nav.is-tight .nav__links,
+.nav.is-tight .nav__inner > .btn{opacity:1!important;filter:none!important;transform:none!important;pointer-events:auto!important}
+.nav.is-compact .nav__inner{width:108px!important}
 /* the old build slid the whole bar off on scroll down; the measured behaviour shrinks it instead */
 .nav.is-hidden{transform:none!important}
 .nav .nav__links,
