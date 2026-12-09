@@ -754,7 +754,7 @@
     background:linear-gradient(to bottom, rgba(200,255,61,.06), rgba(200,255,61,.22), rgba(200,255,61,.06)); }
   .flightrail__fill{ position:absolute; left:0; top:0; width:100%; height:0%;
     background:linear-gradient(to bottom, rgba(200,255,61,.1), rgba(200,255,61,.85)); }
-  .rocket{ position:fixed; right:6px; top:0; width:22px; height:34px; z-index:3; pointer-events:none;
+  .rocket{ position:fixed; right:2px; top:0; width:36px; height:54px; z-index:3; pointer-events:none;
     will-change:transform; filter:drop-shadow(0 0 10px rgba(200,255,61,.55)); }
   @media (max-width:720px){ .flightrail{ right:8px; } .rocket{ right:2px; width:18px; height:28px; } }
 
@@ -775,6 +775,22 @@
     background:radial-gradient(circle at 36% 30%,rgba(200,255,61,.13),rgba(200,255,61,.045) 52%,rgba(6,9,7,.55) 78%,rgba(6,9,7,.75) 100%);
     box-shadow:inset 0 0 46px rgba(200,255,61,.10),inset -18px -22px 60px rgba(0,0,0,.55),0 0 46px rgba(200,255,61,.10); }
   .skillsball__globe svg{ display:block; width:100%; height:100%; opacity:.55; }
+
+  /* ---- idle life: nothing on the page sits dead ---- */
+  @keyframes idleFloat{ 0%,100%{ translate:0 0; } 50%{ translate:0 -9px; } }
+  @keyframes idleBob{ 0%,100%{ translate:0 0; rotate:0deg; } 50%{ translate:0 -7px; rotate:-2.5deg; } }
+  @keyframes idlePulse{ 0%,100%{ scale:1; } 50%{ scale:1.045; } }
+  #portrait{ animation:idleFloat 6.4s ease-in-out infinite; }
+  .shuttle{ animation:idleBob 7.6s ease-in-out infinite; }
+  .star{ animation:idlePulse 5.2s ease-in-out infinite; }
+
+  /* ---- one big soft star behind each section's copy ---- */
+  .section{ isolation:isolate; }
+  .bigstar{ position:absolute; z-index:-1; pointer-events:none; opacity:.42;
+    background:radial-gradient(circle,rgba(200,255,61,.55),rgba(200,255,61,.16) 42%,transparent 70%);
+    clip-path:polygon(50% 0%,57% 43%,100% 50%,57% 57%,50% 100%,43% 57%,0% 50%,43% 43%);
+    filter:blur(.4px) drop-shadow(0 0 60px rgba(200,255,61,.28)); }
+  @media (prefers-reduced-motion:reduce){ #portrait,.shuttle,.star{ animation:none; } }
 
   /* ---- project cards that turn over ---- */
   .project--flip{ perspective:1400px; }
@@ -1557,6 +1573,25 @@
       if (inView) kick();
     }, { threshold: 0.1 }).observe(hero);
   }
+
+  /* ---------------- a big soft star behind each section ---------------- */
+  (function bigStars() {
+    const secs = [].slice.call(document.querySelectorAll(".section")).filter(function (el) {
+      return !el.classList.contains("hero");
+    });
+    secs.forEach(function (sec, i) {
+      const st = document.createElement("div");
+      st.className = "bigstar";
+      st.setAttribute("aria-hidden", "true");
+      const size = [300, 250, 330, 270, 240, 310][i % 6];
+      st.style.width = size + "px";
+      st.style.height = size + "px";
+      const right = i % 2 === 1;
+      st.style[right ? "right" : "left"] = (right ? "-6%" : "-7%");
+      st.style.top = [8, 46, 22, 60, 14, 40][i % 6] + "%";
+      sec.appendChild(st);
+    });
+  })();
 
   /* ---------------- skills ball, inside the stack section ---------------- */
   const stack = document.querySelector("#stack");
