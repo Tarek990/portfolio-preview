@@ -754,16 +754,17 @@
   @media (max-width:720px){ .flightrail{ right:8px; } .rocket{ right:2px; width:18px; height:28px; } }
 
   /* ---- skills ball inside the stack section ---- */
-  .stack__ball{ position:relative; margin:0 auto 34px; width:min(100%,420px); }
+  .stack__ball{ position:relative; margin:0 auto 34px; width:min(100%,600px); }
   .stack__ball-note{ position:absolute; left:50%; transform:translateX(-50%); bottom:6px; margin:0;
     font-family:"JetBrains Mono",monospace; font-size:10px; letter-spacing:.14em; text-transform:uppercase;
     color:rgba(244,244,240,.35); pointer-events:none; }
-  .skillsball{ position:relative; width:100%; height:250px; border-radius:20px; overflow:hidden;
-    background:radial-gradient(circle at 50% 46%,rgba(200,255,61,.12),transparent 68%);
-    border:1px dashed rgba(200,255,61,.2); cursor:grab; touch-action:none; }
+  .skillsball{ position:relative; width:100%; height:340px; border-radius:22px; overflow:hidden;
+    background:radial-gradient(circle at 50% 46%,rgba(200,255,61,.16),rgba(200,255,61,.04) 46%,transparent 70%),#080b09;
+    border:1px dashed rgba(200,255,61,.22); cursor:grab; touch-action:none; }
   .skillsball.is-held{ cursor:grabbing; }
   .skillsball span{ position:absolute; left:50%; top:50%; font-family:"JetBrains Mono",monospace;
-    font-size:11.5px; letter-spacing:.06em; color:#e8ffb0; white-space:nowrap; will-change:transform,opacity; }
+    font-size:13px; letter-spacing:.04em; color:#f0ffcb; white-space:nowrap; will-change:transform,opacity;
+    text-shadow:0 1px 10px rgba(0,0,0,.9); }
 
   /* ---- project cards that turn over ---- */
   .project--flip{ perspective:1400px; }
@@ -1494,7 +1495,7 @@
 
     const render = () => {
       const w = ball.clientWidth, h = ball.clientHeight;
-      const R = Math.min(w, h) * 0.36;
+      const R = Math.min(w, h) * 0.40;
       const persp = R * 3.4;
       const cx = Math.cos(rx), sx = Math.sin(rx);
       const cy = Math.cos(ry), sy = Math.sin(ry);
@@ -1507,7 +1508,8 @@
         const sc = persp / (persp - z2 * R);
         const el = nodes[i];
         el.style.transform = `translate(-50%,-50%) translate3d(${(x1 * R * sc).toFixed(1)}px,${(y1 * R * sc).toFixed(1)}px,0) scale(${sc.toFixed(3)})`;
-        el.style.opacity = (0.16 + 0.84 * ((z2 + 1) / 2)).toFixed(3);
+        const depth = (z2 + 1) / 2;
+        el.style.opacity = (depth < 0.42 ? 0.08 + 0.3 * depth : 0.2 + 0.8 * Math.pow((depth - 0.42) / 0.58, 0.8)).toFixed(3);
         el.style.zIndex = String(100 + Math.round(z2 * 50));
       }
     };
@@ -1706,4 +1708,3 @@
     }
   });
 })();
-
