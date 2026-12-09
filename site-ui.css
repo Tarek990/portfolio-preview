@@ -329,6 +329,7 @@ html[data-theme="light"] .doodle path,html[data-theme="light"] .doodle line,html
 html[data-theme="light"] .doodle,html[data-theme="light"] .doodle *{color:#a96a15!important;stroke:currentColor!important}
 
 
+
 /* --- navbar shrink on scroll (measured behaviour) --- */
 .nav__inner{
   transition:width 620ms cubic-bezier(.65,0,.35,1),
@@ -349,12 +350,12 @@ html[data-theme="light"] .doodle,html[data-theme="light"] .doodle *{color:#a96a1
   transition:opacity 360ms ease-out,filter 360ms ease-out,transform 620ms cubic-bezier(.65,0,.35,1);
 }
 .nav.is-compact .nav__links,
-.nav.is-compact .nav__inner > .btn{
+.nav.is-compact .nav__inner > .btn:not(.nav__tool){
   opacity:0!important;filter:blur(6px)!important;pointer-events:none!important;
   transform:translateX(140px)!important;
 }
 [dir="rtl"] .nav.is-compact .nav__links,
-[dir="rtl"] .nav.is-compact .nav__inner > .btn{transform:translateX(-140px)!important}
+[dir="rtl"] .nav.is-compact .nav__inner > .btn:not(.nav__tool){transform:translateX(-140px)!important}
 .nav.is-compact .nav__inner{background-color:rgba(20,16,10,.55)}
 html[data-theme="light"] .nav.is-compact .nav__inner{background-color:rgba(247,240,228,.7)}
 
