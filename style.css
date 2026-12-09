@@ -3238,3 +3238,14 @@ body {
 
   .nav__links.is-open { transform: none; }
 }
+
+/* ============ v84 ============ */
+
+@media (max-width: 760px) {
+  /* the open menu must read as a solid sheet, never as text over text */
+  .nav__links {
+    background: rgb(34, 27, 20, 0.995);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  }
+}
