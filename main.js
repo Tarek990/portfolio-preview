@@ -1892,7 +1892,8 @@
     let lastR = 0;
     const render = () => {
       const w = ball.clientWidth, h = ball.clientHeight;
-      const R = Math.min(w, h) * 0.40;
+      const narrow = w < 480;
+      const R = Math.min(w, h) * (narrow ? 0.33 : 0.40);
       if (Math.abs(R - lastR) > 0.5) {
         lastR = R;
         globe.style.width = (R * 2.14).toFixed(0) + "px";
@@ -1915,13 +1916,16 @@
       const placed = [];
       for (const o of out) {
         const bw = o.el.offsetWidth * o.sc, bh = o.el.offsetHeight * o.sc;
-        const box = { x: o.x - bw / 2 - 6, y: o.y - bh / 2 - 5, w: bw + 12, h: bh + 10 };
+        const padX = narrow ? 14 : 6, padY = narrow ? 11 : 5;
+        const box = { x: o.x - bw / 2 - padX, y: o.y - bh / 2 - padY, w: bw + padX * 2, h: bh + padY * 2 };
         let hit = false;
         for (const q of placed) {
           if (box.x < q.x + q.w && box.x + box.w > q.x && box.y < q.y + q.h && box.y + box.h > q.y) { hit = true; break; }
         }
         const back = o.z < 0.12;
-        if (hit || (back && placed.length > 4)) { o.el.style.opacity = "0"; continue; }
+        const clips = Math.abs(o.x) + bw / 2 > w / 2 - 10 || Math.abs(o.y) + bh / 2 > h / 2 - 10;
+        const crowded = narrow && placed.length >= 5;
+        if (hit || clips || crowded || (back && placed.length > (narrow ? 2 : 4))) { o.el.style.opacity = "0"; continue; }
         placed.push(box);
         o.el.style.transform = `translate(-50%,-50%) translate3d(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px,0) scale(${o.sc.toFixed(3)})`;
         o.el.style.opacity = back ? (0.52 + 0.24 * o.z).toFixed(2) : "1";
