@@ -811,6 +811,12 @@
   .shuttle{ animation:idleBob 7.6s ease-in-out infinite; }
   .star{ animation:idlePulse 5.2s ease-in-out infinite; }
 
+  /* ---- phone: the sky objects step back so the copy owns the screen ---- */
+  @media (max-width:720px){
+    .shuttle, .star{ display:none !important; }
+    .hero{ padding-bottom: 18px; }
+  }
+
   /* ---- short viewports: nothing may sit on the copy ---- */
   @media (max-height: 780px){
     .idcard{ display:none !important; }
