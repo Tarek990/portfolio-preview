@@ -723,6 +723,27 @@
   .portrait__sticker{ display:none !important; }
   .portrait__img{ filter:drop-shadow(0 26px 40px rgba(0,0,0,.55)); }
   .spacefx{ position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; }
+  .nebula{ position:fixed; inset:-12%; z-index:-1; pointer-events:none; opacity:.95;
+    background:
+      radial-gradient(38% 30% at 20% 16%, rgba(126,90,220,.34), transparent 70%),
+      radial-gradient(34% 28% at 78% 26%, rgba(64,196,196,.22), transparent 72%),
+      radial-gradient(28% 22% at 64% 80%, rgba(200,255,61,.09), transparent 70%),
+      radial-gradient(42% 32% at 10% 84%, rgba(96,72,186,.22), transparent 72%);
+    filter:blur(26px) saturate(112%); }
+  .nebula::after{ content:""; position:absolute; inset:0;
+    background:linear-gradient(114deg, transparent 30%, rgba(186,198,255,.10) 44%, rgba(255,255,255,.055) 50%, rgba(186,198,255,.09) 56%, transparent 70%);
+    filter:blur(30px); }
+  @media (max-width:720px){ .nebula{ opacity:.8; } }
+
+  /* one hero planet with volume */
+  .hero{ isolation:isolate; }
+  .bigplanet{ position:absolute; z-index:-1; width:min(48vw,540px); aspect-ratio:1; right:-6%; top:-14%;
+    border-radius:50%; pointer-events:none; opacity:.8;
+    background:
+      repeating-linear-gradient(-8deg, rgba(255,255,255,.085) 0 5px, rgba(255,255,255,0) 5px 26px),
+      radial-gradient(circle at 30% 28%, #b9a4ff, #6a4fc0 42%, #2b1f52 74%, #120d22 100%);
+    box-shadow:inset -34px -26px 110px rgba(0,0,0,.8), inset 26px 18px 70px rgba(255,255,255,.09), 0 0 140px rgba(122,92,222,.22); }
+  @media (max-width:900px){ .bigplanet{ width:70vw; right:-18%; top:-8%; opacity:.6; } }
   main{ position:relative; z-index:1; }
   .shuttle{ position:absolute; top:9%; right:5%; width:196px; height:134px; z-index:4;
     cursor:grab; touch-action:none; transform-style:preserve-3d; will-change:transform;
@@ -1141,6 +1162,21 @@
     ship.addEventListener("pointerup", dropShip);
     ship.addEventListener("pointercancel", dropShip);
   }
+
+  /* ---------------- nebula backdrop + the hero planet ---------------- */
+  (function deepSpace() {
+    const neb = document.createElement("div");
+    neb.className = "nebula";
+    neb.setAttribute("aria-hidden", "true");
+    document.body.insertBefore(neb, document.body.firstChild);
+    const hero = document.querySelector(".hero");
+    if (hero) {
+      const pl = document.createElement("div");
+      pl.className = "bigplanet";
+      pl.setAttribute("aria-hidden", "true");
+      hero.insertBefore(pl, hero.firstChild);
+    }
+  })();
 
   /* the star you can catch and turn over */
   if (heroEl && !reduce) {
