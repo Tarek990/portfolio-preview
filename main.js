@@ -1862,12 +1862,12 @@
     const globe = document.createElement("div");
     globe.className = "skillsball__globe";
     globe.setAttribute("aria-hidden", "true");
-    globe.innerHTML = '<svg viewBox="0 0 100 100" fill="none" stroke="rgb(244, 200, 144,.30)" stroke-width=".5">'
-      + '<ellipse cx="50" cy="50" rx="49" ry="49"/>'
-      + '<ellipse cx="50" cy="50" rx="49" ry="17"/>'
-      + '<ellipse cx="50" cy="50" rx="49" ry="34"/>'
-      + '<ellipse cx="50" cy="50" rx="17" ry="49"/>'
-      + '<ellipse cx="50" cy="50" rx="34" ry="49"/>'
+    globe.innerHTML = '<svg viewBox="0 0 100 100" fill="none" stroke="rgb(244, 200, 144,.42)" stroke-width=".6">'
+      + '<path d="M50 4 L96 90 L4 90 Z"/>'
+      + '<path d="M50 4 L50 90"/>'
+      + '<path d="M50 4 L24 58"/><path d="M50 4 L76 58"/>'
+      + '<path d="M15 74 L85 74"/><path d="M32 44 L68 44"/>'
+      + '<path d="M4 90 L96 90"/>'
       + '</svg>';
     ball.appendChild(globe);
     const nodes = WORDS.map((w) => {
