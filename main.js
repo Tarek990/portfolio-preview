@@ -509,7 +509,7 @@
       ctx.arc(cx + q.x, cy + q.y, size, 0, Math.PI * 2);
       ctx.fillStyle =
         p.hue === "violet"
-          ? `rgba(127,184,201,${alpha * 0.9})`
+          ? `rgb(142, 174, 186,${alpha * 0.9})`
           : `rgba(244,184,96,${alpha})`;
       ctx.fill();
     }
@@ -532,7 +532,7 @@
       const grad = ctx.createLinearGradient(cx + a.x, cy + a.y, cx + b.x, cy + b.y);
       grad.addColorStop(0, "rgba(244,184,96,0.0)");
       grad.addColorStop(0.5, "rgba(244,184,96,0.22)");
-      grad.addColorStop(1, "rgba(127,184,201,0.0)");
+      grad.addColorStop(1, "rgb(142, 174, 186,0.0)");
       ctx.strokeStyle = grad;
       ctx.lineWidth = 1;
       ctx.stroke();
@@ -694,7 +694,7 @@
     transition:transform .65s cubic-bezier(.2,.8,.2,1); }
   .idcard.is-flipped .idcard__inner{ transform:rotateY(180deg); }
   .idcard__face{ position:absolute; inset:0; border-radius:16px; padding:14px 16px;
-    background:linear-gradient(150deg,rgba(24,26,20,.97),rgba(14,15,12,.97));
+    background:linear-gradient(150deg,rgb(30, 35, 36,.97),rgb(30, 35, 36,.97));
     border:1px solid rgb(244, 200, 144,.35); box-shadow:0 18px 40px rgba(0,0,0,.55);
     -webkit-backface-visibility:hidden; backface-visibility:hidden;
     display:flex; gap:12px; align-items:center; overflow:hidden; }
@@ -726,7 +726,7 @@
   .nebula{ position:fixed; inset:-12%; z-index:-1; pointer-events:none; opacity:.95;
     background:
       radial-gradient(38% 30% at 20% 16%, rgb(217, 163, 93,.34), transparent 70%),
-      radial-gradient(34% 28% at 78% 26%, rgba(64,196,196,.22), transparent 72%),
+      radial-gradient(34% 28% at 78% 26%, rgb(90, 148, 170,.22), transparent 72%),
       radial-gradient(28% 22% at 64% 80%, rgb(244, 200, 144,.09), transparent 70%),
       radial-gradient(42% 32% at 10% 84%, rgb(183, 136, 75,.22), transparent 72%);
     filter:blur(26px) saturate(112%); }
@@ -769,7 +769,7 @@
     -webkit-backface-visibility:hidden; backface-visibility:hidden; }
   .star__back{ transform:rotateY(180deg); text-align:center; font-family:"JetBrains Mono",monospace;
     font-size:12px; line-height:1.45; letter-spacing:.02em; color:#ffe9c2; padding:12px 14px;
-    background:rgba(8,11,9,.94); border:1px solid rgb(244, 200, 144,.42); border-radius:16px;
+    background:rgb(30, 35, 36,.94); border:1px solid rgb(244, 200, 144,.42); border-radius:16px;
     box-shadow:0 10px 34px rgba(0,0,0,.6); }
   .star__back b{ display:block; color:#fff3e0; font-size:15px; letter-spacing:0; margin-bottom:3px; }
   .star__back-sub{ display:block; margin-top:7px; color:rgb(244, 200, 144,.72); font-size:11px; letter-spacing:.08em; text-transform:uppercase; }
@@ -791,7 +791,7 @@
     font-family:"JetBrains Mono",monospace; font-size:10px; letter-spacing:.14em; text-transform:uppercase;
     color:rgba(244,244,240,.35); pointer-events:none; }
   .skillsball{ position:relative; width:100%; height:340px; border-radius:22px; overflow:hidden;
-    background:radial-gradient(circle at 50% 46%,rgb(244, 200, 144,.16),rgb(244, 200, 144,.04) 46%,transparent 70%),#080b09;
+    background:radial-gradient(circle at 50% 46%,rgb(244, 200, 144,.16),rgb(244, 200, 144,.04) 46%,transparent 70%),#1e2324;
     border:1px dashed rgb(244, 200, 144,.22); cursor:grab; touch-action:none; }
   .skillsball.is-held{ cursor:grabbing; }
   .skillsball span{ position:absolute; left:50%; top:50%; font-family:"JetBrains Mono",monospace;
@@ -799,7 +799,7 @@
     text-shadow:0 1px 12px rgba(0,0,0,.95),0 0 2px rgba(0,0,0,.9); }
   .skillsball__globe{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); border-radius:50%;
     border:1px solid rgb(244, 200, 144,.32); pointer-events:none;
-    background:radial-gradient(circle at 36% 30%,rgb(244, 200, 144,.13),rgb(244, 200, 144,.045) 52%,rgba(6,9,7,.55) 78%,rgba(6,9,7,.75) 100%);
+    background:radial-gradient(circle at 36% 30%,rgb(244, 200, 144,.13),rgb(244, 200, 144,.045) 52%,rgb(29, 35, 37,.55) 78%,rgb(29, 35, 37,.75) 100%);
     box-shadow:inset 0 0 46px rgb(244, 200, 144,.10),inset -18px -22px 60px rgba(0,0,0,.55),0 0 46px rgb(244, 200, 144,.10); }
   .skillsball__globe svg{ display:block; width:100%; height:100%; opacity:.55; }
 
@@ -894,7 +894,7 @@
   .project--flip.is-flipped .project__link{ transform:rotateY(180deg); }
   .project__back{ position:absolute; inset:0; transform:rotateY(180deg); -webkit-backface-visibility:hidden;
     backface-visibility:hidden; border-radius:var(--radius,18px); padding:26px 24px;
-    border:1px solid rgb(244, 200, 144,.3); background:linear-gradient(155deg,rgba(26,30,20,.98),rgba(13,14,11,.98));
+    border:1px solid rgb(244, 200, 144,.3); background:linear-gradient(155deg,rgb(29, 35, 37,.98),rgb(30, 35, 36,.98));
     display:flex; flex-direction:column; justify-content:center; gap:12px; cursor:pointer; }
   .project__back b{ font-size:20px; letter-spacing:-.01em; color:#f8f3e8; }
   .project__back .tags{ display:flex; flex-wrap:wrap; gap:6px; list-style:none; margin:0; padding:0; }
@@ -1127,7 +1127,7 @@
     const w = window.innerWidth, h = window.innerHeight;
     const unit = Math.min(w, h);
     bodies = [
-      { k: "planet", fx: 0.84, fy: 0.20, r: unit * 0.16, z: 0.10, hue: ["#3d7a4e", "#12261a"] },
+      { k: "planet", fx: 0.84, fy: 0.20, r: unit * 0.16, z: 0.10, hue: ["#49646e", "#1a2428"] },
       { k: "planet", fx: 0.10, fy: 0.72, r: unit * 0.055, z: 0.16, hue: ["#4a5b7a", "#0f1725"] },
       { k: "moon", fx: 0.62, fy: 0.10, r: unit * 0.022, z: 0.24 },
       { k: "moon", fx: 0.26, fy: 0.34, r: unit * 0.016, z: 0.30 },
@@ -1159,13 +1159,13 @@
       } else if (b.k === "moon") {
         sctx.globalAlpha = 0.42;
         const g = sctx.createRadialGradient(px - b.r * 0.3, py - b.r * 0.3, 1, px, py, b.r);
-        g.addColorStop(0, "#cfd6c8"); g.addColorStop(1, "#4b5348");
+        g.addColorStop(0, "#bcc5c8"); g.addColorStop(1, "#4b5348");
         sctx.beginPath(); sctx.arc(px, py, b.r, 0, Math.PI * 2); sctx.fillStyle = g; sctx.fill();
         sctx.globalAlpha = 1;
       } else if (b.k === "sat") {
         sctx.save(); sctx.translate(px, py); sctx.rotate(b.rot);
         sctx.globalAlpha = 0.4;
-        sctx.fillStyle = "#9aa6b2";
+        sctx.fillStyle = "#9daaaf";
         sctx.fillRect(-b.s * 1.5, -b.s * 0.34, b.s, b.s * 0.68);
         sctx.fillRect(b.s * 0.5, -b.s * 0.34, b.s, b.s * 0.68);
         sctx.fillStyle = "#f4b860"; sctx.globalAlpha = 0.5;
