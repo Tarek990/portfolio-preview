@@ -2357,7 +2357,7 @@ body {
   right: -4% !important;
   bottom: 0 !important;
   width: 55% !important;
-  height: 25% !important;
+  height: 34% !important;
   opacity: 1 !important;
   background:
     repeating-linear-gradient(180deg, rgba(255, 233, 194, 0.08) 0 2px, transparent 2px 13px),
@@ -2367,10 +2367,10 @@ body {
 
 .hero__bg::before {
   left: auto !important;
-  right: 20% !important;
-  bottom: 25% !important;
-  width: min(20vw, 164px) !important;
-  opacity: 0.9 !important;
+  right: 19% !important;
+  bottom: 29% !important;
+  width: min(19vw, 156px) !important;
+  opacity: 0.62 !important;
 }
 
 @media (max-width: 560px) {
@@ -2378,15 +2378,15 @@ body {
     left: -4% !important;
     right: -4% !important;
     width: auto !important;
-    height: 16% !important;
+    height: 22% !important;
   }
 
   .hero__bg::before {
     left: 10% !important;
     right: auto !important;
-    bottom: 14% !important;
-    width: 92px !important;
-    opacity: 0.85 !important;
+    bottom: 19% !important;
+    width: 96px !important;
+    opacity: 0.6 !important;
   }
 }
 
