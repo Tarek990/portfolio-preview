@@ -24,15 +24,29 @@ function __stepperInit() {
     '.stepper-progress{position:relative;height:3px;margin:14px auto 0;width:min(420px,60%);border-radius:2px;background:rgba(246,241,231,.16);overflow:hidden}',
     '.stepper-progress i{position:absolute;top:0;bottom:0;left:0;width:0;background:#f4b860;border-radius:2px;transition:width .18s linear}',
     'html[dir="rtl"] .stepper-progress i{left:auto;right:0}',
-    '@media (max-width:720px){.pin-stage{top:64px}.stepper-progress{width:70%}}'
+    '@media (max-width:720px){.pin-stage{top:64px;padding:8px 0 6px}.stepper-progress{width:70%}}'
   ].join('\n');
   document.head.appendChild(st);
 
   var pin = document.createElement('div');
   pin.className = 'pin-stage';
-  work.insertBefore(pin, stage);
-  pin.appendChild(stage);
-  pin.appendChild(railwrap);
+  var mode = '';
+  function place() {
+    var next = window.innerWidth <= 720 ? 'rail' : 'stage';
+    if (next === mode) return;
+    mode = next;
+    if (next === 'rail') {
+      if (stage.parentNode === pin) work.insertBefore(stage, pin);
+      work.insertBefore(pin, railwrap);
+      pin.appendChild(railwrap);
+    } else {
+      if (railwrap.parentNode === pin) { pin.parentNode.insertBefore(railwrap, pin.nextSibling); }
+      work.insertBefore(pin, stage);
+      pin.appendChild(stage);
+      pin.appendChild(railwrap);
+    }
+  }
+  place();
   var bar = document.createElement('div');
   bar.className = 'stepper-progress';
   bar.setAttribute('aria-hidden', 'true');
@@ -58,6 +72,7 @@ function __stepperInit() {
   }
 
   function layout() {
+    place();
     var extra = (planets.length - 1) * 0.55 * window.innerHeight;
     work.style.minHeight = (window.innerHeight + extra) + 'px';
     measure();
