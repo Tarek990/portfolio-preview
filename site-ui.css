@@ -320,3 +320,6 @@ html[data-theme="light"][dir="rtl"] .course__list li {
 .dir-glyph{display:inline-block;line-height:1;transform:translateZ(0)}
 [dir="rtl"] .dir-glyph{transform:scaleX(-1)}
 [dir="rtl"] .link-more,[dir="rtl"] .pstage__visit{gap:.35em}
+.ltr-run{unicode-bidi:isolate;direction:ltr;display:inline}
+/* Arabic display face: Amiri ships 400 and 700 only, so ask for the real weight */
+html[lang="ar"] h1,html[lang="ar"] h2,html[lang="ar"] .hero__title,html[lang="ar"] .display{font-weight:700}
