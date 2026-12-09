@@ -327,3 +327,52 @@ html[data-theme="light"] .pstage__visit{color:#8a5411}
 html[data-theme="light"] .doodle{color:#a96a15;opacity:.85}
 html[data-theme="light"] .doodle path,html[data-theme="light"] .doodle line,html[data-theme="light"] .doodle circle{stroke:currentColor}
 html[data-theme="light"] .doodle,html[data-theme="light"] .doodle *{color:#a96a15!important;stroke:currentColor!important}
+
+/* --- navbar shrink on scroll (measured behaviour) --- */
+.nav__inner{
+  transition:width 620ms cubic-bezier(.65,0,.35,1),
+             background-color 420ms ease-out,
+             box-shadow 420ms ease-out;
+}
+.nav.is-compact .nav__inner{width:108px;min-width:108px}
+.nav .nav__links,
+.nav .nav__inner > .btn,
+.nav .nav__burger{
+  transition:opacity 360ms ease-out,filter 360ms ease-out,transform 620ms cubic-bezier(.65,0,.35,1);
+}
+.nav.is-compact .nav__links,
+.nav.is-compact .nav__inner > .btn{
+  opacity:0;filter:blur(6px);pointer-events:none;
+  transform:translateX(140px);
+}
+[dir="rtl"] .nav.is-compact .nav__links,
+[dir="rtl"] .nav.is-compact .nav__inner > .btn{transform:translateX(-140px)}
+.nav.is-compact .nav__inner{background-color:rgba(20,16,10,.55)}
+html[data-theme="light"] .nav.is-compact .nav__inner{background-color:rgba(247,240,228,.7)}
+
+/* --- timeline: unreached line stays dim, reached points flare --- */
+.timeline__line{background:rgba(58,40,22,.16)}
+html[data-theme="dark"] .timeline__line{background:rgba(246,241,231,.13)}
+.timeline__dot{transition:background-color 420ms ease-out,border-color 420ms ease-out,box-shadow 420ms ease-out;position:relative}
+.timeline__item.is-lit .timeline__dot{
+  background:#f4b860;border-color:#f4b860;
+  box-shadow:0 0 0 4px rgba(244,184,96,.16),0 0 16px rgba(244,184,96,.5);
+}
+.timeline__item.is-lit .timeline__dot::after{
+  content:"";position:absolute;inset:-3px;border-radius:50%;
+  border:1px solid rgba(244,184,96,.85);
+  animation:tlFlare 900ms cubic-bezier(.2,.75,.15,1) forwards;
+  pointer-events:none;
+}
+@keyframes tlFlare{
+  0%{transform:scale(.5);opacity:.9}
+  70%{opacity:.35}
+  100%{transform:scale(2.6);opacity:0}
+}
+html[data-theme="light"] .timeline__item.is-lit .timeline__dot{
+  box-shadow:0 0 0 4px rgba(169,106,21,.14),0 0 14px rgba(169,106,21,.35);
+}
+@media (prefers-reduced-motion: reduce){
+  .timeline__item.is-lit .timeline__dot::after{animation:none}
+  .nav__inner,.nav .nav__links,.nav .nav__inner > .btn,.nav .nav__burger{transition:none}
+}
