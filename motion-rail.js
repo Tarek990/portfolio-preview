@@ -17,6 +17,7 @@ function __stepperInit() {
   st.id = 'stepper-css';
   st.textContent = [
     '.pin-stage{position:sticky;top:84px;z-index:3}',
+    '.pin-spacer{width:100%;height:0;pointer-events:none}',
     '.work.stepper-on{position:relative}',
     '@media (min-width:721px){.planets-track .planet{flex:0 0 240px}}',
     '.planets-track .planet{flex:0 0 var(--tile,240px);min-width:0;max-width:var(--tile,240px)}',
@@ -33,10 +34,16 @@ function __stepperInit() {
 
   var pin = document.createElement('div');
   pin.className = 'pin-stage';
+  /* while the pin is fixed it is out of flow, so the section lost its height and the
+     next section slid up underneath it; this holds the space it would have taken */
+  var spacer = document.createElement('div');
+  spacer.className = 'pin-spacer';
+  spacer.setAttribute('aria-hidden', 'true');
   var mode = '';
   function place() {
     if (mode === 'done') return;
     mode = 'done';
+    work.insertBefore(spacer, stage);
     work.insertBefore(pin, stage);
     pin.appendChild(stage);
     pin.appendChild(railwrap);
@@ -134,6 +141,7 @@ function __stepperInit() {
     var phone = window.innerWidth <= 720;
     var live = phone && r.top < -160 && r.bottom > 140;
     pin.style.position = live ? 'fixed' : 'sticky';
+    spacer.style.height = live ? pin.offsetHeight + 'px' : '0px';
     pin.style.left = live ? '0' : '';
     pin.style.right = live ? '0' : '';
     /* once the pin leaves the flow it loses the section's side padding, which used to
