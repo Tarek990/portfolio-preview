@@ -384,3 +384,10 @@ html[data-theme="light"] .timeline__item.is-lit .timeline__dot{
   .timeline__item.is-lit .timeline__dot::after{animation:none}
   .nav__inner,.nav .nav__links,.nav .nav__inner > .btn,.nav .nav__burger{transition:none}
 }
+
+/* phone: the same shrink reads as the bar tightening and the tool buttons stepping back */
+@media (max-width:560px){
+  .nav.is-compact .nav__inner{width:100%!important;max-width:none!important;height:48px!important}
+  .nav.is-compact .nav__tool{opacity:0!important;filter:blur(6px)!important;pointer-events:none!important;transform:translateY(-12px)!important}
+  .nav.is-compact .nav__logo-mark{transform:scale(.9)}
+}
