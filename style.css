@@ -3025,6 +3025,8 @@ body {
 /* ============ v79 ============ */
 
 /* ---------- one bar that tracks the scroll; the logo never leaves ---------- */
+/* desktop only; the phone keeps one static bar, see the phone block at the end */
+@media (min-width: 761px) {
 .nav__inner {
   max-width: calc(100% - (100% - 78px) * var(--navp, 0));
   height: calc(var(--nav-h) - 16px * var(--navp, 0));
@@ -3034,6 +3036,7 @@ body {
   border-radius: calc(999px * var(--navp, 0));
   transition: background 0.3s linear, border-color 0.3s linear;
   overflow: hidden;
+}
 }
 
 .nav__logo {
@@ -3045,7 +3048,7 @@ body {
   z-index: 2;
 }
 
-@media (min-width: 721px) {
+@media (min-width: 761px) {
   .nav__links,
   .nav__inner > .btn {
     opacity: clamp(0, calc(1 - var(--navp, 0) * 1.8), 1);
@@ -3182,4 +3185,56 @@ body {
     border-radius: 14px;
   }
   .course__note { max-width: none; }
+}
+
+/* ============ v81 ============ */
+
+/* ---------- phone: one static bar, logo and menu button, nothing shrinks ---------- */
+@media (max-width: 760px) {
+  .nav {
+    height: var(--nav-h);
+    padding: 0 !important;
+    gap: 0 !important;
+    background: none !important;
+    border-bottom: 0 !important;
+    transform: none !important;
+  }
+
+  /* the bar surface lives on .nav so the open menu is never clipped */
+  .nav.is-scrolled {
+    background: rgb(41, 34, 25, 0.9) !important;
+    backdrop-filter: blur(16px) saturate(140%);
+    border-bottom: 1px solid var(--line) !important;
+  }
+
+  .nav .nav__inner,
+  .nav.is-tight .nav__inner,
+  .nav.is-pinned .nav__inner {
+    max-width: 100% !important;
+    height: var(--nav-h) !important;
+    padding: 0 18px !important;
+    margin-left: 0 !important;
+    border-radius: 0 !important;
+    border-color: transparent !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    overflow: visible !important;
+    transition: none !important;
+  }
+
+  .nav__logo {
+    opacity: 1 !important;
+    flex: 0 0 auto;
+  }
+
+  .nav__burger {
+    display: grid !important;
+    margin-left: auto;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+    pointer-events: auto !important;
+  }
+
+  .nav__links.is-open { transform: none; }
 }
