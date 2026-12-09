@@ -8,11 +8,17 @@ function __stepperInit() {
   var planets = [].slice.call(rail.querySelectorAll('.planet'));
   if (planets.length < 2) return;
 
+  var track = document.createElement('div');
+  track.className = 'planets-track';
+  while (rail.firstChild) track.appendChild(rail.firstChild);
+  rail.appendChild(track);
+
   var st = document.createElement('style');
   st.id = 'stepper-css';
   st.textContent = [
     '.pin-stage{position:sticky;top:84px;z-index:3}',
     '.work.stepper-on{position:relative}',
+    '.planets-track{display:flex;align-items:flex-end;gap:18px;width:max-content;will-change:transform;transition:transform .12s linear}',
     '.planets-stage .planet{opacity:.38;filter:saturate(.45);transition:opacity .45s ease,filter .45s ease}',
     '.planets-stage .planet.is-active{opacity:1;filter:none}',
     '.stepper-progress{position:relative;height:3px;margin:14px auto 0;width:min(420px,60%);border-radius:2px;background:rgba(246,241,231,.16);overflow:hidden}',
@@ -38,13 +44,23 @@ function __stepperInit() {
 
   var ticking = false;
 
-  function maxShift() {
-    return Math.max(rail.scrollWidth - rail.clientWidth, 0);
+  var centers = [];
+
+  function measure() {
+    var prev = track.style.transform;
+    track.style.transform = 'translate3d(0px,0,0)';
+    var sr = stage.getBoundingClientRect();
+    centers = planets.map(function (pl) {
+      var r = pl.getBoundingClientRect();
+      return r.left + r.width / 2 - sr.left;
+    });
+    track.style.transform = prev || 'translate3d(0px,0,0)';
   }
 
   function layout() {
     var extra = (planets.length - 1) * 0.55 * window.innerHeight;
     work.style.minHeight = (window.innerHeight + extra) + 'px';
+    measure();
     update();
   }
 
@@ -54,14 +70,31 @@ function __stepperInit() {
     var total = work.offsetHeight - window.innerHeight;
     if (total <= 0) return;
     var p = Math.min(Math.max(-r.top / total, 0), 1);
-    var shift = p * maxShift();
-    var rtl = getComputedStyle(document.documentElement).direction === 'rtl';
-    rail.scrollLeft = rtl ? -shift : shift;
+    var frac = p * (planets.length - 1);
+    var i0 = Math.floor(frac);
+    var i1 = Math.min(i0 + 1, planets.length - 1);
+    var t = frac - i0;
+    if (!centers.length) measure();
+    var want = (centers[i0] || 0) + ((centers[i1] || 0) - (centers[i0] || 0)) * t;
+    var x = stage.clientWidth / 2 - want;
+    track.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)';
     fill.style.width = (p * 100).toFixed(1) + '%';
-    var idx = Math.round(p * (planets.length - 1));
+    var idx = Math.round(frac);
     planets.forEach(function (pl, i) { pl.classList.toggle('is-active', i === idx); });
     work.dataset.step = idx;
   }
+
+  [].forEach.call(railwrap.querySelectorAll('.pstage__arrow'), function (btn) {
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var cur = parseInt(work.dataset.step || '0', 10);
+      var dir = btn.classList.contains('pstage__arrow--next') ? 1 : -1;
+      var next = Math.min(Math.max(cur + dir, 0), planets.length - 1);
+      var span = work.offsetHeight - window.innerHeight;
+      window.scrollTo({ top: work.offsetTop + span * (next / (planets.length - 1)), behavior: 'smooth' });
+    }, true);
+  });
 
   function onScroll() {
     if (ticking) return;
