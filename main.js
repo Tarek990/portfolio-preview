@@ -742,8 +742,13 @@
   .star__face{ position:absolute; inset:0; display:grid; place-items:center;
     -webkit-backface-visibility:hidden; backface-visibility:hidden; }
   .star__back{ transform:rotateY(180deg); text-align:center; font-family:"JetBrains Mono",monospace;
-    font-size:9px; line-height:1.5; letter-spacing:.06em; text-transform:uppercase; color:#e8ffb0; }
-  .star__back b{ display:block; color:#f4f4f0; font-size:11px; letter-spacing:.02em; text-transform:none; }
+    font-size:12px; line-height:1.45; letter-spacing:.02em; color:#e8ffb0; padding:12px 14px;
+    background:rgba(8,11,9,.94); border:1px solid rgba(200,255,61,.42); border-radius:16px;
+    box-shadow:0 10px 34px rgba(0,0,0,.6); }
+  .star__back b{ display:block; color:#f6ffe4; font-size:15px; letter-spacing:0; margin-bottom:3px; }
+  .star__back-sub{ display:block; margin-top:7px; color:rgba(232,255,176,.72); font-size:11px; letter-spacing:.08em; text-transform:uppercase; }
+  .star.is-flipped{ width:158px; height:158px; margin-left:-20px; margin-top:-20px; filter:none; }
+  .star{ transition:width .35s ease, height .35s ease, margin .35s ease; }
   @media (max-width:900px){ .star{ width:86px; height:86px; left:6%; top:34%; } }
   .flightrail{ position:fixed; right:14px; top:12vh; bottom:12vh; width:2px; z-index:2; pointer-events:none;
     background:linear-gradient(to bottom, rgba(200,255,61,.06), rgba(200,255,61,.22), rgba(200,255,61,.06)); }
@@ -913,6 +918,69 @@
     tmy = (e.clientY / window.innerHeight - 0.5) * 2;
   }, { passive: true });
 
+  let bodies = [];
+  const sizeBodies = () => {
+    const w = window.innerWidth, h = window.innerHeight;
+    const unit = Math.min(w, h);
+    bodies = [
+      { k: "planet", fx: 0.84, fy: 0.20, r: unit * 0.16, z: 0.10, hue: ["#3d7a4e", "#12261a"] },
+      { k: "planet", fx: 0.10, fy: 0.72, r: unit * 0.055, z: 0.16, hue: ["#4a5b7a", "#0f1725"] },
+      { k: "moon", fx: 0.62, fy: 0.10, r: unit * 0.022, z: 0.24 },
+      { k: "moon", fx: 0.26, fy: 0.34, r: unit * 0.016, z: 0.30 },
+      { k: "sat", fx: 0.18, fy: 0.16, s: unit * 0.030, z: 0.22, rot: -0.5 },
+      { k: "sat", fx: 0.74, fy: 0.62, s: unit * 0.026, z: 0.34, rot: 0.7 },
+      { k: "station", fx: 0.46, fy: 0.86, s: unit * 0.040, z: 0.18, rot: 0.25 },
+    ];
+  };
+  sizeBodies();
+  window.addEventListener("resize", sizeBodies);
+
+  const drawBodies = (sy, mxv, myv) => {
+    const w = window.innerWidth, h = window.innerHeight, span = h * 2.4;
+    for (const b of bodies) {
+      const px = b.fx * w + mxv * 26 * b.z;
+      let py = b.fy * h + myv * 18 * b.z - sy * b.z * 0.55;
+      py = ((py % span) + span) % span - h * 0.7;
+      if (py < -h * 0.35 || py > h * 1.35) continue;
+      if (b.k === "planet") {
+        const g = sctx.createRadialGradient(px - b.r * 0.35, py - b.r * 0.38, b.r * 0.1, px, py, b.r);
+        g.addColorStop(0, b.hue[0]);
+        g.addColorStop(1, b.hue[1]);
+        sctx.globalAlpha = 0.5;
+        sctx.beginPath(); sctx.arc(px, py, b.r, 0, Math.PI * 2); sctx.fillStyle = g; sctx.fill();
+        sctx.globalAlpha = 0.32;
+        sctx.beginPath(); sctx.ellipse(px, py, b.r * 1.6, b.r * 0.4, -0.32, 0, Math.PI * 2);
+        sctx.strokeStyle = "rgba(200,255,61,.5)"; sctx.lineWidth = Math.max(1, b.r * 0.05); sctx.stroke();
+        sctx.globalAlpha = 1;
+      } else if (b.k === "moon") {
+        sctx.globalAlpha = 0.42;
+        const g = sctx.createRadialGradient(px - b.r * 0.3, py - b.r * 0.3, 1, px, py, b.r);
+        g.addColorStop(0, "#cfd6c8"); g.addColorStop(1, "#4b5348");
+        sctx.beginPath(); sctx.arc(px, py, b.r, 0, Math.PI * 2); sctx.fillStyle = g; sctx.fill();
+        sctx.globalAlpha = 1;
+      } else if (b.k === "sat") {
+        sctx.save(); sctx.translate(px, py); sctx.rotate(b.rot);
+        sctx.globalAlpha = 0.4;
+        sctx.fillStyle = "#9aa6b2";
+        sctx.fillRect(-b.s * 1.5, -b.s * 0.34, b.s, b.s * 0.68);
+        sctx.fillRect(b.s * 0.5, -b.s * 0.34, b.s, b.s * 0.68);
+        sctx.fillStyle = "#c8ff3d"; sctx.globalAlpha = 0.5;
+        sctx.fillRect(-b.s * 0.36, -b.s * 0.3, b.s * 0.72, b.s * 0.6);
+        sctx.restore(); sctx.globalAlpha = 1;
+      } else {
+        sctx.save(); sctx.translate(px, py); sctx.rotate(b.rot);
+        sctx.globalAlpha = 0.36;
+        sctx.fillStyle = "#aab4c0";
+        sctx.fillRect(-b.s * 1.9, -b.s * 0.18, b.s * 1.3, b.s * 0.36);
+        sctx.fillRect(b.s * 0.6, -b.s * 0.18, b.s * 1.3, b.s * 0.36);
+        sctx.beginPath(); sctx.arc(0, 0, b.s * 0.42, 0, Math.PI * 2); sctx.fillStyle = "#dfe6ee"; sctx.fill();
+        sctx.fillStyle = "rgba(200,255,61,.55)";
+        sctx.fillRect(-b.s * 0.42, -b.s * 0.1, b.s * 0.84, b.s * 0.2);
+        sctx.restore(); sctx.globalAlpha = 1;
+      }
+    }
+  };
+
   let spaceRaf = null;
   let spaceLast = 0;
   const spaceFrame = (t) => {
@@ -922,6 +990,7 @@
     my += (tmy - my) * 0.05;
     sctx.setTransform(sdpr, 0, 0, sdpr, 0, 0);
     sctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    drawBodies(window.scrollY || 0, mx, my);
     for (const s of stars) {
       s.tw += 0.02 * dt;
       s.y += 0.06 * s.z * dt;
@@ -1063,18 +1132,28 @@
     star.className = "star";
     star.setAttribute("role", "button");
     star.setAttribute("tabindex", "0");
-    star.setAttribute("aria-label", "A star you can spin. Turn it over to read what is on the back.");
+    star.setAttribute("aria-label", "A small ringed planet. Grab it to spin it, or flip it to read about him.");
     star.innerHTML = `
       <div class="star__inner">
         <div class="star__face">
           <svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">
-            <path d="M50 4 L60 38 L96 50 L60 62 L50 96 L40 62 L4 50 L40 38 Z" fill="#c8ff3d" stroke="#0a0810" stroke-width="4" stroke-linejoin="round"/>
-            <circle cx="50" cy="50" r="7" fill="#0f1118"/>
+            <ellipse cx="50" cy="52" rx="47" ry="15" fill="none" stroke="rgba(200,255,61,.55)" stroke-width="3.2" transform="rotate(-16 50 52)"/>
+            <circle cx="50" cy="50" r="31" fill="url(#pg)"/>
+            <circle cx="40" cy="41" r="6" fill="#0b1207" opacity=".25"/>
+            <circle cx="58" cy="58" r="9" fill="#0b1207" opacity=".2"/>
+            <circle cx="62" cy="38" r="4" fill="#0b1207" opacity=".22"/>
+            <defs>
+              <radialGradient id="pg" cx="36%" cy="30%" r="76%">
+                <stop offset="0" stop-color="#e6ff9a"/>
+                <stop offset=".5" stop-color="#9ee22a"/>
+                <stop offset="1" stop-color="#2f5d12"/>
+              </radialGradient>
+            </defs>
           </svg>
         </div>
         <div class="star__face star__back">
           <span><b>1+ year</b>building front-ends</span>
-          <span style="display:block;margin-top:6px;color:rgba(232,255,176,.7)">Mansoura, Egypt</span>
+          <span class="star__back-sub">Mansoura, Egypt</span>
         </div>
       </div>`;
     heroEl.appendChild(star);
@@ -1129,13 +1208,22 @@
       if (!held) return;
       held = false;
       star.classList.remove("is-held");
-      if (moved > 40) star.classList.toggle("is-flipped");
+      if (moved > 40) {
+        star.classList.toggle("is-flipped");
+        rx = 0; ry = 0; vrx = 0; vry = 0;
+        paintStar();
+      }
       kickStar();
     };
     star.addEventListener("pointerup", dropStar);
     star.addEventListener("pointercancel", dropStar);
     star.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); star.classList.toggle("is-flipped"); }
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        star.classList.toggle("is-flipped");
+        rx = 0; ry = 0; vrx = 0; vry = 0;
+        paintStar();
+      }
     });
   }
 
