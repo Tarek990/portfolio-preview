@@ -2005,16 +2005,6 @@
     }, { threshold: 0.1 }).observe(ball);
   };
 
-  if (stack) {
-    const marquee = stack.querySelector(".stack__marquee");
-    if (marquee) marquee.style.display = "none";
-    const holder = document.createElement("div");
-    holder.className = "stack__ball";
-    holder.innerHTML = `<p class="stack__ball-note">spin it / throw it</p>`;
-    const grid = stack.querySelector(".stack__grid");
-    stack.insertBefore(holder, grid);
-    buildBall(holder);
-  }
 
   /* ---------------- project cards: drag to turn them over ---------------- */
   document.querySelectorAll(".project").forEach((card) => {
