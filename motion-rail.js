@@ -60,33 +60,33 @@ function __stepperInit() {
      base = the track's own start edge inside the clip box, tw = track width, cw = clip width */
   var base = 0, tw = 0, cw = 0;
 
+  var baseTile = 0, appliedTile = 0, bL = 0;
+
   function measure() {
     var prev = track.style.transform;
     var prevTr = track.style.transition;
     track.style.transition = 'none';
     track.style.transform = 'translate3d(0px,0,0)';
-    var cr = rail.getBoundingClientRect();
+    bL = parseFloat(getComputedStyle(rail).borderLeftWidth) || 0;
     cw = rail.clientWidth;
-    /* fit a whole number of tiles into the clip width, so neither end of the rail
-       ever shows a cut tile: total = n*tile + (n-1)*gap = cw  =>  tile = (cw+gap)/n - gap */
     var gap = parseFloat(getComputedStyle(track).columnGap || '') || 18;
-    var curW = planets[0].getBoundingClientRect().width;
-    if (curW > 0 && cw > 0) {
-      var n = Math.max(2, Math.round((cw + gap) / (curW + gap)));
+    if (!baseTile) {
+      var w0 = planets[0].getBoundingClientRect().width;
+      baseTile = w0 > 0 ? w0 : 240;
+    }
+    if (cw > 0 && baseTile > 0) {
+      var n = Math.max(2, Math.round((cw + gap) / (baseTile + gap)));
       var tile = (cw + gap) / n - gap;
-      if (tile > 0 && Math.abs(tile - curW) > 0.5) {
+      if (tile > 0 && Math.abs(tile - appliedTile) > 0.5) {
         track.style.setProperty('--tile', tile.toFixed(2) + 'px');
+        appliedTile = tile;
         track.offsetWidth;
-        /* correct once so the track spans the clip width exactly and no tile peeks at the ends */
-        var d = cw - track.getBoundingClientRect().width;
-        if (Math.abs(d) > 0.5) {
-          track.style.setProperty('--tile', (tile + d / n).toFixed(2) + 'px');
-          track.offsetWidth;
-        }
       }
     }
+    var cr = rail.getBoundingClientRect();
+    var x0 = cr.left + bL;
     var tr = track.getBoundingClientRect();
-    base = tr.left - cr.left;
+    base = tr.left - x0;
     tw = tr.width;
     centers = planets.map(function (pl) {
       var r = pl.getBoundingClientRect();
@@ -116,8 +116,7 @@ function __stepperInit() {
     var i0 = Math.floor(frac);
     var i1 = Math.min(i0 + 1, planets.length - 1);
     var t = frac - i0;
-    if (!centers.length || !tw || rail.clientWidth !== cw ||
-        Math.abs(track.getBoundingClientRect().width - tw) > 0.5) measure();
+    if (!centers.length || !tw || rail.clientWidth !== cw) measure();
     var want = (centers[i0] || 0) + ((centers[i1] || 0) - (centers[i0] || 0)) * t;
     /* put the wanted point at the clip centre, then pull it back so the track's own
        start edge or end edge sits flush and never leaves empty space */
@@ -141,8 +140,6 @@ function __stepperInit() {
     if (idx !== lastIdx) {
       lastIdx = idx;
       try { planets[idx].click(); } catch (err) {}
-      /* the card is rebuilt from the site's own data on click, so re-apply the language
-         to the fresh nodes and re-flip the arrows for the new direction */
       try {
         if (window.__setLang) window.__setLang(document.documentElement.lang === 'ar' ? 'ar' : 'en');
       } catch (err) {}
