@@ -763,8 +763,13 @@
     border:1px dashed rgba(200,255,61,.22); cursor:grab; touch-action:none; }
   .skillsball.is-held{ cursor:grabbing; }
   .skillsball span{ position:absolute; left:50%; top:50%; font-family:"JetBrains Mono",monospace;
-    font-size:13px; letter-spacing:.04em; color:#f0ffcb; white-space:nowrap; will-change:transform,opacity;
-    text-shadow:0 1px 10px rgba(0,0,0,.9); }
+    font-size:13.5px; letter-spacing:.03em; color:#f4ffd9; white-space:nowrap; will-change:transform,opacity;
+    text-shadow:0 1px 12px rgba(0,0,0,.95),0 0 2px rgba(0,0,0,.9); }
+  .skillsball__globe{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); border-radius:50%;
+    border:1px solid rgba(200,255,61,.32); pointer-events:none;
+    background:radial-gradient(circle at 36% 30%,rgba(200,255,61,.13),rgba(200,255,61,.045) 52%,rgba(6,9,7,.55) 78%,rgba(6,9,7,.75) 100%);
+    box-shadow:inset 0 0 46px rgba(200,255,61,.10),inset -18px -22px 60px rgba(0,0,0,.55),0 0 46px rgba(200,255,61,.10); }
+  .skillsball__globe svg{ display:block; width:100%; height:100%; opacity:.55; }
 
   /* ---- project cards that turn over ---- */
   .project--flip{ perspective:1400px; }
@@ -1467,13 +1472,24 @@
 
   /* ---------------- skills ball, inside the stack section ---------------- */
   const stack = document.querySelector("#stack");
-  const WORDS = ["React", "Next.js", "TypeScript", "JavaScript", "Tailwind", "Redux", "REST APIs", "Git", "HTML5", "CSS3", "Responsive UI", "Bootstrap"];
+  const WORDS = ["React", "Next.js", "TypeScript", "JavaScript", "Tailwind", "Redux", "REST APIs", "Git"];
   const buildBall = (host) => {
     const ball = document.createElement("div");
     ball.className = "skillsball";
     ball.setAttribute("role", "img");
     ball.setAttribute("aria-label", "Ball of Tarek's skills: " + WORDS.join(", "));
     host.appendChild(ball);
+    const globe = document.createElement("div");
+    globe.className = "skillsball__globe";
+    globe.setAttribute("aria-hidden", "true");
+    globe.innerHTML = '<svg viewBox="0 0 100 100" fill="none" stroke="rgba(200,255,61,.30)" stroke-width=".5">'
+      + '<ellipse cx="50" cy="50" rx="49" ry="49"/>'
+      + '<ellipse cx="50" cy="50" rx="49" ry="17"/>'
+      + '<ellipse cx="50" cy="50" rx="49" ry="34"/>'
+      + '<ellipse cx="50" cy="50" rx="17" ry="49"/>'
+      + '<ellipse cx="50" cy="50" rx="34" ry="49"/>'
+      + '</svg>';
+    ball.appendChild(globe);
     const nodes = WORDS.map((w) => {
       const el = document.createElement("span");
       el.textContent = w;
@@ -1493,12 +1509,19 @@
     let rx = -0.14, ry = 0.4, vrx = 0, vry = 0.0035;
     let held = false, px = 0, py = 0, raf = null, last = 0, inView = false;
 
+    let lastR = 0;
     const render = () => {
       const w = ball.clientWidth, h = ball.clientHeight;
       const R = Math.min(w, h) * 0.40;
+      if (Math.abs(R - lastR) > 0.5) {
+        lastR = R;
+        globe.style.width = (R * 2.14).toFixed(0) + "px";
+        globe.style.height = (R * 2.14).toFixed(0) + "px";
+      }
       const persp = R * 3.4;
       const cx = Math.cos(rx), sx = Math.sin(rx);
       const cy = Math.cos(ry), sy = Math.sin(ry);
+      const out = [];
       for (let i = 0; i < N; i++) {
         const p = pts[i];
         const x1 = p.x * cy - p.z * sy;
@@ -1506,11 +1529,23 @@
         const y1 = p.y * cx - z1 * sx;
         const z2 = p.y * sx + z1 * cx;
         const sc = persp / (persp - z2 * R);
-        const el = nodes[i];
-        el.style.transform = `translate(-50%,-50%) translate3d(${(x1 * R * sc).toFixed(1)}px,${(y1 * R * sc).toFixed(1)}px,0) scale(${sc.toFixed(3)})`;
-        const depth = (z2 + 1) / 2;
-        el.style.opacity = (depth < 0.42 ? 0.08 + 0.3 * depth : 0.2 + 0.8 * Math.pow((depth - 0.42) / 0.58, 0.8)).toFixed(3);
-        el.style.zIndex = String(100 + Math.round(z2 * 50));
+        out.push({ el: nodes[i], x: x1 * R * sc, y: y1 * R * sc, sc, z: z2 });
+      }
+      out.sort((a, b) => b.z - a.z);
+      const placed = [];
+      for (const o of out) {
+        const bw = o.el.offsetWidth * o.sc, bh = o.el.offsetHeight * o.sc;
+        const box = { x: o.x - bw / 2 - 6, y: o.y - bh / 2 - 5, w: bw + 12, h: bh + 10 };
+        let hit = false;
+        for (const q of placed) {
+          if (box.x < q.x + q.w && box.x + box.w > q.x && box.y < q.y + q.h && box.y + box.h > q.y) { hit = true; break; }
+        }
+        const back = o.z < 0.12;
+        if (hit || (back && placed.length > 4)) { o.el.style.opacity = "0"; continue; }
+        placed.push(box);
+        o.el.style.transform = `translate(-50%,-50%) translate3d(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px,0) scale(${o.sc.toFixed(3)})`;
+        o.el.style.opacity = back ? (0.34 + 0.22 * o.z).toFixed(2) : "1";
+        o.el.style.zIndex = String(100 + Math.round(o.z * 50));
       }
     };
     const frame = (t) => {
