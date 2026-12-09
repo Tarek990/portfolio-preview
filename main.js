@@ -911,22 +911,28 @@
   .planet:hover{ transform:translateY(-4px); border-color:rgba(183,156,250,.42); }
   .planet:focus-visible{ outline:2px solid var(--acc-soft); outline-offset:3px; }
   .planet.is-active{ border-color:rgba(183,156,250,.6); background:rgba(26,19,45,.66); box-shadow:0 18px 44px rgba(120,86,220,.18); }
-  .planet__ball{ position:relative; width:92px; height:92px; border-radius:50%; flex:0 0 auto;
+  .planet__ball{ position:relative; width:var(--p-size,92px); height:var(--p-size,92px); border-radius:50%; flex:0 0 auto;
     background:radial-gradient(circle at 30% 24%, var(--p-hi), var(--p-mid) 46%, var(--p-lo) 100%);
     box-shadow:inset -16px -14px 30px rgba(3,2,10,.86), inset 8px 8px 22px rgba(255,255,255,.14),
       inset 0 0 0 1px rgba(255,255,255,.07), 0 14px 30px rgba(0,0,0,.55);
     transition:transform .5s var(--ease), filter .5s var(--ease); animation:planetBob 7s ease-in-out infinite; }
   .planet__ball::before{ content:""; position:absolute; inset:0; border-radius:50%; pointer-events:none;
-    background:repeating-linear-gradient(177deg, rgba(255,255,255,.12) 0 2px, rgba(255,255,255,0) 2px 8px,
-      rgba(0,0,0,.14) 8px 10px); mix-blend-mode:overlay; opacity:.55; }
+    background:repeating-linear-gradient(177deg, rgba(255,255,255,.12) 0 var(--p-ba,2px),
+      rgba(255,255,255,0) var(--p-ba,2px) var(--p-bb,8px), rgba(0,0,0,.14) var(--p-bb,8px) var(--p-bc,10px));
+    mix-blend-mode:overlay; opacity:var(--p-bo,.55); }
   .planet:nth-child(2n) .planet__ball{ animation-delay:-2.4s; }
   .planet:nth-child(3n) .planet__ball{ animation-delay:-4.1s; }
   .planet__ball::after{ content:""; position:absolute; left:-32px; right:-32px; top:50%; height:66px; margin-top:-33px;
-    border-radius:50%; border:1px solid rgba(231,220,255,.36); transform:rotate(-17deg) scaleY(.3); pointer-events:none;
+    border-radius:50%; border:1px solid rgba(231,220,255,.36); transform:rotate(var(--p-tilt,-17deg)) scaleY(var(--p-squash,.3)); pointer-events:none;
     box-shadow:0 0 0 4px rgba(231,220,255,.10), 0 0 0 9px rgba(231,220,255,.15), 0 0 0 13px rgba(231,220,255,.06); }
   .planet.is-active .planet__ball{ transform:scale(1.1); }
   .planet__name{ font-size:14px; font-weight:600; letter-spacing:.01em; color:#f3f1e9; }
   .planet.is-active .planet__name{ color:#fff; }
+  .planet__moon{ position:absolute; width:var(--m,10px); height:var(--m,10px); border-radius:50%; pointer-events:none;
+    background:radial-gradient(circle at 34% 30%, #f6f1ff, #9d8ad6 62%, #4b3d7d 100%);
+    box-shadow:0 3px 8px rgba(0,0,0,.55); animation:moonDrift 9s ease-in-out infinite; }
+  @keyframes moonDrift{ 0%,100%{ transform:translate(0,0) } 50%{ transform:translate(3px,-5px) } }
+  @media (prefers-reduced-motion:reduce){ .planet__moon{ animation:none; } }
   @keyframes planetBob{ 0%,100%{ transform:translateY(0) } 50%{ transform:translateY(-7px) } }
   .planet-panel{ margin-top:24px; display:grid; grid-template-columns:minmax(0,320px) minmax(0,1fr); gap:24px; align-items:start;
     padding:22px; border-radius:22px; border:1px solid rgba(183,156,250,.2); background:rgba(11,8,20,.56); transition:opacity .3s ease; }
@@ -2045,12 +2051,18 @@
     const cards = [].slice.call(grid.querySelectorAll(".project"));
     if (!cards.length) return;
     const PALETTE = [
-      ["#e3d6ff", "#a98cf5", "#4a2c86"],
-      ["#d6c8ff", "#8f74e8", "#3b2470"],
-      ["#cbb8ff", "#b79cff", "#54389a"],
-      ["#efe4ff", "#9f83f2", "#422a78"],
-      ["#dccdff", "#b48cf0", "#4d3190"],
-      ["#e8dcff", "#a689ef", "#38235f"]
+      { hi: "#efe4ff", mid: "#b79cff", lo: "#4a2c86", size: 108, tilt: -20, squash: 0.28, band: [2, 7, 9], bo: 0.55,
+        moons: [{ s: 11, x: 78, y: 20 }] },
+      { hi: "#d9c9ff", mid: "#9a7ef0", lo: "#33205f", size: 84, tilt: -8, squash: 0.36, band: [3, 11, 13], bo: 0.42,
+        moons: [] },
+      { hi: "#e6d8ff", mid: "#a98cf5", lo: "#3b2470", size: 96, tilt: 13, squash: 0.26, band: [2, 5, 7], bo: 0.62,
+        moons: [{ s: 9, x: 14, y: 72 }, { s: 6, x: 84, y: 34 }] },
+      { hi: "#f4ecff", mid: "#cbb6ff", lo: "#6a4fb0", size: 78, tilt: -26, squash: 0.4, band: [2, 9, 11], bo: 0.38,
+        moons: [] },
+      { hi: "#cdbaff", mid: "#8f74e8", lo: "#2b1a55", size: 100, tilt: 6, squash: 0.3, band: [4, 13, 16], bo: 0.5,
+        moons: [{ s: 10, x: 18, y: 24 }] },
+      { hi: "#e0d2ff", mid: "#b48cf0", lo: "#422a78", size: 90, tilt: -14, squash: 0.32, band: [2, 6, 8], bo: 0.58,
+        moons: [] }
     ];
     const data = cards.map(function (card, i) {
       const link = card.querySelector(".project__link");
@@ -2121,12 +2133,28 @@
       b.className = "planet";
       b.setAttribute("aria-pressed", "false");
       const pal = PALETTE[i % PALETTE.length];
-      b.style.setProperty("--p-hi", pal[0]);
-      b.style.setProperty("--p-mid", pal[1]);
-      b.style.setProperty("--p-lo", pal[2]);
+      b.style.setProperty("--p-hi", pal.hi);
+      b.style.setProperty("--p-mid", pal.mid);
+      b.style.setProperty("--p-lo", pal.lo);
+      b.style.setProperty("--p-size", pal.size + "px");
+      b.style.setProperty("--p-tilt", pal.tilt + "deg");
+      b.style.setProperty("--p-squash", String(pal.squash));
+      b.style.setProperty("--p-ba", pal.band[0] + "px");
+      b.style.setProperty("--p-bb", pal.band[1] + "px");
+      b.style.setProperty("--p-bc", pal.band[2] + "px");
+      b.style.setProperty("--p-bo", String(pal.bo));
       const ball = document.createElement("span");
       ball.className = "planet__ball";
       ball.setAttribute("aria-hidden", "true");
+      pal.moons.forEach(function (m, mi) {
+        const mo = document.createElement("span");
+        mo.className = "planet__moon";
+        mo.style.setProperty("--m", m.s + "px");
+        mo.style.left = m.x + "%";
+        mo.style.top = m.y + "%";
+        mo.style.animationDelay = (-2.6 * (mi + 1)) + "s";
+        ball.appendChild(mo);
+      });
       const name = document.createElement("span");
       name.className = "planet__name";
       name.textContent = d.name;
