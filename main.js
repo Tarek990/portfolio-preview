@@ -899,6 +899,18 @@
     background-image:linear-gradient(96deg,rgba(183,156,250,.16),rgba(255,209,102,.10)); }
   .eyebrow::before{ content:"✦"; margin-right:7px; color:#ffd166; }
 
+  /* ---- hero portrait: a slow float, never a shape change ---- */
+  #portrait{ transform:none !important; animation:portraitFloat 13s ease-in-out infinite; }
+  @keyframes portraitFloat{ 0%,100%{ transform:translateY(0) } 50%{ transform:translateY(-6px) } }
+  @media (prefers-reduced-motion:reduce){ #portrait{ animation:none; } }
+
+  /* ---- travel meter: how far down the page you are ---- */
+  .navprogress{ position:fixed; left:0; top:0; width:100%; height:2px; z-index:80;
+    background:rgba(183,156,250,.10); pointer-events:none; }
+  .navprogress i{ display:block; height:100%; width:0;
+    background:linear-gradient(90deg,#b79cff,#e2a6e6 58%,#ffd166);
+    box-shadow:0 0 14px rgba(183,156,250,.55); }
+
   /* ---- projects as planets: the name at rest, the full card one move away ---- */
   .planets-stage{ margin-top:34px; }
   .planets{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px; }
@@ -2172,8 +2184,31 @@
     stage.appendChild(row);
     stage.appendChild(panel);
     grid.parentNode.insertBefore(stage, grid);
-    grid.hidden = true;
+    grid.setAttribute("hidden", "");
+    grid.setAttribute("aria-hidden", "true");
+    grid.style.display = "none";
     show(0);
+  })();
+
+  /* ---------------- travel meter under the nav ---------------- */
+  (function travelMeter() {
+    const bar = document.createElement("div");
+    bar.className = "navprogress";
+    bar.setAttribute("aria-hidden", "true");
+    const fill = document.createElement("i");
+    bar.appendChild(fill);
+    document.body.appendChild(bar);
+    let raf = null;
+    const paint = function () {
+      raf = null;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      fill.style.width = (p * 100).toFixed(2) + "%";
+    };
+    const kick = function () { if (!raf) raf = requestAnimationFrame(paint); };
+    window.addEventListener("scroll", kick, { passive: true });
+    window.addEventListener("resize", kick);
+    paint();
   })();
 
   /* ---------------- hidden easter egg: type "play" ---------------- */
