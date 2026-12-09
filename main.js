@@ -886,6 +886,47 @@
     text-transform:uppercase; color:rgba(244,244,240,.35); }
   @media (max-width:720px){ .idcard{ width:250px; height:124px; } .skillsball{ height:210px; } }
 
+  /* ---- projects as planets: the name at rest, the full card one move away ---- */
+  .planets-stage{ margin-top:34px; }
+  .planets{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px; }
+  @media (max-width:900px){ .planets{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; } }
+  @media (max-width:430px){ .planets{ grid-template-columns:1fr; } }
+  .planet{ appearance:none; -webkit-appearance:none; font:inherit; color:inherit; text-align:center;
+    display:flex; flex-direction:column; align-items:center; gap:14px; padding:26px 18px 22px;
+    border-radius:20px; border:1px solid rgba(183,156,250,.16); background:rgba(12,9,22,.42);
+    cursor:pointer; transition:transform .45s var(--ease), border-color .35s ease, background .35s ease, box-shadow .45s var(--ease); }
+  .planet:hover{ transform:translateY(-4px); border-color:rgba(183,156,250,.42); }
+  .planet:focus-visible{ outline:2px solid var(--acc-soft); outline-offset:3px; }
+  .planet.is-active{ border-color:rgba(183,156,250,.6); background:rgba(26,19,45,.66); box-shadow:0 18px 44px rgba(120,86,220,.18); }
+  .planet__ball{ position:relative; width:92px; height:92px; border-radius:50%; flex:0 0 auto;
+    background:radial-gradient(circle at 33% 27%, var(--p-hi), var(--p-mid) 48%, var(--p-lo) 100%);
+    box-shadow:inset -14px -12px 26px rgba(3,2,10,.78), inset 7px 7px 20px rgba(255,255,255,.12), 0 12px 28px rgba(0,0,0,.5);
+    transition:transform .5s var(--ease), filter .5s var(--ease); animation:planetBob 7s ease-in-out infinite; }
+  .planet:nth-child(2n) .planet__ball{ animation-delay:-2.4s; }
+  .planet:nth-child(3n) .planet__ball{ animation-delay:-4.1s; }
+  .planet__ball::after{ content:""; position:absolute; left:-26px; right:-26px; top:50%; height:52px; margin-top:-26px;
+    border-radius:50%; border:1px solid rgba(231,220,255,.3); transform:rotate(-16deg) scaleY(.34); pointer-events:none; }
+  .planet.is-active .planet__ball{ transform:scale(1.1); }
+  .planet__name{ font-size:14px; font-weight:600; letter-spacing:.01em; color:#f3f1e9; }
+  .planet.is-active .planet__name{ color:#fff; }
+  @keyframes planetBob{ 0%,100%{ transform:translateY(0) } 50%{ transform:translateY(-7px) } }
+  .planet-panel{ margin-top:24px; display:grid; grid-template-columns:minmax(0,320px) minmax(0,1fr); gap:24px; align-items:start;
+    padding:22px; border-radius:22px; border:1px solid rgba(183,156,250,.2); background:rgba(11,8,20,.56); transition:opacity .3s ease; }
+  .planet-panel.is-swapping{ opacity:.35; }
+  .planet-panel__shot{ width:100%; aspect-ratio:16/10; object-fit:cover; object-position:top center; border-radius:14px;
+    border:1px solid rgba(183,156,250,.18); background:#100c1c; }
+  .planet-panel__body h3{ margin:0 0 10px; font-size:clamp(20px,2.2vw,27px); color:#f7f3ff; }
+  .planet-panel__body p{ margin:0 0 14px; color:rgba(243,241,233,.82); max-width:52ch; }
+  .planet-panel__tags{ display:flex; flex-wrap:wrap; gap:6px; list-style:none; margin:0; padding:0; }
+  .planet-panel__tags li{ font-family:"JetBrains Mono",monospace; font-size:10px; letter-spacing:.08em; text-transform:uppercase;
+    color:rgba(243,241,233,.8); border:1px solid rgba(183,156,250,.26); border-radius:999px; padding:4px 10px; }
+  .planet-panel__cta{ display:inline-flex; align-items:center; gap:9px; margin-top:18px; padding:11px 20px; border-radius:999px;
+    background:var(--acc); color:#0d0a14; font-weight:600; text-decoration:none; font-size:14px;
+    transition:transform .35s var(--ease), background .3s ease; }
+  .planet-panel__cta:hover{ transform:translateY(-2px); background:var(--acc-soft); }
+  @media (max-width:760px){ .planet-panel{ grid-template-columns:1fr; padding:16px; gap:16px; } .planet-panel__shot{ order:-1; } }
+  @media (prefers-reduced-motion:reduce){ .planet__ball{ animation:none; } }
+
   .toyfx{ position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:60; }
   .toy__toast{ position:fixed; left:50%; bottom:28px; transform:translate(-50%,16px); z-index:70;
     background:rgba(183,156,250,.96); color:#0d0a14; font-family:"JetBrains Mono",monospace;
@@ -1978,6 +2019,115 @@
       }, { passive: true });
     }
   }
+
+  /* ---------------- projects as planets ---------------- */
+  (function planets() {
+    const grid = document.querySelector(".work .work__grid");
+    if (!grid) return;
+    const cards = [].slice.call(grid.querySelectorAll(".project"));
+    if (!cards.length) return;
+    const PALETTE = [
+      ["#e3d6ff", "#a98cf5", "#4a2c86"],
+      ["#d6c8ff", "#8f74e8", "#3b2470"],
+      ["#cbb8ff", "#b79cff", "#54389a"],
+      ["#efe4ff", "#9f83f2", "#422a78"],
+      ["#dccdff", "#b48cf0", "#4d3190"],
+      ["#e8dcff", "#a689ef", "#38235f"]
+    ];
+    const data = cards.map(function (card, i) {
+      const link = card.querySelector(".project__link");
+      const img = card.querySelector(".project__media img");
+      const tags = [].slice.call(card.querySelectorAll(".tags li")).map(function (t) { return t.textContent.trim(); });
+      const h = card.querySelector(".project__body h3");
+      const para = card.querySelector(".project__body p");
+      return {
+        name: h ? h.textContent.trim() : "Project " + (i + 1),
+        desc: para ? para.textContent.replace(/\s+/g, " ").trim() : "",
+        tags: tags,
+        href: link ? link.getAttribute("href") : "#",
+        img: img ? img.getAttribute("src") : "",
+        alt: img ? (img.getAttribute("alt") || "") : ""
+      };
+    });
+    const stage = document.createElement("div");
+    stage.className = "planets-stage";
+    const row = document.createElement("div");
+    row.className = "planets";
+    row.setAttribute("role", "group");
+    row.setAttribute("aria-label", "Projects, each shown as a planet");
+    const panel = document.createElement("div");
+    panel.className = "planet-panel";
+    panel.setAttribute("aria-live", "polite");
+    const shot = document.createElement("img");
+    shot.className = "planet-panel__shot";
+    const body = document.createElement("div");
+    body.className = "planet-panel__body";
+    const h3 = document.createElement("h3");
+    const para = document.createElement("p");
+    const ul = document.createElement("ul");
+    ul.className = "planet-panel__tags";
+    const cta = document.createElement("a");
+    cta.className = "planet-panel__cta";
+    cta.target = "_blank";
+    cta.rel = "noopener";
+    cta.innerHTML = 'Open live site <i aria-hidden="true">\u2197</i>';
+    body.appendChild(h3); body.appendChild(para); body.appendChild(ul); body.appendChild(cta);
+    panel.appendChild(shot); panel.appendChild(body);
+    let active = -1;
+    const buttons = [];
+    const show = function (i) {
+      if (i === active || !data[i]) return;
+      active = i;
+      const d = data[i];
+      panel.classList.add("is-swapping");
+      setTimeout(function () {
+        shot.src = d.img;
+        shot.alt = d.alt;
+        h3.textContent = d.name;
+        para.textContent = d.desc;
+        ul.textContent = "";
+        d.tags.forEach(function (t) { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+        cta.href = d.href;
+        cta.setAttribute("aria-label", "Open " + d.name + " live site in a new tab");
+        panel.classList.remove("is-swapping");
+      }, 140);
+      buttons.forEach(function (b, k) {
+        b.classList.toggle("is-active", k === i);
+        b.setAttribute("aria-pressed", k === i ? "true" : "false");
+      });
+    };
+    data.forEach(function (d, i) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "planet";
+      b.setAttribute("aria-pressed", "false");
+      const pal = PALETTE[i % PALETTE.length];
+      b.style.setProperty("--p-hi", pal[0]);
+      b.style.setProperty("--p-mid", pal[1]);
+      b.style.setProperty("--p-lo", pal[2]);
+      const ball = document.createElement("span");
+      ball.className = "planet__ball";
+      ball.setAttribute("aria-hidden", "true");
+      const name = document.createElement("span");
+      name.className = "planet__name";
+      name.textContent = d.name;
+      b.appendChild(ball); b.appendChild(name);
+      b.addEventListener("click", function () { show(i); });
+      b.addEventListener("focus", function () { show(i); });
+      b.addEventListener("mouseenter", function () { show(i); });
+      b.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); buttons[(i + 1) % buttons.length].focus(); }
+        else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); buttons[(i - 1 + buttons.length) % buttons.length].focus(); }
+      });
+      row.appendChild(b);
+      buttons.push(b);
+    });
+    stage.appendChild(row);
+    stage.appendChild(panel);
+    grid.parentNode.insertBefore(stage, grid);
+    grid.hidden = true;
+    show(0);
+  })();
 
   /* ---------------- hidden easter egg: type "play" ---------------- */
   let typed = "";
