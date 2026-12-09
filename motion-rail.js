@@ -1,4 +1,4 @@
-(function () {
+function __stepperInit() {
   var work = document.querySelector('#work');
   if (!work || work.dataset.stepper === '1') return;
   var stage = work.querySelector('.pstage');
@@ -73,4 +73,7 @@
   window.addEventListener('load', layout);
   layout();
   setTimeout(layout, 800);
-})();
+}
+function __stepperBoot() { setTimeout(__stepperInit, 350); }
+if (document.readyState === 'complete') __stepperBoot();
+else window.addEventListener('load', __stepperBoot);
