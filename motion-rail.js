@@ -59,7 +59,8 @@ function __stepperInit() {
   function measure() {
     var prev = track.style.transform;
     track.style.transform = 'translate3d(0px,0,0)';
-    var sr = stage.getBoundingClientRect();
+    var sr = railwrap.getBoundingClientRect();
+    sr = { left: sr.left + railwrap.clientLeft, width: railwrap.clientWidth };
     var minL = Infinity, maxR = -Infinity;
     centers = planets.map(function (pl) {
       var r = pl.getBoundingClientRect();
