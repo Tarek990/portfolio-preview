@@ -25,7 +25,7 @@
       href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="style.css?v=78" />
+    <link rel="stylesheet" href="style.css?v=79" />
   </head>
   <body>
     <div class="cursor" id="cursor" aria-hidden="true">
@@ -295,70 +295,50 @@
       <!-- STACK -->
       <section class="section stack" id="stack">
         <div class="section__head">
-          <p class="label" data-reveal>02 — Stack</p>
+          <p class="label" data-reveal>02 — Skills</p>
           <h2 class="section__title" data-reveal style="--d: 60ms">
-            What I build with.
+            Skills.
           </h2>
         </div>
 
-        <div class="stack__marquee marquee" aria-hidden="true">
-          <div class="marquee__track marquee__track--outline">
-            <span>HTML5</span><i>·</i><span>CSS3</span><i>·</i><span>JavaScript ES6+</span><i>·</i>
-            <span>TypeScript</span><i>·</i><span>React</span><i>·</i><span>Next.js</span><i>·</i>
-            <span>Tailwind CSS</span><i>·</i><span>Redux Toolkit</span><i>·</i><span>Bootstrap</span><i>·</i>
-            <span>Git</span><i>·</i>
-            <span>HTML5</span><i>·</i><span>CSS3</span><i>·</i><span>JavaScript ES6+</span><i>·</i>
-            <span>TypeScript</span><i>·</i><span>React</span><i>·</i><span>Next.js</span><i>·</i>
-            <span>Tailwind CSS</span><i>·</i><span>Redux Toolkit</span><i>·</i><span>Bootstrap</span><i>·</i>
-            <span>Git</span><i>·</i>
-          </div>
-        </div>
-
-        <div class="stack__grid">
-          <article class="skill" data-reveal>
-            <span class="skill__mono">Js</span>
-            <h3>JavaScript</h3>
-            <p>ES6+, async patterns, DOM, the event loop.</p>
+        <div class="courses" data-reveal>
+          <article class="course">
+            <div class="course__head">
+              <span class="course__num">I</span>
+              <h3 class="course__title">The foundation</h3>
+              <p class="course__note">The layer every interface sits on.</p>
+            </div>
+            <ul class="course__list">
+              <li><b>HTML5</b><span>Semantic structure that still makes sense to a screen reader.</span></li>
+              <li><b>CSS3</b><span>Grid, flex and custom properties, laid out for real viewports.</span></li>
+              <li><b>JavaScript ES6+</b><span>Async patterns, the DOM, the event loop.</span></li>
+              <li><b>TypeScript</b><span>Typed props, generics where they pay off, safer refactors.</span></li>
+            </ul>
           </article>
-          <article class="skill" data-reveal style="--d: 60ms">
-            <span class="skill__mono">Ts</span>
-            <h3>TypeScript</h3>
-            <p>Typed props, generics where they pay off, safer refactors.</p>
+          <article class="course">
+            <div class="course__head">
+              <span class="course__num">II</span>
+              <h3 class="course__title">The frame</h3>
+              <p class="course__note">Where most of the building happens.</p>
+            </div>
+            <ul class="course__list">
+              <li><b>React</b><span>Hooks, component architecture, reusable UI.</span></li>
+              <li><b>Next.js</b><span>App Router, server components, routing and SEO.</span></li>
+              <li><b>Tailwind CSS</b><span>Design systems that stay consistent at scale.</span></li>
+              <li><b>Redux Toolkit</b><span>Predictable state for carts, filters and dashboards.</span></li>
+            </ul>
           </article>
-          <article class="skill" data-reveal style="--d: 120ms">
-            <span class="skill__mono">Re</span>
-            <h3>React</h3>
-            <p>Hooks, component architecture, reusable UI.</p>
-          </article>
-          <article class="skill" data-reveal>
-            <span class="skill__mono">Nx</span>
-            <h3>Next.js</h3>
-            <p>App Router, server components, routing and SEO.</p>
-          </article>
-          <article class="skill" data-reveal style="--d: 60ms">
-            <span class="skill__mono">Tw</span>
-            <h3>Tailwind CSS</h3>
-            <p>Design systems that stay consistent at scale.</p>
-          </article>
-          <article class="skill" data-reveal style="--d: 120ms">
-            <span class="skill__mono">Rt</span>
-            <h3>Redux Toolkit</h3>
-            <p>Predictable state for carts, filters and dashboards.</p>
-          </article>
-          <article class="skill" data-reveal>
-            <span class="skill__mono">Api</span>
-            <h3>REST APIs</h3>
-            <p>Fetching, caching, error states, loading states.</p>
-          </article>
-          <article class="skill" data-reveal style="--d: 60ms">
-            <span class="skill__mono">Ui</span>
-            <h3>Responsive UI</h3>
-            <p>Mobile-first layouts, cross-browser fixes.</p>
-          </article>
-          <article class="skill" data-reveal style="--d: 120ms">
-            <span class="skill__mono">Git</span>
-            <h3>Git &amp; GitHub</h3>
-            <p>Branching, reviews, clean history, Pages deploys.</p>
+          <article class="course">
+            <div class="course__head">
+              <span class="course__num">III</span>
+              <h3 class="course__title">The finish</h3>
+              <p class="course__note">What makes it hold up once it ships.</p>
+            </div>
+            <ul class="course__list">
+              <li><b>REST APIs</b><span>Fetching, caching, error states, loading states.</span></li>
+              <li><b>Responsive UI</b><span>Mobile-first layouts and cross-browser fixes.</span></li>
+              <li><b>Git &amp; GitHub</b><span>Branching, reviews, clean history, Pages deploys.</span></li>
+            </ul>
           </article>
         </div>
       </section>
@@ -656,6 +636,6 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite">Email copied</div>
 
-    <script src="main.js?v=78" defer></script>
+    <script src="main.js?v=79" defer></script>
   </body>
               </html>
