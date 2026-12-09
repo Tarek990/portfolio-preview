@@ -886,6 +886,19 @@
     text-transform:uppercase; color:rgba(244,244,240,.35); }
   @media (max-width:720px){ .idcard{ width:250px; height:124px; } .skillsball{ height:210px; } }
 
+  /* ---- borrowed from the TravelX reference: one gradient line, one gradient pill ---- */
+  @supports ((-webkit-background-clip:text) or (background-clip:text)){
+    .hero__title-line--outline{
+      -webkit-text-stroke:0;
+      background-image:linear-gradient(96deg,#cbb6ff 0%,#b79cff 32%,#e2a6e6 66%,#ffd166 100%);
+      -webkit-background-clip:text; background-clip:text; color:transparent;
+      filter:drop-shadow(0 0 30px rgba(183,156,250,.24));
+    }
+  }
+  .eyebrow{ border-color:rgba(183,156,250,.34) !important;
+    background-image:linear-gradient(96deg,rgba(183,156,250,.16),rgba(255,209,102,.10)); }
+  .eyebrow::before{ content:"✦"; margin-right:7px; color:#ffd166; }
+
   /* ---- projects as planets: the name at rest, the full card one move away ---- */
   .planets-stage{ margin-top:34px; }
   .planets{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px; }
