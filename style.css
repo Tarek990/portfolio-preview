@@ -4,13 +4,18 @@
    ========================================================= */
 
 :root {
+  --acc: #b79cff;          /* primary violet: the one place the accent is set */
+  --acc-rgb: 183, 156, 250;
+  --acc-deep: #8b6ce8;     /* mauve shadow */
+  --acc-soft: #e7dcff;     /* pale mauve text */
+  --warm: #ffd166;         /* the single warm emphasis */
   --bg: #07070c;
   --bg-2: #0c0c14;
   --panel: #101018;
   --line: rgba(255, 255, 255, 0.09);
   --ink: #f3f1e9;
   --muted: #9c9cad;
-  --lime: #c8ff3d;
+  --lime: var(--acc);
   --violet: #7b5cff;
   --orange: #ff7a3d;
   --radius: 22px;
@@ -98,7 +103,7 @@ ul {
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(200, 255, 61, 0.09),
+    rgba(var(--acc-rgb), 0.09),
     rgba(123, 92, 255, 0.05) 45%,
     transparent 68%
   );
@@ -117,7 +122,7 @@ ul {
   width: 0%;
   background: linear-gradient(90deg, var(--lime), var(--violet));
   z-index: 70;
-  box-shadow: 0 0 18px rgba(200, 255, 61, 0.5);
+  box-shadow: 0 0 18px rgba(var(--acc-rgb), 0.5);
 }
 
 /* ---------- nav ---------- */
@@ -272,11 +277,11 @@ ul {
 .btn--lime {
   --btn-bg: var(--lime);
   --btn-fg: #07070c;
-  box-shadow: 0 12px 34px -16px rgba(200, 255, 61, 0.85);
+  box-shadow: 0 12px 34px -16px rgba(var(--acc-rgb), 0.85);
 }
 
 .btn--lime:hover {
-  box-shadow: 0 18px 44px -14px rgba(200, 255, 61, 0.95);
+  box-shadow: 0 18px 44px -14px rgba(var(--acc-rgb), 0.95);
 }
 
 .btn--ghost {
@@ -303,6 +308,7 @@ ul {
 /* ---------- shared type ---------- */
 
 .label {
+  color: var(--warm);
   font-family: "JetBrains Mono", monospace;
   font-size: 12.5px;
   letter-spacing: 0.16em;
@@ -416,7 +422,7 @@ ul {
   height: 620px;
   right: -6%;
   top: -14%;
-  background: radial-gradient(circle, rgba(200, 255, 61, 0.42), transparent 66%);
+  background: radial-gradient(circle, rgba(var(--acc-rgb), 0.42), transparent 66%);
   animation: drift 18s ease-in-out infinite alternate;
 }
 
@@ -485,19 +491,19 @@ ul {
   height: 8px;
   border-radius: 50%;
   background: var(--lime);
-  box-shadow: 0 0 0 0 rgba(200, 255, 61, 0.7);
+  box-shadow: 0 0 0 0 rgba(var(--acc-rgb), 0.7);
   animation: pulse 2.4s infinite;
 }
 
 @keyframes pulse {
   0% {
-    box-shadow: 0 0 0 0 rgba(200, 255, 61, 0.55);
+    box-shadow: 0 0 0 0 rgba(var(--acc-rgb), 0.55);
   }
   70% {
-    box-shadow: 0 0 0 12px rgba(200, 255, 61, 0);
+    box-shadow: 0 0 0 12px rgba(var(--acc-rgb), 0);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(200, 255, 61, 0);
+    box-shadow: 0 0 0 0 rgba(var(--acc-rgb), 0);
   }
 }
 
@@ -577,7 +583,7 @@ ul {
 .portrait__halo {
   position: absolute;
   inset: -14% -8% -6%;
-  background: radial-gradient(circle at 55% 45%, rgba(200, 255, 61, 0.28), transparent 62%);
+  background: radial-gradient(circle at 55% 45%, rgba(var(--acc-rgb), 0.28), transparent 62%);
   filter: blur(26px);
   pointer-events: none;
 }
@@ -588,7 +594,7 @@ ul {
   right: 1%;
   top: 6%;
   bottom: 1%;
-  background: linear-gradient(150deg, var(--lime), #6fd400 58%, var(--violet));
+  background: linear-gradient(150deg, var(--lime), #8b6ce8 58%, var(--violet));
   border-radius: 56% 44% 48% 52% / 48% 54% 46% 52%;
   opacity: 0.95;
   animation: morph 14s ease-in-out infinite;
@@ -844,7 +850,7 @@ ul {
 }
 
 .about__stats li:hover {
-  border-color: rgba(200, 255, 61, 0.5);
+  border-color: rgba(var(--acc-rgb), 0.5);
   transform: translateY(-4px);
 }
 
@@ -884,7 +890,7 @@ ul {
 }
 
 .marquee__track--outline i {
-  color: rgba(200, 255, 61, 0.55);
+  color: rgba(var(--acc-rgb), 0.55);
 }
 
 .stack__grid {
@@ -910,14 +916,14 @@ ul {
   width: 190px;
   height: 190px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(200, 255, 61, 0.3), transparent 68%);
+  background: radial-gradient(circle, rgba(var(--acc-rgb), 0.3), transparent 68%);
   opacity: 0;
   transition: opacity 0.45s ease;
 }
 
 .skill:hover {
   transform: translateY(-5px);
-  border-color: rgba(200, 255, 61, 0.42);
+  border-color: rgba(var(--acc-rgb), 0.42);
 }
 
 .skill:hover::after {
@@ -977,9 +983,9 @@ ul {
 }
 
 .project__link:hover {
-  border-color: rgba(200, 255, 61, 0.45);
+  border-color: rgba(var(--acc-rgb), 0.45);
   transform: translateY(-5px);
-  background: linear-gradient(180deg, rgba(200, 255, 61, 0.06), rgba(255, 255, 255, 0.008));
+  background: linear-gradient(180deg, rgba(var(--acc-rgb), 0.06), rgba(255, 255, 255, 0.008));
 }
 
 .project__media {
@@ -1141,7 +1147,7 @@ ul {
 .timeline__item.is-in .timeline__dot {
   border-color: var(--lime);
   background: var(--lime);
-  box-shadow: 0 0 0 5px rgba(200, 255, 61, 0.14);
+  box-shadow: 0 0 0 5px rgba(var(--acc-rgb), 0.14);
 }
 
 .timeline__when {
@@ -1195,7 +1201,7 @@ ul {
   width: 900px;
   height: 900px;
   transform: translateX(-50%);
-  background: radial-gradient(circle, rgba(200, 255, 61, 0.18), transparent 62%);
+  background: radial-gradient(circle, rgba(var(--acc-rgb), 0.18), transparent 62%);
   filter: blur(30px);
   pointer-events: none;
 }
@@ -1215,7 +1221,7 @@ ul {
 .contact__title-accent {
   display: block;
   color: transparent;
-  -webkit-text-stroke: 1.4px rgba(200, 255, 61, 0.85);
+  -webkit-text-stroke: 1.4px rgba(var(--acc-rgb), 0.85);
 }
 
 .contact__lede {
@@ -1305,7 +1311,7 @@ ul {
   padding: 12px 22px;
   border-radius: 999px;
   transition: transform 0.45s var(--ease);
-  box-shadow: 0 18px 40px -20px rgba(200, 255, 61, 0.9);
+  box-shadow: 0 18px 40px -20px rgba(var(--acc-rgb), 0.9);
 }
 
 .toast.is-visible {
@@ -1496,7 +1502,7 @@ ul {
   padding: clamp(26px, 5vw, 54px) 0;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
-  background: radial-gradient(60% 120% at 50% 0%, rgba(200, 255, 61, 0.08), transparent 70%);
+  background: radial-gradient(60% 120% at 50% 0%, rgba(var(--acc-rgb), 0.08), transparent 70%);
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
 }
@@ -1550,7 +1556,7 @@ ul {
   opacity: 0;
   background: radial-gradient(
     260px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(200, 255, 61, 0.22),
+    rgba(var(--acc-rgb), 0.22),
     transparent 62%
   );
   transition: opacity 0.4s ease;
@@ -1592,7 +1598,7 @@ ul {
   height: 38px;
   margin: -19px 0 0 -19px;
   border-radius: 50%;
-  border: 1px solid rgba(200, 255, 61, 0.65);
+  border: 1px solid rgba(var(--acc-rgb), 0.65);
   display: grid;
   place-items: center;
   transition: width 0.3s var(--ease), height 0.3s var(--ease), margin 0.3s var(--ease),
@@ -1745,7 +1751,7 @@ ul {
 
 .prose a {
   color: var(--ink);
-  border-bottom: 1px solid rgba(200, 255, 61, 0.55);
+  border-bottom: 1px solid rgba(var(--acc-rgb), 0.55);
 }
 
 .prose a:hover {
@@ -1796,8 +1802,8 @@ ul {
 }
 
 .faq details[open] {
-  border-color: rgba(200, 255, 61, 0.4);
-  background: rgba(200, 255, 61, 0.04);
+  border-color: rgba(var(--acc-rgb), 0.4);
+  background: rgba(var(--acc-rgb), 0.04);
 }
 
 .faq summary {
@@ -1864,9 +1870,9 @@ div[id="top"] {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  color: var(--lime, #c8ff3d);
+  color: var(--lime, var(--acc));
   mix-blend-mode: screen;
-  filter: drop-shadow(0 0 16px rgba(200, 255, 61, 0.55));
+  filter: drop-shadow(0 0 16px rgba(var(--acc-rgb), 0.55));
   -webkit-mask-image: radial-gradient(
     circle var(--beam-r) at var(--bx, 50%) var(--by, 45%),
     rgba(0, 0, 0, 1) 0%,
@@ -1914,8 +1920,8 @@ div[id="top"] {
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(200, 255, 61, 0.22),
-    rgba(200, 255, 61, 0.07) 40%,
+    rgba(var(--acc-rgb), 0.22),
+    rgba(var(--acc-rgb), 0.07) 40%,
     transparent 68%
   );
   filter: blur(16px);
@@ -1935,14 +1941,14 @@ div[id="top"] {
   opacity: 0.55;
   background-image: radial-gradient(1.7px 1.7px at 12% 22%, rgba(255, 255, 255, 0.7), transparent 100%),
     radial-gradient(1.3px 1.3px at 27% 64%, rgba(255, 255, 255, 0.55), transparent 100%),
-    radial-gradient(2px 2px at 41% 14%, rgba(200, 255, 61, 0.6), transparent 100%),
+    radial-gradient(2px 2px at 41% 14%, rgba(var(--acc-rgb), 0.6), transparent 100%),
     radial-gradient(1.2px 1.2px at 58% 38%, rgba(255, 255, 255, 0.5), transparent 100%),
     radial-gradient(1.6px 1.6px at 69% 12%, rgba(255, 255, 255, 0.6), transparent 100%),
     radial-gradient(1.4px 1.4px at 78% 56%, rgba(123, 92, 255, 0.7), transparent 100%),
     radial-gradient(1.9px 1.9px at 88% 28%, rgba(255, 255, 255, 0.55), transparent 100%),
     radial-gradient(1.2px 1.2px at 33% 82%, rgba(255, 255, 255, 0.45), transparent 100%),
     radial-gradient(1.5px 1.5px at 8% 74%, rgba(255, 255, 255, 0.5), transparent 100%),
-    radial-gradient(1.3px 1.3px at 62% 88%, rgba(200, 255, 61, 0.45), transparent 100%);
+    radial-gradient(1.3px 1.3px at 62% 88%, rgba(var(--acc-rgb), 0.45), transparent 100%);
   animation: twinkle 7s ease-in-out infinite alternate;
 }
 
@@ -1961,11 +1967,4 @@ div[id="top"] {
   .hero__stars {
     animation: none;
   }
-  }
-
-
-/* fade the bust into the hero blob instead of a hard crop */
-.portrait__img {
-  -webkit-mask-image: linear-gradient(to bottom, #000 0 88%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0 88%, transparent 100%);
 }
