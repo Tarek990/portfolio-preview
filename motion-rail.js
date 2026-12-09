@@ -57,6 +57,7 @@ function __stepperInit() {
   work.dataset.stepper = '1';
 
   var ticking = false;
+  var lastIdx = -1;
 
   var centers = [];
 
@@ -104,6 +105,10 @@ function __stepperInit() {
       pin.style.zIndex = live ? '5' : '3';
     }
     planets.forEach(function (pl, i) { pl.classList.toggle('is-active', i === idx); });
+    if (idx !== lastIdx) {
+      lastIdx = idx;
+      try { planets[idx].click(); } catch (err) {}
+    }
     work.dataset.step = idx;
   }
 
