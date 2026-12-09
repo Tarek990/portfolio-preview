@@ -819,11 +819,11 @@
   html.reveal-on .section{ opacity:.001; transform:translateY(30px);
     transition:opacity .75s ease, transform .8s cubic-bezier(.2,.8,.2,1); }
   html.reveal-on .section.sec-in{ opacity:1; transform:none; }
-  .astroside{ position:fixed; right:26px; bottom:26px; width:74px; z-index:2; pointer-events:none;
+  .astroside{ position:fixed; left:26px; bottom:24px; width:74px; z-index:2; pointer-events:none;
     opacity:0; transition:opacity .5s ease; will-change:transform; }
   .astroside.is-on{ opacity:.9; }
   .astroside img{ width:100%; display:block; filter:drop-shadow(0 8px 20px rgba(0,0,0,.55)); }
-  @media (max-width:900px){ .astroside{ width:56px; right:14px; bottom:14px; } }
+  @media (max-width:900px){ .astroside{ width:56px; left:14px; bottom:14px; } }
   @media (prefers-reduced-motion:reduce){
     html.reveal-on .section{ opacity:1 !important; transform:none !important; }
     .astroside{ display:none; }
@@ -1696,7 +1696,7 @@
       const y = window.scrollY;
       const v = Math.max(-90, Math.min(90, y - last));
       last = y;
-      drift = drift * 0.86 + v * 0.5;
+      drift = Math.max(-34, Math.min(34, drift * 0.86 + v * 0.5));
       const heroH = heroEl.clientHeight;
       const on = y > heroH * 0.7;
       shell.classList.toggle("is-on", on);
