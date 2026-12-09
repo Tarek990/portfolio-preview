@@ -1,7 +1,7 @@
 /* about-i18n.js - swaps the About page's prose block by block, following html.lang. */
 (function () {
   var MAP = window.ABOUT_AR || {};
-  var EXTRA = { 'ABOUT': 'عني', 'Back to home ↑': 'رجوع للرئيسية ↑' };
+  var EXTRA = { 'ABOUT': 'عني', 'About': 'عني', 'Back to home ↑': 'رجوع للرئيسية ↑' };
   for (var k in EXTRA) { if (!MAP[k]) MAP[k] = EXTRA[k]; }
   var SEL = 'h1, h2, h3, h4, p, li, span, a, button';
   var norm = function (s) { return (s || '').replace(/\s+/g, ' ').trim(); };
@@ -51,7 +51,11 @@
     });
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
-  else start();
+  // The tag sits at the end of <body>, so run at parse time: the engine that owns
+  // html.lang loads after this file and would otherwise rewrite text nodes first,
+  // breaking the block keys. DOMContentLoaded stays as a fallback.
+  if (document.body) start();
+  else document.addEventListener('DOMContentLoaded', start);
+  document.addEventListener('DOMContentLoaded', sync);
   window.addEventListener('load', sync);
 })();
