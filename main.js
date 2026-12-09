@@ -776,7 +776,8 @@
   .star.is-flipped{ width:158px; height:158px; margin-left:-20px; margin-top:-20px; filter:none; }
   .star{ transition:width .35s ease, height .35s ease, margin .35s ease; }
   @media (max-width:900px){ .star{ width:86px; height:86px; left:6%; top:34%; } }
-  .flightrail{ position:fixed; right:14px; top:12vh; bottom:12vh; width:2px; z-index:2; pointer-events:none;
+  .flightrail, .rocket{ display:none !important; }
+  .flightrail-unused{ position:fixed; right:14px; top:12vh; bottom:12vh; width:2px; z-index:2; pointer-events:none;
     background:linear-gradient(to bottom, rgba(183,156,250,.06), rgba(183,156,250,.22), rgba(183,156,250,.06)); }
   .flightrail__fill{ position:absolute; left:0; top:0; width:100%; height:0%;
     background:linear-gradient(to bottom, rgba(183,156,250,.1), rgba(183,156,250,.85)); }
@@ -827,11 +828,12 @@
   /* ---- sections arrive as the rocket reaches them ---- */
   html.reveal-on .section{ opacity:.001; transition:opacity .8s ease; }
   html.reveal-on .section.sec-in{ opacity:1; }
-  .astroside{ position:fixed; left:26px; bottom:58px; width:68px; z-index:2; pointer-events:none;
+  .astroside{ position:fixed; left:22px; top:0; width:72px; z-index:2; pointer-events:none;
     opacity:0; transition:opacity .5s ease; will-change:transform; }
   .astroside.is-on{ opacity:.9; }
   .astroside img{ width:100%; display:block; filter:drop-shadow(0 8px 20px rgba(0,0,0,.55)); }
-  @media (max-width:900px){ .astroside{ width:52px; left:12px; bottom:46px; } }
+  .astroside img{ transition:opacity .18s ease; }
+  @media (max-width:900px){ .astroside{ width:52px; left:8px; } }
   @media (prefers-reduced-motion:reduce){
     html.reveal-on .section{ opacity:1 !important; transform:none !important; }
     .astroside{ display:none; }
@@ -1690,30 +1692,63 @@
   (function travellingAstronaut() {
     const heroEl = document.querySelector(".hero");
     if (!heroEl || reduce) return;
+    const poses = window.__astroPoses || {};
     const shell = document.createElement("div");
     shell.className = "astroside";
     shell.setAttribute("aria-hidden", "true");
     const img = document.createElement("img");
     img.alt = "";
     img.setAttribute("draggable", "false");
-    img.src = document.querySelector("#portrait img") ? document.querySelector("#portrait img").src : "";
+    img.src = poses.stand || "";
     shell.appendChild(img);
     document.body.appendChild(shell);
-    let last = window.scrollY, drift = 0, raf = null;
-    const paint = () => {
-      const y = window.scrollY;
-      const v = Math.max(-90, Math.min(90, y - last));
-      last = y;
-      drift = Math.max(-34, Math.min(34, drift * 0.86 + v * 0.5));
-      const heroH = heroEl.clientHeight;
-      const on = y > heroH * 0.7;
-      shell.classList.toggle("is-on", on);
-      const tilt = Math.max(-14, Math.min(14, drift * 0.5));
-      shell.style.transform = `translate3d(0,${(drift).toFixed(1)}px,0) rotate(${tilt.toFixed(1)}deg)`;
-      raf = null;
+
+    const secs = [].slice.call(document.querySelectorAll(".section"));
+    const order = ["stand", "visor", "float"];
+    let active = -1, parkY = 0, y = 0, drift = 0, lastY = window.scrollY, raf = null;
+
+    const parkFor = (sec) => {
+      const r = sec.getBoundingClientRect();
+      const vh = window.innerHeight;
+      return Math.max(110, Math.min(vh - 170, r.top + Math.min(160, r.height * 0.32)));
     };
-    window.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(paint); }, { passive: true });
-    paint();
+    const setPose = (i) => {
+      const key = order[((i % order.length) + order.length) % order.length];
+      const src = poses[key];
+      if (!src) return;
+      img.style.opacity = "0";
+      setTimeout(function () { img.src = src; img.style.opacity = "1"; }, 180);
+    };
+    const paint = () => {
+      raf = null;
+      const vh = window.innerHeight;
+      const mid = vh * 0.55;
+      let idx = -1;
+      for (let i = 0; i < secs.length; i++) {
+        if (secs[i].getBoundingClientRect().top <= mid) idx = i;
+      }
+      shell.classList.toggle("is-on", window.scrollY > heroEl.clientHeight * 0.55);
+      if (idx !== active && idx >= 0) {
+        active = idx;
+        setPose(idx);
+        parkY = parkFor(secs[idx]);
+      }
+      if (idx >= 0) parkY += (parkFor(secs[idx]) - parkY) * 0.12;
+      const v = Math.max(-120, Math.min(120, window.scrollY - lastY));
+      lastY = window.scrollY;
+      drift = Math.max(-46, Math.min(46, drift * 0.82 + v * 0.55));
+      y += (parkY - y) * 0.08;
+      shell.style.transform = `translate3d(0,${(y + drift).toFixed(1)}px,0) rotate(${(drift * 0.16).toFixed(1)}deg)`;
+      if (Math.abs(drift) > 0.6 || Math.abs(parkY - y) > 0.6) kick();
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(paint); };
+    window.addEventListener("scroll", kick, { passive: true });
+    window.addEventListener("resize", kick);
+    setTimeout(function () {
+      const first = secs[1] || secs[0];
+      if (first) { parkY = parkFor(first); y = parkY; }
+      paint();
+    }, 400);
   })();
 
   /* ---------------- skills ball, inside the stack section ---------------- */
@@ -1939,6 +1974,7 @@
     if (base) {
       base.src = STAND;
       base.setAttribute("draggable", "false");
+      window.__astroPoses = { stand: STAND, float: FLOAT, visor: VISOR };
       const open = document.createElement("img");
       open.src = VISOR;
       open.alt = "";
