@@ -1,0 +1,37 @@
+/* Phone: the compact bar is a small floating pill, clearly a different object from
+   the full-width bar at the top. Loaded after site-ui.css so it wins. */
+@media (max-width: 720px) {
+  .nav.is-compact {
+    height: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .nav.is-compact .nav__inner {
+    position: relative;
+    width: auto !important;
+    max-width: calc(100vw - 28px) !important;
+    height: 50px !important;
+    min-height: 0 !important;
+    margin: 8px 14px 0 !important;
+    padding: 0 9px !important;
+    border-radius: 999px !important;
+    background: rgba(14, 11, 8, 0.94) !important;
+    border: 1px solid rgba(246, 241, 231, 0.12) !important;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.05) inset !important;
+    gap: 6px !important;
+    justify-content: space-between !important;
+    transition: height 0.28s ease, margin 0.28s ease, border-radius 0.28s ease;
+  }
+  .nav.is-compact .nav__logo-mark { transform: scale(0.72) !important; }
+  .nav.is-compact .nav__tool { width: 30px !important; height: 30px !important; min-width: 30px !important; font-size: 13px !important; }
+  .nav.is-compact .nav__burger { width: 34px !important; height: 30px !important; padding: 0 !important; }
+  .nav.is-compact .nav__burger span { width: 18px !important; }
+  html[data-theme="light"] .nav.is-compact .nav__inner {
+    background: rgba(247, 240, 228, 0.97) !important;
+    border-color: rgba(40, 28, 16, 0.14) !important;
+    box-shadow: 0 14px 30px rgba(60, 40, 20, 0.18), 0 1px 0 rgba(255, 255, 255, 0.6) inset !important;
+  }
+}
