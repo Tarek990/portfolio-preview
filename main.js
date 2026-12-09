@@ -1665,7 +1665,9 @@
     const dock = () => {
       const w = hero.clientWidth, h = hero.clientHeight;
       const left = w < 760 ? Math.max(14, w * 0.5 - 125) : Math.max(24, w * 0.055);
-      const top = Math.max(24, h - 148);
+      const mar = hero.querySelector(".marquee, .hero__marquee, .band, [class*='marquee']");
+      const marTop = mar ? mar.offsetTop : h;
+      const top = Math.max(24, Math.min(h - 148, marTop - 158));
       card.style.left = left + "px";
       card.style.top = top + "px";
       paint();
