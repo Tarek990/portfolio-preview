@@ -97,11 +97,8 @@ function __stepperInit() {
       if (gr.left < minL) minL = gr.left;
       if (gr.right > maxR) maxR = gr.right;
     }
-    var xMin = x - (minL - sr.left);
-    var xMax = x + (sr.right - maxR);
-    if (xMin > xMax) x = (xMin + xMax) / 2;
-    else if (x < xMin) x = xMin;
-    else if (x > xMax) x = xMax;
+    if (minL > sr.left + 0.5) x -= (minL - sr.left);
+    else if (maxR < sr.right - 0.5) x += (sr.right - maxR);
     track.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)';
     fill.style.width = (p * 100).toFixed(1) + '%';
     var idx = Math.round(frac);
