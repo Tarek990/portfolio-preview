@@ -1936,9 +1936,9 @@
         const bandTop = Math.max(box.y, triTop), bandBot = Math.min(box.y + box.h, triBot);
         let crosses = false;
         if (bandBot > bandTop) {
-          const hw = R * 1.07 * ((bandBot - triTop) / (2.14 * R));
+          const hw = R * 1.07 * (((bandTop + bandBot) / 2 - triTop) / (2.14 * R));
           const near = box.x > 0 ? box.x : (box.x + box.w < 0 ? -(box.x + box.w) : 0);
-          crosses = near < hw + 8;
+          crosses = near < hw + 2;
         }
         if (hit || clips || crowded || crosses || (back && placed.length > (narrow ? 2 : 4))) { o.el.style.opacity = "0"; continue; }
         placed.push(box);
