@@ -805,6 +805,9 @@
   .shuttle{ animation:idleBob 7.6s ease-in-out infinite; }
   .star{ animation:idlePulse 5.2s ease-in-out infinite; }
 
+  /* ---- the single warm emphasis: the small section label ---- */
+  .section__head .label, .section__head .label span{ color:var(--warm) !important; }
+
   /* ---- one big soft star behind each section's copy ---- */
   .section{ isolation:isolate; }
   .bigstar{ position:absolute; z-index:-1; pointer-events:none; opacity:.42;
