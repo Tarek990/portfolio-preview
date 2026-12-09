@@ -274,8 +274,22 @@ html[data-theme="light"] .hero__title-line--outline {
 }
 
 
-/* ---------- rtl: the project count must read 01 / 06, not 06 / 01 ---------- */
-[dir="rtl"] .pstage__count {
-  direction: ltr;
-  unicode-bidi: isolate;
+/* ---------- light pass 3: the skills list on paper, and its rule in rtl ---------- */
+html[data-theme="light"] .course__list b { color: var(--ink) !important; }
+html[data-theme="light"] .course__list span {
+  color: #4d3c2b !important;
+  opacity: 1 !important;
+}
+html[data-theme="light"] .course__note,
+html[data-theme="light"] .course__num { color: #6b5844 !important; }
+html[data-theme="light"] .skill h3 { color: var(--ink) !important; }
+html[data-theme="light"] .skill p { color: #4d3c2b !important; }
+[dir="rtl"] .course__list li {
+  padding-left: 0;
+  padding-right: 14px;
+  border-left: 0;
+  border-right: 1px solid rgba(244, 184, 96, 0.22);
+}
+html[data-theme="light"][dir="rtl"] .course__list li {
+  border-right-color: rgba(58, 40, 22, 0.2);
 }
