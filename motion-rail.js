@@ -89,11 +89,19 @@ function __stepperInit() {
     var want = (centers[i0] || 0) + ((centers[i1] || 0) - (centers[i0] || 0)) * t;
     var x = stage.clientWidth / 2 - want;
     track.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)';
+    /* clamp with live geometry: the track may never run past its own ends */
     var sr = stage.getBoundingClientRect();
-    var fr = planets[0].getBoundingClientRect();
-    var lr2 = planets[planets.length - 1].getBoundingClientRect();
-    if (lr2.right > sr.right + 0.5) x -= (lr2.right - sr.right);
-    else if (fr.left < sr.left - 0.5) x += (sr.left - fr.left);
+    var minL = Infinity, maxR = -Infinity;
+    for (var gi = 0; gi < planets.length; gi++) {
+      var gr = planets[gi].getBoundingClientRect();
+      if (gr.left < minL) minL = gr.left;
+      if (gr.right > maxR) maxR = gr.right;
+    }
+    var xMin = x - (minL - sr.left);
+    var xMax = x + (sr.right - maxR);
+    if (xMin > xMax) x = (xMin + xMax) / 2;
+    else if (x < xMin) x = xMin;
+    else if (x > xMax) x = xMax;
     track.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)';
     fill.style.width = (p * 100).toFixed(1) + '%';
     var idx = Math.round(frac);
