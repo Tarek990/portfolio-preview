@@ -816,9 +816,11 @@
   @media (max-width:1099px){
     .astroside{ display:none !important; }
   }
-  /* phones: the drag card is a toy, it leaves rather than covering the astronaut and the marquee */
+  /* phones: the card sits in the flow at the end of the hero, nothing floats over it */
   @media (max-width:900px){
-    .idcard, .idcard__hint{ display:none !important; }
+    .idcard{ position:relative !important; left:auto !important; top:auto !important;
+      width:min(100%,320px) !important; height:132px !important;
+      margin:26px auto 30px !important; align-self:center; z-index:3; touch-action:pan-y; }
   }
   @media (max-width:720px){
     .shuttle, .star{ display:none !important; }
@@ -828,7 +830,7 @@
   }
 
   /* ---- short viewports: nothing may sit on the copy ---- */
-  @media (max-height: 780px){
+  @media (max-height: 780px) and (min-width: 901px){
     .idcard{ display:none !important; }
   }
   @media (max-height: 700px){
@@ -1677,6 +1679,12 @@
       paint();
     };
     const paint = () => {
+      if (hero.clientWidth <= 900) {
+        const M = 22;
+        x = Math.max(-M, Math.min(M, x));
+        y = Math.max(-M, Math.min(M, y));
+        rot = Math.max(-5, Math.min(5, rot));
+      }
       card.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${rot.toFixed(2)}deg)`;
     };
     const frame = (t) => {
