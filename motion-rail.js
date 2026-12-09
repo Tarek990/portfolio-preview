@@ -96,7 +96,7 @@ function __stepperInit() {
     fill.style.width = (p * 100).toFixed(1) + '%';
     var idx = Math.round(frac);
     if (mode === 'rail') {
-      var live = p > 0.001 && p < 0.999;
+      var live = p > 0.001 && r.bottom > 140;
       pin.style.position = live ? 'fixed' : 'sticky';
       pin.style.left = live ? '0' : '';
       pin.style.right = live ? '0' : '';
