@@ -383,6 +383,38 @@
   let visible = true;
   let rafId = null;
 
+  /* drag to spin, with inertia */
+  const drag = { on: false, x: 0, y: 0 };
+  let spinVel = 0.0022;
+  let tilt = 0;
+  canvas.style.touchAction = "pan-y";
+  canvas.style.cursor = "grab";
+  canvas.addEventListener("pointerdown", (e) => {
+    drag.on = true;
+    drag.x = e.clientX;
+    drag.y = e.clientY;
+    canvas.style.cursor = "grabbing";
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!drag.on) return;
+    const dx = e.clientX - drag.x;
+    const dy = e.clientY - drag.y;
+    drag.x = e.clientX;
+    drag.y = e.clientY;
+    spin += dx * 0.011;
+    spinVel = dx * 0.011;
+    tilt = Math.max(-0.7, Math.min(0.7, tilt + dy * 0.0035));
+  });
+  const endDrag = () => {
+    if (!drag.on) return;
+    drag.on = false;
+    canvas.style.cursor = "grab";
+  };
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", endDrag);
+  canvas.addEventListener("pointerleave", endDrag);
+
   for (let i = 0; i < N; i++) {
     const y = 1 - (i / (N - 1)) * 2;
     const r = Math.sqrt(Math.max(0, 1 - y * y));
@@ -438,10 +470,15 @@
 
     pointer.x += (pointer.tx - pointer.x) * 0.05;
     pointer.y += (pointer.ty - pointer.y) * 0.05;
-    if (!reduce) spin += 0.0022;
+    if (!drag.on) {
+      spin += spinVel;
+      spinVel *= 0.945;
+      tilt *= 0.94;
+      if (Math.abs(spinVel) < 0.0022 && !reduce) spinVel = 0.0022;
+    }
 
     const angleY = spin + pointer.x * 0.6;
-    const angleX = -0.28 + pointer.y * 0.35;
+    const angleX = -0.28 + pointer.y * 0.35 + tilt;
     const cosY = Math.cos(angleY);
     const sinY = Math.sin(angleY);
     const cosX = Math.cos(angleX);
@@ -621,4 +658,261 @@
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
+})();
+
+
+/* toys.js â playful mouse toys. No dependencies, respects reduced motion. */
+(() => {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------------- injected styles ---------------- */
+  const css = document.createElement("style");
+  css.textContent = `
+  .float-chip{ cursor:grab; touch-action:none; will-change:transform; }
+  .float-chip.is-dragging{ cursor:grabbing; z-index:6; }
+  .portrait{ touch-action:pan-y; }
+  .portrait.is-pulling{ cursor:grabbing; }
+  .portrait__grab{ position:absolute; inset:auto 8% 6% auto; font-family:"JetBrains Mono",monospace;
+    font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:rgba(244,244,240,.55);
+    border:1px solid rgba(244,244,240,.18); border-radius:999px; padding:6px 10px; pointer-events:none;
+    opacity:0; transition:opacity .3s ease; }
+  .portrait:hover .portrait__grab{ opacity:1; }
+  .toy{ max-width:1040px; margin:0 auto; padding:0 6vw 96px; }
+  .toy__card{ border:1px solid rgba(244,244,240,.12); border-radius:22px; padding:26px;
+    background:linear-gradient(160deg,rgba(255,255,255,.045),rgba(255,255,255,.012));
+    display:flex; gap:24px; align-items:center; flex-wrap:wrap; }
+  .toy__copy{ flex:1 1 260px; }
+  .toy__copy h3{ font-size:22px; margin:0 0 8px; letter-spacing:-.01em; }
+  .toy__copy p{ margin:0; color:var(--muted,#a9a9a2); font-size:14.5px; line-height:1.6; }
+  .toy__pad{ position:relative; flex:0 0 300px; height:190px; border-radius:16px;
+    background:radial-gradient(circle at 50% 45%,rgba(200,255,61,.10),transparent 70%);
+    border:1px dashed rgba(200,255,61,.25); overflow:hidden; touch-action:none; cursor:crosshair; }
+  .toy__dot{ position:absolute; width:26px; height:26px; margin:-13px 0 0 -13px; border-radius:50%;
+    background:var(--lime,#c8ff3d); box-shadow:0 0 18px rgba(200,255,61,.6); cursor:pointer;
+    transition:transform .12s ease; }
+  .toy__dot:active{ transform:scale(.85); }
+  .toy__hud{ position:absolute; left:12px; top:10px; font-family:"JetBrains Mono",monospace;
+    font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:rgba(244,244,240,.6); }
+  .toy__hud b{ color:var(--lime,#c8ff3d); }
+  @media (max-width:720px){ .toy__pad{ flex:1 1 100%; } }
+  `;
+  document.head.appendChild(css);
+
+  /* ---------------- throwable chips ---------------- */
+  const chips = Array.from(document.querySelectorAll(".float-chip"));
+  chips.forEach((chip) => {
+    let dragging = false;
+    let sx = 0;
+    let sy = 0;
+    let x = 0;
+    let y = 0;
+    let vx = 0;
+    let vy = 0;
+    let raf = null;
+    let last = 0;
+
+    const frame = (t) => {
+      const dt = Math.min(32, t - (last || t));
+      last = t;
+      if (!dragging) {
+        vx += -x * 0.014;
+        vy += -y * 0.014;
+        vx *= 0.9;
+        vy *= 0.9;
+        x += vx * (dt / 16);
+        y += vy * (dt / 16);
+      }
+      chip.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${(x * 0.12).toFixed(1)}deg)`;
+      if (!dragging && Math.abs(x) < 0.4 && Math.abs(y) < 0.4 && Math.abs(vx) < 0.05 && Math.abs(vy) < 0.05) {
+        chip.style.transform = "";
+        raf = null;
+        return;
+      }
+      raf = requestAnimationFrame(frame);
+    };
+    const start = () => {
+      if (!raf) raf = requestAnimationFrame(frame);
+      last = 0;
+    };
+
+    chip.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      sx = e.clientX;
+      sy = e.clientY;
+      vx = 0;
+      vy = 0;
+      chip.classList.add("is-dragging");
+      chip.setPointerCapture(e.pointerId);
+      start();
+      e.preventDefault();
+    });
+    chip.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const nx = e.clientX - sx;
+      const ny = e.clientY - sy;
+      vx = (nx - x) * 0.55;
+      vy = (ny - y) * 0.55;
+      x = nx;
+      y = ny;
+    });
+    const release = () => {
+      if (!dragging) return;
+      dragging = false;
+      chip.classList.remove("is-dragging");
+      start();
+    };
+    chip.addEventListener("pointerup", release);
+    chip.addEventListener("pointercancel", release);
+  });
+
+  /* ---------------- springy portrait ---------------- */
+  const portrait = document.getElementById("portrait");
+  if (portrait) {
+    const hint = document.createElement("span");
+    hint.className = "portrait__grab";
+    hint.textContent = "grab me";
+    portrait.appendChild(hint);
+
+    let dragging = false;
+    let sx = 0;
+    let sy = 0;
+    let x = 0;
+    let y = 0;
+    let vx = 0;
+    let vy = 0;
+    let raf = null;
+    let last = 0;
+
+    const frame = (t) => {
+      const dt = Math.min(32, t - (last || t)) / 16;
+      last = t;
+      if (!dragging) {
+        vx += -x * 0.06;
+        vy += -y * 0.06;
+        vx *= 0.86;
+        vy *= 0.86;
+        x += vx * dt;
+        y += vy * dt;
+      }
+      const stretch = Math.min(0.16, Math.hypot(x, y) / 1400);
+      portrait.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${(x * 0.02).toFixed(2)}deg) scale(${(1 - stretch).toFixed(3)},${(1 + stretch).toFixed(3)})`;
+      if (!dragging && Math.abs(x) < 0.3 && Math.abs(y) < 0.3 && Math.abs(vx) < 0.04 && Math.abs(vy) < 0.04) {
+        portrait.style.transform = "";
+        raf = null;
+        return;
+      }
+      raf = requestAnimationFrame(frame);
+    };
+    const start = () => {
+      if (!raf) raf = requestAnimationFrame(frame);
+      last = 0;
+    };
+
+    portrait.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("a,button")) return;
+      dragging = true;
+      sx = e.clientX;
+      sy = e.clientY;
+      vx = 0;
+      vy = 0;
+      portrait.classList.add("is-pulling");
+      start();
+    });
+    portrait.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const nx = e.clientX - sx;
+      const ny = e.clientY - sy;
+      vx = (nx - x) * 0.6;
+      vy = (ny - y) * 0.6;
+      x = nx;
+      y = ny;
+    });
+    const release = () => {
+      if (!dragging) return;
+      dragging = false;
+      portrait.classList.remove("is-pulling");
+      start();
+    };
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", release);
+  }
+
+  /* ---------------- catch the dot mini-game ---------------- */
+  const footer = document.querySelector("footer.footer");
+  if (footer && !document.querySelector(".toy")) {
+    const section = document.createElement("section");
+    section.className = "toy";
+    section.innerHTML = `
+      <div class="toy__card" data-reveal>
+        <div class="toy__copy">
+          <h3>Catch the dot</h3>
+          <p>Twelve seconds, keep clicking. It is the only thing on this page that keeps score.</p>
+        </div>
+        <div class="toy__pad" id="toyPad" role="application" aria-label="Catch the dot mini game">
+          <span class="toy__hud">score <b id="toyScore">0</b> Â· <span id="toyTime">12</span>s</span>
+        </div>
+      </div>`;
+    footer.parentNode.insertBefore(section, footer);
+
+    const pad = section.querySelector("#toyPad");
+    const scoreEl = section.querySelector("#toyScore");
+    const timeEl = section.querySelector("#toyTime");
+    let score = 0;
+    let left = 12;
+    let running = false;
+    let timer = null;
+    let dot = null;
+
+    const move = () => {
+      if (!dot) return;
+      const w = pad.clientWidth;
+      const h = pad.clientHeight;
+      dot.style.left = `${28 + Math.random() * (w - 56)}px`;
+      dot.style.top = `${34 + Math.random() * (h - 68)}px`;
+    };
+
+    const stop = () => {
+      running = false;
+      clearInterval(timer);
+      dot?.remove();
+      dot = null;
+      const again = document.createElement("div");
+      again.className = "toy__dot";
+      again.style.cssText = "left:50%;top:50%;width:auto;height:auto;margin:-16px 0 0 -46px;padding:8px 14px;border-radius:999px;background:var(--lime,#c8ff3d);color:#07070c;font:600 12px/1 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;cursor:pointer";
+      again.textContent = "again";
+      again.addEventListener("click", () => {
+        again.remove();
+        score = 0;
+        left = 12;
+        scoreEl.textContent = "0";
+        timeEl.textContent = "12";
+        start();
+      });
+      pad.appendChild(again);
+    };
+
+    const start = () => {
+      if (running) return;
+      running = true;
+      dot = document.createElement("div");
+      dot.className = "toy__dot";
+      pad.appendChild(dot);
+      move();
+      dot.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        score += 1;
+        scoreEl.textContent = String(score);
+        move();
+      });
+      timer = setInterval(() => {
+        left -= 1;
+        timeEl.textContent = String(Math.max(0, left));
+        if (left <= 0) stop();
+      }, 1000);
+    };
+
+    pad.addEventListener("pointerdown", () => {
+      if (!running) start();
+    });
+  }
 })();
