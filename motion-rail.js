@@ -19,7 +19,7 @@ function __stepperInit() {
     '.pin-stage{position:sticky;top:84px;z-index:3}',
     '.work.stepper-on{position:relative}',
     '@media (min-width:721px){.planets-track .planet{flex:0 0 240px}}',
-    '.planets-track .planet{flex:0 0 var(--tile,240px)}',
+    '.planets-track .planet{flex:0 0 var(--tile,240px);min-width:0;max-width:var(--tile,240px)}',
     '.planets-track{display:flex;align-items:flex-end;gap:18px;width:max-content;will-change:transform;transition:transform .12s linear}',
     '.planets-stage .planet{opacity:.38;filter:saturate(.45);transition:opacity .45s ease,filter .45s ease}',
     '.planets-stage .planet.is-active{opacity:1;filter:none}',
