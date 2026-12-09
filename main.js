@@ -819,11 +819,11 @@
   html.reveal-on .section{ opacity:.001; transform:translateY(30px);
     transition:opacity .75s ease, transform .8s cubic-bezier(.2,.8,.2,1); }
   html.reveal-on .section.sec-in{ opacity:1; transform:none; }
-  .astroside{ position:fixed; left:26px; bottom:24px; width:74px; z-index:2; pointer-events:none;
+  .astroside{ position:fixed; left:26px; bottom:58px; width:68px; z-index:2; pointer-events:none;
     opacity:0; transition:opacity .5s ease; will-change:transform; }
   .astroside.is-on{ opacity:.9; }
   .astroside img{ width:100%; display:block; filter:drop-shadow(0 8px 20px rgba(0,0,0,.55)); }
-  @media (max-width:900px){ .astroside{ width:56px; left:14px; bottom:14px; } }
+  @media (max-width:900px){ .astroside{ width:52px; left:12px; bottom:46px; } }
   @media (prefers-reduced-motion:reduce){
     html.reveal-on .section{ opacity:1 !important; transform:none !important; }
     .astroside{ display:none; }
