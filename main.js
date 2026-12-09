@@ -740,9 +740,14 @@
   .bigplanet{ position:absolute; z-index:-1; width:min(48vw,540px); aspect-ratio:1; right:-6%; top:-14%;
     border-radius:50%; pointer-events:none; opacity:.8;
     background:
-      repeating-linear-gradient(-8deg, rgba(255,255,255,.085) 0 5px, rgba(255,255,255,0) 5px 26px),
-      radial-gradient(circle at 30% 28%, #b9a4ff, #6a4fc0 42%, #2b1f52 74%, #120d22 100%);
-    box-shadow:inset -34px -26px 110px rgba(0,0,0,.8), inset 26px 18px 70px rgba(255,255,255,.09), 0 0 140px rgba(122,92,222,.22); }
+      radial-gradient(circle at 30% 26%, rgba(255,255,255,.20), rgba(255,255,255,0) 40%),
+      repeating-linear-gradient(-14deg, rgba(255,255,255,.07) 0 6px, rgba(0,0,0,.05) 6px 17px, rgba(255,255,255,.035) 17px 29px),
+      radial-gradient(circle at 31% 27%, #cdbcff 0%, #8b6ee0 34%, #4a3580 62%, #1d1636 84%, #0b0817 100%);
+    box-shadow:
+      inset -70px -46px 150px rgba(0,0,0,.88),
+      inset -20px -14px 60px rgba(6,4,14,.7),
+      inset 34px 24px 90px rgba(255,255,255,.10),
+      0 0 160px rgba(122,92,222,.24); }
   @media (max-width:900px){ .bigplanet{ width:70vw; right:-18%; top:-8%; opacity:.6; } }
   main{ position:relative; z-index:1; }
   .shuttle{ position:absolute; top:9%; right:5%; width:196px; height:134px; z-index:4;
@@ -805,15 +810,34 @@
   .shuttle{ animation:idleBob 7.6s ease-in-out infinite; }
   .star{ animation:idlePulse 5.2s ease-in-out infinite; }
 
+  /* ---- nav: every item reads at full contrast ---- */
+  .nav__links, .nav__links a{ color:var(--ink); }
+  .nav__links a{ opacity:.92; }
+  .nav__links a.is-active{ opacity:1; }
+
+  /* ---- sections arrive as the rocket reaches them ---- */
+  html.reveal-on .section{ opacity:.001; transform:translateY(30px);
+    transition:opacity .75s ease, transform .8s cubic-bezier(.2,.8,.2,1); }
+  html.reveal-on .section.sec-in{ opacity:1; transform:none; }
+  .astroside{ position:fixed; right:26px; bottom:26px; width:74px; z-index:2; pointer-events:none;
+    opacity:0; transition:opacity .5s ease; will-change:transform; }
+  .astroside.is-on{ opacity:.9; }
+  .astroside img{ width:100%; display:block; filter:drop-shadow(0 8px 20px rgba(0,0,0,.55)); }
+  @media (max-width:900px){ .astroside{ width:56px; right:14px; bottom:14px; } }
+  @media (prefers-reduced-motion:reduce){
+    html.reveal-on .section{ opacity:1 !important; transform:none !important; }
+    .astroside{ display:none; }
+  }
+
   /* ---- the single warm emphasis: the small section label ---- */
   .section__head .label, .section__head .label span{ color:var(--warm) !important; }
 
   /* ---- one big soft star behind each section's copy ---- */
   .section{ isolation:isolate; }
-  .bigstar{ position:absolute; z-index:-1; pointer-events:none; opacity:.42;
-    background:radial-gradient(circle,rgba(183,156,250,.55),rgba(183,156,250,.16) 42%,transparent 70%);
-    clip-path:polygon(50% 0%,57% 43%,100% 50%,57% 57%,50% 100%,43% 57%,0% 50%,43% 43%);
-    filter:blur(.4px) drop-shadow(0 0 60px rgba(183,156,250,.28)); }
+  .bigstar{ position:absolute; z-index:-1; pointer-events:none; opacity:.3;
+    background:radial-gradient(circle,rgba(183,156,250,.85),rgba(183,156,250,.30) 46%,transparent 72%);
+    clip-path:polygon(50% 2%,56% 44%,98% 50%,56% 56%,50% 98%,44% 56%,2% 50%,44% 44%);
+    filter:blur(1.6px) drop-shadow(0 0 70px rgba(183,156,250,.22)); }
   @media (prefers-reduced-motion:reduce){ #portrait,.shuttle,.star{ animation:none; } }
 
   /* ---- project cards that turn over ---- */
@@ -1622,14 +1646,66 @@
       const st = document.createElement("div");
       st.className = "bigstar";
       st.setAttribute("aria-hidden", "true");
-      const size = [300, 250, 330, 270, 240, 310][i % 6];
+      const size = [230, 190, 250, 205, 185, 235][i % 6];
       st.style.width = size + "px";
       st.style.height = size + "px";
       const right = i % 2 === 1;
-      st.style[right ? "right" : "left"] = (right ? "-6%" : "-7%");
+      st.style[right ? "right" : "left"] = (right ? "3%" : "2%");
       st.style.top = [8, 46, 22, 60, 14, 40][i % 6] + "%";
       sec.appendChild(st);
     });
+  })();
+
+  /* ---------------- sections arrive as the rocket reaches them ---------------- */
+  (function sectionArrival() {
+    const secs = [].slice.call(document.querySelectorAll(".section"));
+    if (!secs.length) return;
+    const reveal = () => {
+      const vh = window.innerHeight;
+      for (const sec of secs) {
+        if (sec.classList.contains("sec-in")) continue;
+        const r = sec.getBoundingClientRect();
+        if (r.top < vh * 0.84 && r.bottom > -60) sec.classList.add("sec-in");
+      }
+    };
+    let raf = null;
+    const kick = () => { if (!raf) raf = requestAnimationFrame(() => { raf = null; reveal(); }); };
+    document.documentElement.classList.add("reveal-on");
+    window.addEventListener("scroll", kick, { passive: true });
+    window.addEventListener("resize", kick);
+    reveal();
+    setTimeout(reveal, 900);
+    setTimeout(reveal, 2400);
+  })();
+
+  /* ---------------- the astronaut who travels down with him ---------------- */
+  (function travellingAstronaut() {
+    const heroEl = document.querySelector(".hero");
+    if (!heroEl || reduce) return;
+    const shell = document.createElement("div");
+    shell.className = "astroside";
+    shell.setAttribute("aria-hidden", "true");
+    const img = document.createElement("img");
+    img.alt = "";
+    img.setAttribute("draggable", "false");
+    img.src = document.querySelector("#portrait img") ? document.querySelector("#portrait img").src : "";
+    shell.appendChild(img);
+    document.body.appendChild(shell);
+    let last = window.scrollY, drift = 0, raf = null;
+    const paint = () => {
+      const y = window.scrollY;
+      const v = Math.max(-90, Math.min(90, y - last));
+      last = y;
+      drift = drift * 0.86 + v * 0.5;
+      const heroH = heroEl.clientHeight;
+      const on = y > heroH * 0.7;
+      shell.classList.toggle("is-on", on);
+      const tilt = Math.max(-14, Math.min(14, drift * 0.5));
+      shell.style.transform = `translate3d(0,${(drift).toFixed(1)}px,0) rotate(${tilt.toFixed(1)}deg)`;
+      raf = null;
+    };
+    window.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(paint); }, { passive: true });
+    paint();
   })();
 
   /* ---------------- skills ball, inside the stack section ---------------- */
@@ -1706,7 +1782,7 @@
         if (hit || (back && placed.length > 4)) { o.el.style.opacity = "0"; continue; }
         placed.push(box);
         o.el.style.transform = `translate(-50%,-50%) translate3d(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px,0) scale(${o.sc.toFixed(3)})`;
-        o.el.style.opacity = back ? (0.34 + 0.22 * o.z).toFixed(2) : "1";
+        o.el.style.opacity = back ? (0.52 + 0.24 * o.z).toFixed(2) : "1";
         o.el.style.zIndex = String(100 + Math.round(o.z * 50));
       }
     };
