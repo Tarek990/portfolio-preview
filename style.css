@@ -2036,6 +2036,50 @@ div[id="top"] {
   line-height: 1.68;
 }
 
+
+/* ---------- project planets: one warm family, six different worlds ---------- */
+.planet:nth-child(1) .planet__ball { filter: hue-rotate(-14deg) saturate(1.05); }
+.planet:nth-child(2) .planet__ball { filter: hue-rotate(9deg) brightness(1.06); }
+.planet:nth-child(3) .planet__ball { filter: hue-rotate(-26deg) saturate(0.92); }
+.planet:nth-child(4) .planet__ball { filter: hue-rotate(17deg) brightness(0.94) saturate(1.1); }
+.planet:nth-child(5) .planet__ball { filter: hue-rotate(198deg) saturate(0.6) brightness(1.08); }
+.planet:nth-child(6) .planet__ball { filter: hue-rotate(26deg) saturate(0.32) brightness(1.28); }
+
+/* ---------- reading contrast: stack and experience ---------- */
+.stack .label,
+.experience .label {
+  color: #ffd9a0 !important;
+}
+
+.stack p,
+.stack li,
+.experience p,
+.experience li,
+.timeline__item p,
+.timeline__item li {
+  color: #ded4c3;
+}
+
+.stack h3,
+.experience h3,
+.timeline__item h3 {
+  color: #f8f3e8;
+}
+
+/* ---------- the email must read as one unbroken string ---------- */
+a[href^="mailto:"] {
+  letter-spacing: 0 !important;
+  word-spacing: 0 !important;
+  font-kerning: none;
+  white-space: nowrap;
+}
+
+/* ---------- no horizontal overflow at any width ---------- */
+html,
+body {
+  overflow-x: clip;
+}
+
 @media (max-width: 560px) {
   .hero {
     padding-top: calc(var(--nav-h) + 16px);
