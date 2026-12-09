@@ -33,10 +33,20 @@
         if (!entry.isIntersecting) return;
         const el = entry.target;
         if (el.hasAttribute("data-split")) {
-          el.querySelectorAll(".word").forEach((w, i) => {
-            w.style.setProperty("--d", `${i * 70}ms`);
-            requestAnimationFrame(() => w.classList.add("is-in"));
-          });
+          const runSplit = () => {
+            el.querySelectorAll(".word").forEach((w, i) => {
+              w.style.setProperty("--d", i * 70 + "ms");
+              requestAnimationFrame(() => w.classList.add("is-in"));
+            });
+          };
+          /* the hero name waits for Fraunces, so it cannot swap mid-reveal */
+          if (el.closest("#heroTitle")) {
+            const fontsDone = document.fonts ? document.fonts.ready : Promise.resolve();
+            const cap = new Promise((r) => setTimeout(r, 900));
+            Promise.race([fontsDone, cap]).then(runSplit);
+          } else {
+            runSplit();
+          }
         } else if (el.hasAttribute("data-split-lines")) {
           const words = el.textContent.trim().split(/\s+/);
           el.textContent = "";
@@ -612,7 +622,16 @@
   overlay.setAttribute("aria-hidden", "true");
   overlay.innerHTML = title.innerHTML;
   title.appendChild(overlay);
-  title.classList.add("beam-on");
+  /* the beam copy carries the whole name at full opacity, so it may only fade in
+     once the real letters have arrived, or the name reads as popping in twice. */
+  const beamIn = () => title.classList.add("beam-on");
+  if (reduce) {
+    beamIn();
+  } else {
+    const fontsDone = document.fonts ? document.fonts.ready : Promise.resolve();
+    const cap = new Promise((r) => setTimeout(r, 900));
+    Promise.race([fontsDone, cap]).then(() => setTimeout(beamIn, 950));
+  }
 
   let bx = 0.5;
   let by = 0.45;
@@ -2359,7 +2378,7 @@
 
 })();
 
-/* ---------------- one bar: the nav contracts onto the logo ---------------- */
+/* ---------------- one bar that shrinks with the scroll, logo stays put ---------------- */
 (() => {
   const nav = document.getElementById("nav");
   if (!nav) return;
@@ -2371,31 +2390,57 @@
     nav.appendChild(inner);
   }
   const logo = nav.querySelector(".nav__logo");
-  let lastY = window.scrollY;
-  logo &&
-    logo.addEventListener(
-      "click",
-      (e) => {
-        if (nav.classList.contains("is-shrunk")) {
-          e.preventDefault();
-          e.stopPropagation();
-          nav.classList.remove("is-shrunk");
-        }
-      },
-      true
-    );
-  window.addEventListener(
-    "scroll",
-    () => {
-      const y = window.scrollY;
-      const dy = y - lastY;
-      if (y <= 160) nav.classList.remove("is-shrunk");
-      else if (dy > 6) nav.classList.add("is-shrunk");
-      else if (dy < -6) nav.classList.remove("is-shrunk");
-      lastY = y;
-    },
-    { passive: true }
-  );
+  const wide = window.matchMedia("(min-width: 721px)");
+  const SPAN = 260;
+  let pinned = false;
+  let raf = 0;
+
+  const progress = () => {
+    const y = window.scrollY || window.pageYOffset || 0;
+    if (!wide.matches) return 0;
+    return Math.min(1, Math.max(0, y / SPAN));
+  };
+
+  const paint = () => {
+    raf = 0;
+    const p = pinned ? 0 : progress();
+    nav.style.setProperty("--navp", p.toFixed(4));
+    nav.classList.toggle("is-scrolled", (window.scrollY || 0) > 24);
+    nav.classList.toggle("is-tight", p > 0.5);
+    nav.classList.toggle("is-pinned", pinned);
+  };
+
+  const onScroll = () => {
+    if (pinned) pinned = false;
+    if (!raf) raf = requestAnimationFrame(paint);
+  };
+
+  const expandHere = (e) => {
+    if (!wide.matches) return;
+    if (progress() < 0.3) return;
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    pinned = true;
+    nav.classList.remove("is-tight");
+    nav.classList.add("is-pinned");
+    nav.style.setProperty("--navp", "0");
+  };
+
+  logo && logo.addEventListener("click", expandHere, true);
+  nav.addEventListener("click", (e) => {
+    if (e.target.closest(".nav__links") || e.target.closest(".btn")) return;
+    if (progress() >= 0.3) expandHere(e);
+  });
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", paint, { passive: true });
+  wide.addEventListener("change", () => {
+    pinned = false;
+    paint();
+  });
+  paint();
 })();
 
 /* ---------------- projects: a stage that keeps up as the list grows ---------------- */
