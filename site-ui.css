@@ -326,3 +326,4 @@ html[data-theme="light"] .link-more:hover{color:#6d3f0b}
 html[data-theme="light"] .pstage__visit{color:#8a5411}
 html[data-theme="light"] .doodle{color:#a96a15;opacity:.85}
 html[data-theme="light"] .doodle path,html[data-theme="light"] .doodle line,html[data-theme="light"] .doodle circle{stroke:currentColor}
+html[data-theme="light"] .doodle,html[data-theme="light"] .doodle *{color:#a96a15!important;stroke:currentColor!important}
