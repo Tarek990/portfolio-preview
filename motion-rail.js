@@ -95,7 +95,7 @@ function __stepperInit() {
     var want = (centers[i0] || 0) + ((centers[i1] || 0) - (centers[i0] || 0)) * t;
     var x = stage.clientWidth / 2 - want;
     /* clamp on transform-free geometry so the rail never runs past its ends */
-    var xMin = stage.clientWidth - edges.max;
+    var xMin = railwrap.clientWidth - edges.max;
     var xMax = -edges.min;
     if (xMin > xMax) x = (xMin + xMax) / 2;
     else if (x < xMin) x = xMin;
