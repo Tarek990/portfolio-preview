@@ -53,6 +53,7 @@ function __stepperInit() {
   var lastIdx = -1;
 
   var centers = [];
+  var halfW = 120;
 
   function measure() {
     var prev = track.style.transform;
@@ -60,6 +61,7 @@ function __stepperInit() {
     var sr = stage.getBoundingClientRect();
     centers = planets.map(function (pl) {
       var r = pl.getBoundingClientRect();
+      halfW = r.width / 2;
       return r.left + r.width / 2 - sr.left;
     });
     track.style.transform = prev || 'translate3d(0px,0,0)';
@@ -86,15 +88,11 @@ function __stepperInit() {
     if (!centers.length) measure();
     var want = (centers[i0] || 0) + ((centers[i1] || 0) - (centers[i0] || 0)) * t;
     var x = stage.clientWidth / 2 - want;
-    var tw = track.scrollWidth;
-    var room = tw - stage.clientWidth;
-    if (room > 0) {
-      var rtlNow = getComputedStyle(document.documentElement).direction === 'rtl';
-      if (rtlNow) x = Math.min(Math.max(x, 0), room);
-      else x = Math.min(Math.max(x, -room), 0);
-    } else {
-      x = 0;
-    }
+    var firstC = centers[0], lastC = centers[centers.length - 1];
+    var lo = stage.clientWidth - (lastC + halfW);
+    var hi = -firstC + halfW;
+    if (lo > hi) { x = (lo + hi) / 2; }
+    else x = Math.min(Math.max(x, lo), hi);
     track.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)';
     fill.style.width = (p * 100).toFixed(1) + '%';
     var idx = Math.round(frac);
