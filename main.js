@@ -911,6 +911,21 @@
     background:linear-gradient(90deg,#b79cff,#e2a6e6 58%,#ffd166);
     box-shadow:0 0 14px rgba(183,156,250,.55); }
 
+  /* ---- the nav contracts to the logo as he travels down, and opens back up on the way up ---- */
+  .nav.is-hidden{ transform:none !important; }
+  .nav{ transition:background .4s ease, border-color .4s ease, width .55s var(--ease), right .55s var(--ease),
+    padding .45s var(--ease), gap .45s var(--ease), border-radius .55s var(--ease), box-shadow .45s var(--ease); }
+  .nav.is-compact{ left:auto; right:clamp(12px,3vw,26px); width:74px; padding:0; gap:0;
+    justify-content:center; overflow:hidden; border-radius:18px;
+    background:rgba(9,7,18,.86); border:1px solid rgba(183,156,250,.26);
+    box-shadow:0 12px 34px rgba(0,0,0,.5); backdrop-filter:blur(18px) saturate(140%); }
+  .nav.is-compact .nav__links, .nav.is-compact .nav__cta{ opacity:0; visibility:hidden; pointer-events:none; }
+  .nav.is-compact .nav__logo-dot{ opacity:0; }
+  @media (max-width:1100px){
+    .nav.is-compact{ width:116px; }
+    .nav.is-compact .nav__burger{ opacity:1; visibility:visible; pointer-events:auto; }
+  }
+
   /* ---- projects as planets: the name at rest, the full card one move away ---- */
   .planets-stage{ margin-top:34px; }
   .planets{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px; }
@@ -2208,6 +2223,26 @@
     const kick = function () { if (!raf) raf = requestAnimationFrame(paint); };
     window.addEventListener("scroll", kick, { passive: true });
     window.addEventListener("resize", kick);
+    paint();
+  })();
+
+  /* ---------------- the nav that contracts to the logo ---------------- */
+  (function compactNav() {
+    const nav = document.getElementById("nav");
+    if (!nav) return;
+    let last = window.scrollY, raf = null;
+    const paint = function () {
+      raf = null;
+      const y = window.scrollY;
+      const goingDown = y > last;
+      last = y;
+      if (y < 120) nav.classList.remove("is-compact");
+      else if (goingDown && y > 200) nav.classList.add("is-compact");
+      else if (!goingDown) nav.classList.remove("is-compact");
+    };
+    const kick = function () { if (!raf) raf = requestAnimationFrame(paint); };
+    window.addEventListener("scroll", kick, { passive: true });
+    nav.addEventListener("focusin", function () { nav.classList.remove("is-compact"); });
     paint();
   })();
 
