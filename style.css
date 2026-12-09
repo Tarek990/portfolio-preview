@@ -4,20 +4,22 @@
    ========================================================= */
 
 :root {
-  --acc: #b79cff;          /* primary violet: the one place the accent is set */
-  --acc-rgb: 183, 156, 250;
-  --acc-deep: #8b6ce8;     /* mauve shadow */
-  --acc-soft: #e7dcff;     /* pale mauve text */
-  --warm: #ffd166;         /* the single warm emphasis */
-  --bg: #07070c;
-  --bg-2: #0c0c14;
-  --panel: #101018;
-  --line: rgba(255, 255, 255, 0.09);
-  --ink: #f3f1e9;
-  --muted: #9c9cad;
+  --font-display: "Fraunces", var(--font-display), Georgia, serif;
+  --acc: #f4b860;          /* amber: the single accent */
+  --acc-rgb: 244, 184, 96;
+  --acc-deep: #c8811f;     /* burnt amber shadow */
+  --acc-soft: #ffe9c2;     /* pale warm highlight */
+  --warm: #ffc773;         /* the one warm emphasis */
+  --cool: #7fb8c9;         /* the one cool counterpoint, used sparingly */
+  --bg: #0a0806;
+  --bg-2: #12100c;
+  --panel: #17140f;
+  --line: rgba(255, 240, 220, 0.10);
+  --ink: #f6f1e7;
+  --muted: #a89f92;
   --lime: var(--acc);
-  --violet: #7b5cff;
-  --orange: #ff7a3d;
+  --violet: var(--cool);
+  --orange: #ff9a4d;
   --radius: 22px;
   --ease: cubic-bezier(0.22, 0.68, 0.16, 1);
   --max: 1220px;
@@ -60,7 +62,7 @@ h1,
 h2,
 h3 {
   margin: 0;
-  font-family: "Bricolage Grotesque", "Inter", sans-serif;
+  font-family: var(--font-display), "Inter", sans-serif;
   font-weight: 800;
   line-height: 0.94;
   letter-spacing: -0.03em;
@@ -78,7 +80,7 @@ ul {
 
 ::selection {
   background: var(--lime);
-  color: #07070c;
+  color: #0a0806;
 }
 
 /* ---------- atmosphere ---------- */
@@ -104,7 +106,7 @@ ul {
   background: radial-gradient(
     circle,
     rgba(var(--acc-rgb), 0.09),
-    rgba(123, 92, 255, 0.05) 45%,
+    rgba(127, 184, 201, 0.05) 45%,
     transparent 68%
   );
   pointer-events: none;
@@ -154,7 +156,7 @@ ul {
   display: flex;
   align-items: baseline;
   gap: 4px;
-  font-family: "Bricolage Grotesque", sans-serif;
+  font-family: var(--font-display), sans-serif;
   font-weight: 800;
   font-size: 20px;
   letter-spacing: -0.04em;
@@ -171,7 +173,7 @@ ul {
 .nav__logo:hover .nav__logo-mark {
   background: var(--lime);
   border-color: var(--lime);
-  color: #07070c;
+  color: #0a0806;
 }
 
 .nav__logo-dot {
@@ -257,7 +259,7 @@ ul {
 
 .btn {
   --btn-bg: var(--ink);
-  --btn-fg: #07070c;
+  --btn-fg: #0a0806;
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -294,7 +296,7 @@ ul {
 
 .btn--lime {
   --btn-bg: var(--lime);
-  --btn-fg: #07070c;
+  --btn-fg: #0a0806;
   box-shadow: 0 12px 34px -16px rgba(var(--acc-rgb), 0.85);
 }
 
@@ -449,7 +451,7 @@ ul {
   height: 680px;
   left: -14%;
   bottom: -26%;
-  background: radial-gradient(circle, rgba(123, 92, 255, 0.45), transparent 66%);
+  background: radial-gradient(circle, rgba(127, 184, 201, 0.45), transparent 66%);
   animation: drift 22s ease-in-out infinite alternate-reverse;
 }
 
@@ -538,7 +540,7 @@ ul {
 
 .hero__title-line--outline {
   color: transparent;
-  -webkit-text-stroke: 1.6px rgba(243, 241, 233, 0.55);
+  -webkit-text-stroke: 1.6px rgba(246, 241, 231, 0.55);
   margin-left: -0.02em;
 }
 
@@ -612,7 +614,7 @@ ul {
   right: 1%;
   top: 6%;
   bottom: 1%;
-  background: linear-gradient(150deg, var(--lime), #8b6ce8 58%, var(--violet));
+  background: linear-gradient(150deg, var(--lime), #c8811f 58%, var(--violet));
   border-radius: 56% 44% 48% 52% / 48% 54% 46% 52%;
   opacity: 0.95;
   animation: morph 14s ease-in-out infinite;
@@ -668,7 +670,7 @@ ul {
   bottom: 5%;
   z-index: 3;
   background: var(--ink);
-  color: #07070c;
+  color: #0a0806;
   font-family: "JetBrains Mono", monospace;
   font-size: 11px;
   letter-spacing: 0.12em;
@@ -757,7 +759,7 @@ ul {
 
 .doodle {
   position: absolute;
-  color: rgba(243, 241, 233, 0.5);
+  color: rgba(246, 241, 231, 0.5);
 }
 
 .doodle--arrow {
@@ -812,12 +814,12 @@ ul {
 }
 
 .marquee__track span {
-  font-family: "Bricolage Grotesque", sans-serif;
+  font-family: var(--font-display), sans-serif;
   font-size: clamp(1rem, 1.7vw, 1.32rem);
   font-weight: 600;
   letter-spacing: -0.01em;
   white-space: nowrap;
-  color: rgba(243, 241, 233, 0.82);
+  color: rgba(246, 241, 231, 0.82);
 }
 
 .marquee__track i {
@@ -842,7 +844,7 @@ ul {
 /* ---------- about ---------- */
 
 .about__lead {
-  font-family: "Bricolage Grotesque", sans-serif;
+  font-family: var(--font-display), sans-serif;
   font-size: clamp(1.4rem, 3vw, 2.3rem);
   line-height: 1.26;
   font-weight: 600;
@@ -881,7 +883,7 @@ ul {
 
 .about__stats strong {
   display: block;
-  font-family: "Bricolage Grotesque", sans-serif;
+  font-family: var(--font-display), sans-serif;
   font-size: clamp(1.9rem, 3.4vw, 2.7rem);
   font-weight: 800;
   letter-spacing: -0.04em;
@@ -907,7 +909,7 @@ ul {
 
 .marquee__track--outline span {
   color: transparent;
-  -webkit-text-stroke: 1px rgba(243, 241, 233, 0.42);
+  -webkit-text-stroke: 1px rgba(246, 241, 231, 0.42);
   font-size: clamp(1.5rem, 3.4vw, 2.6rem);
   font-weight: 700;
   text-transform: uppercase;
@@ -1092,7 +1094,7 @@ ul {
   font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgba(243, 241, 233, 0.72);
+  color: rgba(246, 241, 231, 0.72);
   border: 1px solid var(--line);
   border-radius: 999px;
   padding: 5px 11px;
@@ -1308,7 +1310,7 @@ ul {
 
 .footer__note b {
   font-weight: 500;
-  color: rgba(243, 241, 233, 0.75);
+  color: rgba(246, 241, 231, 0.75);
   margin-left: 6px;
 }
 
@@ -1330,7 +1332,7 @@ ul {
   z-index: 80;
   transform: translate(-50%, 140%);
   background: var(--lime);
-  color: #07070c;
+  color: #0a0806;
   font-size: 13.5px;
   font-weight: 600;
   padding: 12px 22px;
@@ -1546,13 +1548,13 @@ ul {
 }
 
 .band__track span {
-  font-family: "Bricolage Grotesque", sans-serif;
+  font-family: var(--font-display), sans-serif;
   font-size: clamp(2rem, 6vw, 4.6rem);
   font-weight: 800;
   letter-spacing: -0.04em;
   text-transform: uppercase;
   color: transparent;
-  -webkit-text-stroke: 1px rgba(243, 241, 233, 0.45);
+  -webkit-text-stroke: 1px rgba(246, 241, 231, 0.45);
   white-space: nowrap;
 }
 
@@ -1639,7 +1641,7 @@ ul {
   font-size: 10.5px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #07070c;
+  color: #0a0806;
   opacity: 0;
   transform: scale(0.8);
   transition: opacity 0.25s ease, transform 0.25s var(--ease);
@@ -1973,7 +1975,7 @@ div[id="top"] {
     radial-gradient(2px 2px at 41% 14%, rgba(var(--acc-rgb), 0.6), transparent 100%),
     radial-gradient(1.2px 1.2px at 58% 38%, rgba(255, 255, 255, 0.5), transparent 100%),
     radial-gradient(1.6px 1.6px at 69% 12%, rgba(255, 255, 255, 0.6), transparent 100%),
-    radial-gradient(1.4px 1.4px at 78% 56%, rgba(123, 92, 255, 0.7), transparent 100%),
+    radial-gradient(1.4px 1.4px at 78% 56%, rgba(127, 184, 201, 0.7), transparent 100%),
     radial-gradient(1.9px 1.9px at 88% 28%, rgba(255, 255, 255, 0.55), transparent 100%),
     radial-gradient(1.2px 1.2px at 33% 82%, rgba(255, 255, 255, 0.45), transparent 100%),
     radial-gradient(1.5px 1.5px at 8% 74%, rgba(255, 255, 255, 0.5), transparent 100%),
@@ -1997,6 +1999,17 @@ div[id="top"] {
     animation: none;
   }
 }
+
+/* ---------- the hero is type-led: no cartoon character in the first screen ---------- */
+/* SWITCH: delete the next rule to bring the astronaut back on desktop. */
+.hero__visual {
+  display: none !important;
+}
+
+.hero__copy {
+  max-width: 780px;
+}
+
 
 /* ---------- phones: the hero is copy, buttons, stats and the marquee ---------- */
 /* SWITCH: the cartoon block and the card are off on phones. Delete these two
