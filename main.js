@@ -492,7 +492,7 @@
       const rr = radius * (1.04 + i * 0.13);
       ctx.beginPath();
       ctx.ellipse(0, 0, rr, rr * 0.28, 0, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(200,255,61,${0.1 - i * 0.025})`;
+      ctx.strokeStyle = `rgba(183,156,250,${0.1 - i * 0.025})`;
       ctx.lineWidth = 1;
       ctx.stroke();
     }
@@ -510,7 +510,7 @@
       ctx.fillStyle =
         p.hue === "violet"
           ? `rgba(123,92,255,${alpha * 0.9})`
-          : `rgba(200,255,61,${alpha})`;
+          : `rgba(183,156,250,${alpha})`;
       ctx.fill();
     }
 
@@ -530,8 +530,8 @@
         s === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
       }
       const grad = ctx.createLinearGradient(cx + a.x, cy + a.y, cx + b.x, cy + b.y);
-      grad.addColorStop(0, "rgba(200,255,61,0.0)");
-      grad.addColorStop(0.5, "rgba(200,255,61,0.22)");
+      grad.addColorStop(0, "rgba(183,156,250,0.0)");
+      grad.addColorStop(0.5, "rgba(183,156,250,0.22)");
       grad.addColorStop(1, "rgba(123,92,255,0.0)");
       ctx.strokeStyle = grad;
       ctx.lineWidth = 1;
@@ -548,7 +548,7 @@
         const py = cy + y * (1 + bulge / radius / 2) - bulge * 0.5;
         ctx.beginPath();
         ctx.arc(px, py, 2.1, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(200,255,61,0.95)";
+        ctx.fillStyle = "rgba(183,156,250,0.95)";
         ctx.fill();
       }
     });
