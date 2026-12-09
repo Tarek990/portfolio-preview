@@ -660,16 +660,22 @@
   requestAnimationFrame(frame);
 })();
 
-/* toys.js - playful mouse toys: his own card, throwable chips, springy portrait,
-   click bursts, a scored mini game and a hidden easter egg.
+/* toys.js - the hands-on layer: his card you can drag and flip, a skills ball you can
+   spin, throwable tech chips, a springy portrait, click bursts and a hidden easter egg.
    Vanilla only. Respects reduced motion. Pauses when the tab is hidden. */
 (() => {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const fine = window.matchMedia("(pointer: fine)").matches;
 
   /* ---------------- styles ---------------- */
   const css = document.createElement("style");
   css.textContent = `
+  /* nothing here should ever paint a selection highlight */
+  .portrait, .portrait *, .float-chip, .float-chip *, .idcard, .idcard *, .toy, .toy *,
+  .portrait img, .float-chip img, .idcard img, .skillsball, .skillsball * {
+    -webkit-user-select:none; user-select:none; -webkit-user-drag:none; user-drag:none;
+  }
+  .portrait img{ pointer-events:none; }
+
   .float-chip{ cursor:grab; touch-action:none; will-change:transform; }
   .float-chip.is-dragging{ cursor:grabbing; z-index:6; }
   .portrait{ touch-action:pan-y; }
@@ -680,19 +686,20 @@
     opacity:0; transition:opacity .3s ease; }
   .portrait:hover .portrait__grab{ opacity:1; }
 
-  /* nothing here should ever paint a selection highlight */
-  .portrait, .portrait *, .float-chip, .float-chip *, .idcard, .idcard *, .toy, .toy *,
-  .portrait img, .float-chip img, .idcard img {
-    -webkit-user-select:none; user-select:none; -webkit-user-drag:none; user-drag:none;
-  }
-  .portrait img{ pointer-events:none; }
-
-  .idcard{ position:absolute; top:0; left:0; width:288px; padding:14px 16px 15px; border-radius:16px;
-    background:linear-gradient(150deg,rgba(24,26,20,.96),rgba(14,15,12,.96));
-    border:1px solid rgba(200,255,61,.35); box-shadow:0 18px 40px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.4) inset;
-    cursor:grab; touch-action:none; z-index:5; will-change:transform;
-    display:flex; gap:12px; align-items:center; }
-  .idcard.is-held{ cursor:grabbing; border-color:rgba(200,255,61,.75); box-shadow:0 26px 54px rgba(0,0,0,.6), 0 0 30px rgba(200,255,61,.22); }
+  /* ---- his card: drag it, fling it, flip it ---- */
+  .idcard{ position:absolute; top:0; left:0; width:288px; height:132px; perspective:900px;
+    cursor:grab; touch-action:none; z-index:5; will-change:transform; }
+  .idcard.is-held{ cursor:grabbing; }
+  .idcard__inner{ position:relative; width:100%; height:100%; transform-style:preserve-3d;
+    transition:transform .65s cubic-bezier(.2,.8,.2,1); }
+  .idcard.is-flipped .idcard__inner{ transform:rotateY(180deg); }
+  .idcard__face{ position:absolute; inset:0; border-radius:16px; padding:14px 16px;
+    background:linear-gradient(150deg,rgba(24,26,20,.97),rgba(14,15,12,.97));
+    border:1px solid rgba(200,255,61,.35); box-shadow:0 18px 40px rgba(0,0,0,.55);
+    -webkit-backface-visibility:hidden; backface-visibility:hidden;
+    display:flex; gap:12px; align-items:center; overflow:hidden; }
+  .idcard.is-held .idcard__face{ border-color:rgba(200,255,61,.8); box-shadow:0 26px 54px rgba(0,0,0,.6), 0 0 30px rgba(200,255,61,.2); }
+  .idcard__back{ transform:rotateY(180deg); display:block; padding:12px 14px; }
   .idcard__logo{ flex:0 0 34px; height:34px; border-radius:10px; display:grid; place-items:center;
     background:#c8ff3d; color:#0e1406; font-family:"JetBrains Mono",monospace; font-size:12px; font-weight:700; }
   .idcard__body{ display:flex; flex-direction:column; gap:2px; min-width:0; }
@@ -704,9 +711,13 @@
   .idcard__hint{ position:absolute; right:10px; top:8px; font-family:"JetBrains Mono",monospace;
     font-size:8px; letter-spacing:.12em; text-transform:uppercase; color:rgba(244,244,240,.4); }
   .idcard.is-known .idcard__hint{ display:none; }
+  .idcard__back b{ display:block; font-family:"JetBrains Mono",monospace; font-size:9px; letter-spacing:.14em;
+    text-transform:uppercase; color:rgba(200,255,61,.8); margin-bottom:7px; }
+  .idcard__skills{ display:flex; flex-wrap:wrap; gap:5px; }
+  .idcard__skills span{ font-family:"JetBrains Mono",monospace; font-size:9.5px; letter-spacing:.04em;
+    color:rgba(244,244,240,.86); border:1px solid rgba(244,244,240,.16); border-radius:999px; padding:2px 7px; }
 
-  .toyfx{ position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:60; }
-
+  /* ---- skills ball ---- */
   .toy{ max-width:1040px; margin:0 auto; padding:0 6vw 96px; opacity:0; transform:translateY(26px);
     transition:opacity .9s cubic-bezier(.2,.8,.2,1), transform .9s cubic-bezier(.2,.8,.2,1); }
   .toy.is-in{ opacity:1; transform:none; }
@@ -716,26 +727,22 @@
   .toy__copy{ flex:1 1 240px; }
   .toy__copy h3{ font-size:22px; margin:0 0 8px; letter-spacing:-.01em; }
   .toy__copy p{ margin:0; color:var(--muted,#a9a9a2); font-size:14.5px; line-height:1.6; }
-  .toy__copy .toy__best{ margin-top:12px; font-family:"JetBrains Mono",monospace; font-size:11px;
-    letter-spacing:.12em; text-transform:uppercase; color:rgba(244,244,240,.5); }
-  .toy__pad{ position:relative; flex:0 0 300px; height:190px; border-radius:16px;
-    background:radial-gradient(circle at 50% 45%,rgba(200,255,61,.10),transparent 70%);
-    border:1px dashed rgba(200,255,61,.25); overflow:hidden; touch-action:none; cursor:crosshair; }
-  .toy__dot{ position:absolute; width:26px; height:26px; margin:-13px 0 0 -13px; border-radius:50%;
-    background:var(--lime,#c8ff3d); box-shadow:0 0 18px rgba(200,255,61,.6); cursor:pointer;
-    transition:width .2s ease,height .2s ease,margin .2s ease; }
-  .toy__hud{ position:absolute; left:12px; top:10px; font-family:"JetBrains Mono",monospace;
-    font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:rgba(244,244,240,.6); }
-  .toy__hud b{ color:var(--lime,#c8ff3d); }
-  .toy__again{ position:absolute; inset:0; display:grid; place-items:center; cursor:pointer;
-    font-family:"JetBrains Mono",monospace; font-size:11px; letter-spacing:.14em; text-transform:uppercase;
-    color:#0e1406; background:rgba(200,255,61,.92); }
+  .toy__copy .toy__hint{ margin-top:12px; font-family:"JetBrains Mono",monospace; font-size:11px;
+    letter-spacing:.12em; text-transform:uppercase; color:rgba(244,244,240,.45); }
+  .skillsball{ position:relative; flex:0 0 300px; height:230px; border-radius:18px; overflow:hidden;
+    background:radial-gradient(circle at 50% 46%,rgba(200,255,61,.10),transparent 68%);
+    border:1px dashed rgba(200,255,61,.22); cursor:grab; touch-action:none; }
+  .skillsball.is-held{ cursor:grabbing; }
+  .skillsball span{ position:absolute; left:50%; top:50%; font-family:"JetBrains Mono",monospace;
+    font-size:11px; letter-spacing:.06em; color:#e8ffb0; white-space:nowrap; will-change:transform,opacity; }
+  @media (max-width:720px){ .skillsball{ flex:1 1 100%; } .idcard{ width:250px; height:124px; } }
+
+  .toyfx{ position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:60; }
   .toy__toast{ position:fixed; left:50%; bottom:28px; transform:translate(-50%,16px); z-index:70;
     background:rgba(200,255,61,.96); color:#0e1406; font-family:"JetBrains Mono",monospace;
     font-size:11px; letter-spacing:.12em; text-transform:uppercase; padding:10px 16px; border-radius:999px;
     opacity:0; transition:opacity .3s ease, transform .3s ease; pointer-events:none; }
   .toy__toast.is-on{ opacity:1; transform:translate(-50%,0); }
-  @media (max-width:720px){ .toy__pad{ flex:1 1 100%; } .idcard{ width:250px; padding:12px 14px; } }
   @media (prefers-reduced-motion:reduce){ .toy{ opacity:1; transform:none; } }
   `;
   document.head.appendChild(css);
@@ -813,7 +820,7 @@
 
   /* click bursts on anything the page treats as interactive */
   document.addEventListener("pointerdown", (e) => {
-    const t = e.target.closest("a, button, [data-cursor], .skill, .project, .float-chip, .idcard, .toy__pad");
+    const t = e.target.closest("a, button, [data-cursor], .skill, .project, .float-chip, .idcard, .skillsball");
     if (!t) return;
     burst(e.clientX, e.clientY, 12, 1, 3.4);
   }, { passive: true });
@@ -865,7 +872,6 @@
       chip.classList.add("is-dragging");
       try { chip.setPointerCapture(e.pointerId); } catch (err) {}
       start();
-      e.preventDefault();
     });
     chip.addEventListener("pointermove", (e) => {
       if (!dragging) return;
@@ -962,25 +968,33 @@
     portrait.addEventListener("pointercancel", release);
   }
 
-  /* ---------------- his card: grab it, throw it, click to copy ---------------- */
+  /* ---------------- his card: drag, fling, flip ---------------- */
   const hero = document.querySelector(".hero");
   if (hero && !reduce) {
+    const SKILLS = ["React", "Next.js", "TypeScript", "JavaScript", "Tailwind", "Redux", "REST APIs", "Git"];
     const card = document.createElement("div");
     card.className = "idcard";
     card.setAttribute("role", "button");
     card.setAttribute("tabindex", "0");
-    card.setAttribute("aria-label", "Tarek's card. Drag it to move it, click it to copy his email.");
+    card.setAttribute("aria-label", "Tarek's card. Drag it, or click it to flip and read his skills.");
     card.innerHTML = `
-      <span class="idcard__logo">TE</span>
-      <span class="idcard__body">
-        <b>Tarek Eltohamy</b>
-        <span>Front-end developer</span>
-        <em>tarekeltohamy74@gmail.com</em>
-      </span>
-      <span class="idcard__hint">drag me</span>`;
+      <div class="idcard__inner">
+        <div class="idcard__face">
+          <span class="idcard__logo">TE</span>
+          <span class="idcard__body">
+            <b>Tarek Eltohamy</b>
+            <span>Front-end developer</span>
+            <em>tarekeltohamy74@gmail.com</em>
+          </span>
+        </div>
+        <div class="idcard__face idcard__back">
+          <b>what he builds with</b>
+          <span class="idcard__skills">${SKILLS.map((s) => `<span>${s}</span>`).join("")}</span>
+        </div>
+      </div>
+      <span class="idcard__hint">drag / flip</span>`;
     hero.appendChild(card);
 
-    const EMAIL = "tarekeltohamy74@gmail.com";
     let x = 0, y = 0, vx = 0, vy = 0, rot = 0, held = false, raf = null, last = 0;
     let inView = true, moved = 0, downAt = 0, px = 0, py = 0;
 
@@ -1022,6 +1036,10 @@
       if (!raf) raf = requestAnimationFrame(frame);
       last = 0;
     };
+    const flip = () => {
+      card.classList.toggle("is-flipped");
+      burst(window.innerWidth * 0.25, window.innerHeight * 0.55, 10, 1, 3);
+    };
 
     card.addEventListener("pointerdown", (e) => {
       e.preventDefault();
@@ -1055,7 +1073,9 @@
       if (!held) return;
       held = false;
       card.classList.remove("is-held");
-      if (moved < 6 && Date.now() - downAt < 600) copyEmail();
+      const flick = Math.abs(vx) > 9 || Math.abs(x) > 70;
+      if (moved < 6 && Date.now() - downAt < 600) flip();
+      else if (flick) flip();
       kick();
     };
     card.addEventListener("pointerup", drop);
@@ -1065,30 +1085,8 @@
       kick();
     });
     card.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); copyEmail(); }
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); }
     });
-
-    const copyEmail = () => {
-      const done = () => {
-        const t = document.createElement("div");
-        t.className = "toy__toast is-on";
-        t.textContent = "email copied";
-        document.body.appendChild(t);
-        setTimeout(() => { t.classList.remove("is-on"); setTimeout(() => t.remove(), 400); }, 1500);
-        burst(window.innerWidth * 0.5, window.innerHeight * 0.45, 18, 1, 4);
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(EMAIL).then(done).catch(done);
-      } else {
-        const ta = document.createElement("textarea");
-        ta.value = EMAIL;
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand("copy"); } catch (err) {}
-        ta.remove();
-        done();
-      }
-    };
 
     if ("ResizeObserver" in window) new ResizeObserver(dock).observe(hero);
     dock();
@@ -1098,7 +1096,7 @@
     }, { threshold: 0.1 }).observe(hero);
   }
 
-  /* ---------------- catch the dot mini game ---------------- */
+  /* ---------------- skills ball: spin it to read it ---------------- */
   const footer = document.querySelector("footer.footer");
   if (footer && !document.querySelector(".toy")) {
     const section = document.createElement("section");
@@ -1106,109 +1104,124 @@
     section.innerHTML = `
       <div class="toy__card">
         <div class="toy__copy">
-          <h3>Catch the dot</h3>
-          <p>Fifteen seconds. Every catch makes the next one smaller, and a clean streak scores double.
-             It is the only thing on this page that keeps score.</p>
-          <div class="toy__best">best run <b id="toyBest">0</b></div>
+          <h3>Spin the stack</h3>
+          <p>Everything on this ball is something he actually builds with. Grab it, spin it,
+             throw it: it keeps turning and slows down on its own.</p>
+          <div class="toy__hint">drag to spin / throw it</div>
         </div>
-        <div class="toy__pad" id="toyPad" role="application" aria-label="Catch the dot mini game">
-          <span class="toy__hud">score <b id="toyScore">0</b> / <span id="toyTime">15</span>s / x<span id="toyStreak">1</span></span>
-        </div>
+        <div class="skillsball" id="skillsBall" role="img" aria-label="Ball of Tarek's skills: React, Next.js, TypeScript, JavaScript, Tailwind, Redux, REST APIs, Git"></div>
       </div>`;
     footer.parentNode.insertBefore(section, footer);
 
     new IntersectionObserver((entries, obs) => {
-      if (entries[0].isIntersecting) { section.classList.add("is-in"); obs.disconnect(); }
+      if (entries[0].isIntersecting) { section.classList.add("is-in"); obs.disabled = true; }
     }, { threshold: 0.15 }).observe(section);
 
-    const pad = section.querySelector("#toyPad");
-    const scoreEl = section.querySelector("#toyScore");
-    const timeEl = section.querySelector("#toyTime");
-    const streakEl = section.querySelector("#toyStreak");
-    const bestEl = section.querySelector("#toyBest");
-
-    const BEST = "tarekToyBest";
-    let best = 0;
-    try { best = parseInt(localStorage.getItem(BEST) || "0", 10) || 0; } catch (err) { best = 0; }
-    bestEl.textContent = String(best);
-
-    let score = 0;
-    let streak = 0;
-    let left = 15;
-    let running = false;
-    let timer = null;
-    let dot = null;
-    let started = false;
-
-    const move = () => {
-      if (!dot) return;
-      const w = pad.clientWidth;
-      const h = pad.clientHeight;
-      dot.style.left = `${30 + Math.random() * (w - 60)}px`;
-      dot.style.top = `${38 + Math.random() * (h - 76)}px`;
-    };
-
-    const stop = () => {
-      running = false;
-      clearInterval(timer);
-      if (dot) { dot.remove(); dot = null; }
-      const again = document.createElement("div");
-      again.className = "toy__again";
-      again.textContent = `again / score ${score}`;
-      again.addEventListener("pointerdown", (e) => { e.stopPropagation(); again.remove(); start(); });
-      pad.appendChild(again);
-    };
-
-    const start = () => {
-      if (running) return;
-      started = true;
-      score = 0;
-      streak = 0;
-      left = 15;
-      scoreEl.textContent = "0";
-      streakEl.textContent = "1";
-      timeEl.textContent = "15";
-      pad.querySelector(".toy__again")?.remove();
-      dot = document.createElement("div");
-      dot.className = "toy__dot";
-      pad.appendChild(dot);
-      move();
-      running = true;
-      timer = setInterval(() => {
-        left -= 1;
-        timeEl.textContent = String(left);
-        if (left <= 0) stop();
-      }, 1000);
-    };
-
-    pad.addEventListener("pointerdown", (e) => {
-      if (!started || (!running && !pad.querySelector(".toy__dot"))) { start(); return; }
-      if (!running) return;
-      const d = e.target.closest(".toy__dot");
-      if (!d) { streak = 0; streakEl.textContent = "1"; return; }
-      streak += 1;
-      const mult = streak >= 6 ? 3 : streak >= 3 ? 2 : 1;
-      score += mult;
-      scoreEl.textContent = String(score);
-      streakEl.textContent = String(mult);
-      const r = d.getBoundingClientRect();
-      burst(r.left + r.width / 2, r.top + r.height / 2, 10, 1, 3);
-      const shrink = Math.max(12, 26 - score * 0.9);
-      d.style.width = shrink + "px";
-      d.style.height = shrink + "px";
-      d.style.margin = `${-shrink / 2}px 0 0 ${-shrink / 2}px`;
-      move();
-      if (score > best) {
-        best = score;
-        bestEl.textContent = String(best);
-        try { localStorage.setItem(BEST, String(best)); } catch (err) {}
-      }
+    const ball = section.querySelector("#skillsBall");
+    const WORDS = ["React", "Next.js", "TypeScript", "JavaScript", "Tailwind", "Redux", "REST APIs", "Git", "HTML5", "CSS3", "Responsive UI", "Bootstrap"];
+    const nodes = WORDS.map((w) => {
+      const el = document.createElement("span");
+      el.textContent = w;
+      ball.appendChild(el);
+      return el;
     });
+    const N = nodes.length;
+    const pts = nodes.map((_, i) => {
+      const off = 2 / N;
+      const inc = Math.PI * (3 - Math.sqrt(5));
+      const y = i * off - 1 + off / 2;
+      const r = Math.sqrt(Math.max(0, 1 - y * y));
+      const phi = i * inc;
+      return { x: Math.cos(phi) * r, y, z: Math.sin(phi) * r };
+    });
+
+    let rx = -0.15, ry = 0, vrx = 0, vry = 0.004;
+    let held = false, px = 0, py = 0, raf = null, last = 0, inView = false;
+
+    const render = () => {
+      const w = ball.clientWidth, h = ball.clientHeight;
+      const R = Math.min(w, h) * 0.36;
+      const persp = R * 3.2;
+      const cx = Math.cos(rx), sx = Math.sin(rx);
+      const cy = Math.cos(ry), sy = Math.sin(ry);
+      for (let i = 0; i < N; i++) {
+        const p = pts[i];
+        const x1 = p.x * cy - p.z * sy;
+        const z1 = p.x * sy + p.z * cy;
+        const y1 = p.y * cx - z1 * sx;
+        const z2 = p.y * sx + z1 * cx;
+        const sc = persp / (persp - z2 * R);
+        const el = nodes[i];
+        el.style.transform = `translate(-50%,-50%) translate3d(${(x1 * R * sc).toFixed(1)}px,${(y1 * R * sc).toFixed(1)}px,0) scale(${sc.toFixed(3)})`;
+        el.style.opacity = (0.18 + 0.82 * ((z2 + 1) / 2)).toFixed(3);
+        el.style.zIndex = String(100 + Math.round(z2 * 50));
+        el.style.filter = z2 < -0.2 ? "blur(0.6px)" : "none";
+      }
+    };
+    const frame = (t) => {
+      const dt = Math.min(34, t - (last || t)) / 16.7;
+      last = t;
+      if (!held) {
+        rx += vrx * dt;
+        ry += vry * dt;
+        vrx *= 0.97;
+        vry *= 0.97;
+        if (!reduce && Math.abs(vry) < 0.004) vry += 0.0035;
+        if (Math.abs(vrx) < 0.0008) vrx = 0;
+        rx = Math.max(-1.1, Math.min(1.1, rx));
+      }
+      render();
+      if (!inView || document.hidden) { raf = null; last = 0; return; }
+      raf = requestAnimationFrame(frame);
+    };
+    const kick = () => {
+      if (!raf) raf = requestAnimationFrame(frame);
+      last = 0;
+    };
+
+    ball.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      clearSel();
+      held = true;
+      ball.classList.add("is-held");
+      px = e.clientX;
+      py = e.clientY;
+      vrx = 0;
+      vry = 0;
+      try { ball.setPointerCapture(e.pointerId); } catch (err) {}
+      kick();
+    });
+    ball.addEventListener("pointermove", (e) => {
+      if (!held) return;
+      const dx = e.clientX - px;
+      const dy = e.clientY - py;
+      px = e.clientX;
+      py = e.clientY;
+      ry += dx * 0.008;
+      rx += dy * 0.006;
+      rx = Math.max(-1.1, Math.min(1.1, rx));
+      vry = dx * 0.008;
+      vrx = dy * 0.006;
+      render();
+    });
+    const release = () => {
+      if (!held) return;
+      held = false;
+      ball.classList.remove("is-held");
+      kick();
+    };
+    ball.addEventListener("pointerup", release);
+    ball.addEventListener("pointercancel", release);
+
+    render();
+    new IntersectionObserver((entries) => {
+      inView = entries[0].isIntersecting;
+      if (inView) kick();
+    }, { threshold: 0.1 }).observe(section);
   }
 
   /* ---------------- hidden easter egg: type "play" ---------------- */
   let typed = "";
-  let toastTimer = null;
   window.addEventListener("keydown", (e) => {
     if (e.key.length !== 1) return;
     typed = (typed + e.key.toLowerCase()).slice(-6);
@@ -1218,8 +1231,7 @@
       t.className = "toy__toast is-on";
       t.textContent = "you found the toy box";
       document.body.appendChild(t);
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
+      setTimeout(() => {
         t.classList.remove("is-on");
         setTimeout(() => t.remove(), 400);
       }, 1800);
