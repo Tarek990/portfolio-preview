@@ -2398,7 +2398,7 @@
   );
 })();
 
-/* ---------------- projects open in place ---------------- */
+/* ---------------- projects: a stage that keeps up as the list grows ---------------- */
 (() => {
   const work = document.getElementById("work");
   if (!work) return;
@@ -2406,8 +2406,9 @@
   const planets = stage ? Array.from(stage.querySelectorAll(".planet")) : [];
   const cards = Array.from(work.querySelectorAll(".project"));
   if (!planets.length || !cards.length) return;
-
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const clean = (s) => (s || "").replace(/\s+/g, " ").trim();
+
   const data = planets.map((p, i) => {
     const name = clean((p.querySelector(".planet__name") || {}).textContent);
     const card =
@@ -2422,47 +2423,57 @@
       img: img ? img.getAttribute("src") : "",
       href: link ? link.href : "",
       desc: clean(desc ? desc.textContent : ""),
-      tags: tags.filter(Boolean).slice(0, 5),
-      mid: (p.style.getPropertyValue("--p-mid") || "#f4b860").trim(),
+      tags: Array.from(new Set(tags.filter(Boolean))).slice(0, 4),
     };
   });
 
-  work.classList.add("work--modal");
+  work.classList.add("work--stage");
 
-  const modal = document.createElement("div");
-  modal.className = "projmodal";
-  modal.setAttribute("role", "dialog");
-  modal.setAttribute("aria-modal", "true");
-  modal.setAttribute("aria-label", "Selected work");
-  modal.innerHTML =
-    '<div class="projmodal__panel" role="document">' +
-    '<button class="projmodal__close" type="button" aria-label="Close project">&times;</button>' +
-    '<div class="projmodal__art"><span class="projmodal__glyph" aria-hidden="true"></span><img alt="" /></div>' +
-    '<div class="projmodal__body">' +
-    '<p class="projmodal__label">Selected work</p>' +
-    '<h3 class="projmodal__title"></h3>' +
-    '<p class="projmodal__desc"></p>' +
-    '<ul class="projmodal__tags"></ul>' +
-    '<a class="projmodal__visit" target="_blank" rel="noopener"><span>Visit site</span><i>&rarr;</i></a>' +
-    "</div>" +
+  const box = document.createElement("div");
+  box.className = "pstage";
+  box.innerHTML =
+    '<div class="pstage__shot"><img alt="" /></div>' +
+    '<div class="pstage__meta">' +
+    '<p class="pstage__label">Selected work</p>' +
+    '<h3 class="pstage__name"></h3>' +
+    '<p class="pstage__desc"></p>' +
+    '<ul class="pstage__tags"></ul>' +
+    '<a class="pstage__visit" target="_blank" rel="noopener"><span>Visit site</span><i>&rarr;</i></a>' +
+    '<p class="pstage__count"></p>' +
     "</div>";
-  document.body.appendChild(modal);
+  stage.parentNode.insertBefore(box, stage);
 
-  const panel = modal.querySelector(".projmodal__panel");
-  const imgEl = modal.querySelector(".projmodal__art img");
-  const glyph = modal.querySelector(".projmodal__glyph");
-  const titleEl = modal.querySelector(".projmodal__title");
-  const descEl = modal.querySelector(".projmodal__desc");
-  const tagsEl = modal.querySelector(".projmodal__tags");
-  const visitEl = modal.querySelector(".projmodal__visit");
-  const closeEl = modal.querySelector(".projmodal__close");
-  let lastFocus = null;
+  const wrap = document.createElement("div");
+  wrap.className = "pstage__railwrap";
+  const prev = document.createElement("button");
+  prev.type = "button";
+  prev.className = "pstage__arrow pstage__arrow--prev";
+  prev.setAttribute("aria-label", "Previous projects");
+  prev.textContent = "\u2190";
+  const next = document.createElement("button");
+  next.type = "button";
+  next.className = "pstage__arrow pstage__arrow--next";
+  next.setAttribute("aria-label", "More projects");
+  next.textContent = "\u2192";
+  stage.parentNode.insertBefore(wrap, stage);
+  wrap.appendChild(prev);
+  wrap.appendChild(stage);
+  wrap.appendChild(next);
 
-  const open = (i) => {
+  const imgEl = box.querySelector(".pstage__shot img");
+  const nameEl = box.querySelector(".pstage__name");
+  const descEl = box.querySelector(".pstage__desc");
+  const tagsEl = box.querySelector(".pstage__tags");
+  const visitEl = box.querySelector(".pstage__visit");
+  const countEl = box.querySelector(".pstage__count");
+  const rail = stage.querySelector(".planets") || stage;
+
+  const pad = (n) => (n < 10 ? "0" + n : String(n));
+
+  const select = (i) => {
     const d = data[i];
     if (!d) return;
-    lastFocus = document.activeElement;
-    titleEl.textContent = d.name;
+    nameEl.textContent = d.name;
     descEl.textContent = d.desc;
     tagsEl.innerHTML = d.tags.map((t) => "<li>" + t + "</li>").join("");
     if (d.img) {
@@ -2472,18 +2483,19 @@
       imgEl.removeAttribute("src");
       imgEl.style.display = "none";
     }
-    glyph.style.setProperty("--g", d.mid);
     visitEl.href = d.href || "#";
     visitEl.style.display = d.href ? "inline-flex" : "none";
-    modal.classList.add("is-open");
-    document.documentElement.classList.add("is-locked");
-    panel.scrollTop = 0;
-    closeEl.focus({ preventScroll: true });
-  };
-  const close = () => {
-    modal.classList.remove("is-open");
-    document.documentElement.classList.remove("is-locked");
-    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+    countEl.textContent = pad(i + 1) + " / " + pad(data.length);
+    planets.forEach((p, j) => {
+      const on = j === i;
+      p.classList.toggle("is-active", on);
+      p.setAttribute("aria-pressed", String(on));
+    });
+    const tile = planets[i];
+    if (tile && rail.scrollTo) {
+      const target = tile.offsetLeft - (rail.clientWidth - tile.offsetWidth) / 2;
+      rail.scrollTo({ left: Math.max(0, target), behavior: reduce ? "auto" : "smooth" });
+    }
   };
 
   stage.addEventListener(
@@ -2493,21 +2505,146 @@
       if (!p) return;
       e.preventDefault();
       e.stopPropagation();
-      planets.forEach((x) => {
-        const on = x === p;
-        x.classList.toggle("is-active", on);
-        x.setAttribute("aria-pressed", String(on));
-      });
-      open(planets.indexOf(p));
+      select(planets.indexOf(p));
     },
     true
   );
-  closeEl.addEventListener("click", close);
-  modal.addEventListener("click", (e) => {
-    if (e.target === modal) close();
+
+  const step = () => Math.max(200, Math.round(rail.clientWidth * 0.7));
+  prev.addEventListener("click", () => rail.scrollBy({ left: -step(), behavior: reduce ? "auto" : "smooth" }));
+  next.addEventListener("click", () => rail.scrollBy({ left: step(), behavior: reduce ? "auto" : "smooth" }));
+
+  rail.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    const cur = planets.findIndex((p) => p.classList.contains("is-active"));
+    const nxt = Math.min(data.length - 1, Math.max(0, cur + (e.key === "ArrowRight" ? 1 : -1)));
+    select(nxt);
+    planets[nxt].focus({ preventScroll: true });
+    e.preventDefault();
   });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && modal.classList.contains("is-open")) close();
+
+  select(planets.findIndex((p) => p.classList.contains("is-active")) || 0);
+})();
+
+/* ---------------- one carved plate per section, plus a calm staggered reveal ---------------- */
+(() => {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const sky =
+    '<defs>' +
+    '<linearGradient id="rlSky" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0" stop-color="#0b0805"/><stop offset="0.5" stop-color="#221809"/><stop offset="1" stop-color="#3a2a16"/></linearGradient>' +
+    '<radialGradient id="rlSun"><stop offset="0" stop-color="#ffe9c2"/><stop offset="0.5" stop-color="#f4b860" stop-opacity="0.85"/><stop offset="1" stop-color="#f4b860" stop-opacity="0"/></radialGradient>' +
+    "</defs>";
+
+  const stars = Array.from({ length: 26 }, (_, i) => {
+    const x = 30 + ((i * 137) % 1140);
+    const y = 14 + ((i * 53) % 92);
+    const r = 1 + (i % 3) * 0.5;
+    return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '"/>';
+  }).join("");
+
+  const columns = Array.from({ length: 9 }, (_, i) => {
+    const x = 40 + i * 130;
+    return (
+      '<g transform="translate(' + x + ',0)">' +
+      '<rect x="0" y="58" width="34" height="92" fill="#f4b860" fill-opacity="0.13"/>' +
+      '<path d="M-6 58 L40 58 L34 46 L0 46 Z" fill="#f4b860" fill-opacity="0.26"/>' +
+      '<rect x="-2" y="44" width="38" height="4" fill="#f4b860" fill-opacity="0.3"/>' +
+      '<rect x="6" y="76" width="22" height="2" fill="#f6f1e7" fill-opacity="0.18"/>' +
+      '<rect x="6" y="90" width="14" height="2" fill="#f6f1e7" fill-opacity="0.16"/>' +
+      '<rect x="6" y="104" width="18" height="2" fill="#f6f1e7" fill-opacity="0.14"/>' +
+      "</g>"
+    );
+  }).join("");
+
+  const art = {
+    about:
+      '<svg viewBox="0 0 1200 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+      sky +
+      '<rect width="1200" height="180" fill="url(#rlSky)"/>' +
+      '<circle class="rl-sun" cx="900" cy="152" r="70" fill="url(#rlSun)"/>' +
+      '<g class="rl-stars" fill="#f6f1e7">' + stars + "</g>" +
+      '<path d="M0 150 C 180 116 300 128 430 150 C 560 172 700 136 860 146 C 980 154 1100 138 1200 150 L1200 180 L0 180 Z" fill="#150f08"/>' +
+      '<path d="M0 162 C 220 142 360 156 520 166 C 700 176 900 158 1200 168 L1200 180 L0 180 Z" fill="#0d0a06"/>' +
+      "</svg>",
+    experience:
+      '<svg viewBox="0 0 1200 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+      '<rect width="1200" height="180" fill="#0e0a06"/>' +
+      '<g stroke="#f4b860" stroke-opacity="0.28" fill="none"><path d="M0 40 H1200"/><path d="M0 152 H1200"/></g>' +
+      columns +
+      '<rect y="150" width="1200" height="30" fill="#0d0a06"/>' +
+      "</svg>",
+    contact:
+      '<svg viewBox="0 0 1200 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+      sky +
+      '<rect width="1200" height="180" fill="#0b0805"/>' +
+      '<circle class="rl-sun" cx="330" cy="140" r="86" fill="url(#rlSun)"/>' +
+      '<path d="M110 160 L330 34 L550 160 Z" fill="#2a1f12"/>' +
+      '<path d="M330 34 L550 160 L392 160 Z" fill="#0d0a06" fill-opacity="0.55"/>' +
+      '<path d="M600 160 L730 78 L860 160 Z" fill="#221a10"/>' +
+      '<path d="M730 78 L860 160 L784 160 Z" fill="#0d0a06" fill-opacity="0.5"/>' +
+      '<path d="M900 160 L1000 108 L1100 160 Z" fill="#1a140c"/>' +
+      '<rect y="158" width="1200" height="22" fill="#0d0a06"/>' +
+      "</svg>",
+  };
+
+  const place = (sec, key, before) => {
+    if (!sec || sec.querySelector(".relief")) return;
+    const fig = document.createElement("figure");
+    fig.className = "relief relief--" + key;
+    fig.innerHTML = art[key];
+    if (before && before.parentNode) before.parentNode.insertBefore(fig, before);
+    else sec.appendChild(fig);
+  };
+
+  const about = document.getElementById("about");
+  const exp = document.getElementById("experience");
+  const contact = document.getElementById("contact");
+  if (about) place(about, "about", about.querySelector(".section__head") ? about.querySelector(".section__head").nextSibling : null);
+  if (exp) place(exp, "experience", exp.querySelector(".section__head") ? exp.querySelector(".section__head").nextSibling : null);
+  if (contact) place(contact, "contact", null);
+
+  /* stagger: heading, then copy, then content */
+  const targets = [];
+  document.querySelectorAll("section").forEach((sec) => {
+    const head = sec.querySelector(":scope > .section__head");
+    const headKids = head ? Array.from(head.children) : [];
+    headKids.forEach((el, i) => {
+      if (!el.hasAttribute("data-reveal")) el.setAttribute("data-reveal", "");
+      el.style.setProperty("--d", i * 70 + "ms");
+      targets.push(el);
+    });
+    Array.from(sec.children).forEach((el, i) => {
+      if (el === head || el.tagName === "FIGURE") return;
+      if (el.hasAttribute("data-reveal") && targets.indexOf(el) > -1) return;
+      el.setAttribute("data-reveal", "");
+      el.style.setProperty("--d", 140 + i * 90 + "ms");
+      targets.push(el);
+    });
   });
+
+  const pending = targets.filter((el) => !el.classList.contains("is-in"));
+  if (reduce) {
+    pending.forEach((el) => el.classList.add("is-in"));
+    return;
+  }
+  const io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        en.target.classList.add("is-in");
+        io.unobserve(en.target);
+      });
+    },
+    { threshold: 0, rootMargin: "0px 0px -6% 0px" }
+  );
+  pending.forEach((el) => io.observe(el));
+  setTimeout(() => {
+    pending.forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight && r.bottom > 0) el.classList.add("is-in");
+    });
+  }, 2200);
 })();
 
