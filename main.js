@@ -660,7 +660,7 @@
   requestAnimationFrame(frame);
 })();
 
-/* toys.js â playful mouse toys: flingable orb, throwable chips, springy portrait,
+/* toys.js - playful mouse toys: flingable orb, throwable chips, springy portrait,
    click bursts, a scored mini game and a hidden easter egg.
    Vanilla only. Respects reduced motion. Pauses when the tab is hidden. */
 (() => {
@@ -685,6 +685,7 @@
     box-shadow:0 0 0 1px rgba(200,255,61,.5), 0 14px 34px rgba(143,199,31,.42), inset 0 -8px 16px rgba(0,0,0,.22);
     cursor:grab; touch-action:none; z-index:4; will-change:transform;
     display:grid; place-items:center; }
+  .orb.is-known::after{ display:none; }
   .orb::after{ content:"drag me"; font-family:"JetBrains Mono",monospace; font-size:8.5px;
     letter-spacing:.1em; text-transform:uppercase; color:rgba(14,20,6,.62); white-space:nowrap; }
   .orb.is-held{ cursor:grabbing; box-shadow:0 0 0 1px rgba(200,255,61,.75), 0 0 40px rgba(200,255,61,.55); }
@@ -948,10 +949,13 @@
     const bounds = () => ({ w: hero.clientWidth, h: hero.clientHeight });
     const place = () => {
       const b = bounds();
-      x = b.w - (b.w < 760 ? 74 : 190);
-      y = Math.min(230, b.h * 0.42);
+      x = b.w < 760 ? b.w - 80 : b.w - 230;
+      y = Math.min(250, b.h * 0.4);
+      vx = -0.85;
+      vy = 0.55;
       ready = true;
       paint();
+      kick();
     };
     const paint = () => {
       orb.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
@@ -962,19 +966,18 @@
       last = t;
       const b = bounds();
       if (!held) {
-        vy += 0.62 * dt;
-        vx *= 0.995;
-        vy *= 0.995;
+        vx *= 0.994;
+        vy *= 0.994;
         x += vx * dt;
         y += vy * dt;
         if (x < R) { x = R; vx = Math.abs(vx) * 0.78; }
         if (x > b.w - R) { x = b.w - R; vx = -Math.abs(vx) * 0.78; }
-        if (y > b.h - R) { y = b.h - R; vy = -Math.abs(vy) * 0.74; vx *= 0.985; if (Math.abs(vy) < 0.6) vy = 0; }
-        if (y < R) { y = R; vy = Math.abs(vy) * 0.7; }
+        if (y > b.h - R) { y = b.h - R; vy = -Math.abs(vy) * 0.86; }
+        if (y < R) { y = R; vy = Math.abs(vy) * 0.86; }
+        if (Math.abs(vx) < 0.35 && Math.abs(vy) < 0.35) { vx = (Math.random() < 0.5 ? -1 : 1) * 0.55; vy = (Math.random() < 0.5 ? -1 : 1) * 0.42; }
       }
       paint();
-      const still = !held && Math.abs(vx) < 0.06 && Math.abs(vy) < 0.06 && y > b.h - R - 2;
-      if (still || !inView || document.hidden) { raf = null; last = 0; return; }
+      if (!inView || document.hidden) { raf = null; last = 0; return; }
       raf = requestAnimationFrame(frame);
     };
     const kick = () => {
@@ -985,6 +988,7 @@
     let px = 0;
     let py = 0;
     orb.addEventListener("pointerdown", (e) => {
+      orb.classList.add("is-known");
       held = true;
       px = e.clientX;
       py = e.clientY;
@@ -1044,7 +1048,7 @@
           <div class="toy__best">best run <b id="toyBest">0</b></div>
         </div>
         <div class="toy__pad" id="toyPad" role="application" aria-label="Catch the dot mini game">
-          <span class="toy__hud">score <b id="toyScore">0</b> Â· <span id="toyTime">15</span>s Â· x<span id="toyStreak">1</span></span>
+          <span class="toy__hud">score <b id="toyScore">0</b> / <span id="toyTime">15</span>s / x<span id="toyStreak">1</span></span>
         </div>
       </div>`;
     footer.parentNode.insertBefore(section, footer);
@@ -1086,7 +1090,7 @@
       if (dot) { dot.remove(); dot = null; }
       const again = document.createElement("div");
       again.className = "toy__again";
-      again.textContent = `again Â· score ${score}`;
+      again.textContent = `again / score ${score}`;
       again.addEventListener("pointerdown", (e) => { e.stopPropagation(); again.remove(); start(); });
       pad.appendChild(again);
     };
