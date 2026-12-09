@@ -58,6 +58,8 @@ function __stepperInit() {
 
   function measure() {
     var prev = track.style.transform;
+    var prevTr = track.style.transition;
+    track.style.transition = 'none';
     track.style.transform = 'translate3d(0px,0,0)';
     var sr = railwrap.getBoundingClientRect();
     sr = { left: sr.left + railwrap.clientLeft, width: railwrap.clientWidth };
@@ -71,6 +73,8 @@ function __stepperInit() {
     });
     edges.min = minL; edges.max = maxR;
     track.style.transform = prev || 'translate3d(0px,0,0)';
+    track.offsetWidth;
+    track.style.transition = prevTr;
   }
 
   function layout() {
