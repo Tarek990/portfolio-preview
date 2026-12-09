@@ -334,9 +334,9 @@
     showToast._t = setTimeout(() => toast.classList.remove("is-visible"), 1800);
   };
   copyBtn?.addEventListener("click", async () => {
+    showToast("Email copied");
     try {
       await navigator.clipboard.writeText(email);
-      showToast("Email copied");
     } catch {
       const ta = document.createElement("textarea");
       ta.value = email;
