@@ -322,9 +322,16 @@
   const showToast = (msg) => {
     if (!toast) return;
     toast.textContent = msg;
+    const anchor = document.activeElement;
+    if (anchor && anchor.getBoundingClientRect && anchor !== document.body) {
+      const r = anchor.getBoundingClientRect();
+      toast.style.left = Math.round(r.left + r.width / 2) + "px";
+      toast.style.top = Math.round(r.top - 8) + "px";
+      toast.style.bottom = "auto";
+    }
     toast.classList.add("is-visible");
     clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => toast.classList.remove("is-visible"), 2200);
+    showToast._t = setTimeout(() => toast.classList.remove("is-visible"), 1400);
   };
   copyBtn?.addEventListener("click", async () => {
     try {
@@ -1925,7 +1932,15 @@
         const back = o.z < 0.12;
         const clips = Math.abs(o.x) + bw / 2 > w / 2 - 10 || Math.abs(o.y) + bh / 2 > h / 2 - 10;
         const crowded = narrow && placed.length >= 5;
-        if (hit || clips || crowded || (back && placed.length > (narrow ? 2 : 4))) { o.el.style.opacity = "0"; continue; }
+        const triTop = -R * 1.07, triBot = R * 1.07;
+        const bandTop = Math.max(box.y, triTop), bandBot = Math.min(box.y + box.h, triBot);
+        let crosses = false;
+        if (bandBot > bandTop) {
+          const hw = R * 1.07 * ((bandBot - triTop) / (2.14 * R));
+          const near = box.x > 0 ? box.x : (box.x + box.w < 0 ? -(box.x + box.w) : 0);
+          crosses = near < hw + 8;
+        }
+        if (hit || clips || crowded || crosses || (back && placed.length > (narrow ? 2 : 4))) { o.el.style.opacity = "0"; continue; }
         placed.push(box);
         o.el.style.transform = `translate(-50%,-50%) translate3d(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px,0) scale(${o.sc.toFixed(3)})`;
         o.el.style.opacity = back ? (0.52 + 0.24 * o.z).toFixed(2) : "1";
