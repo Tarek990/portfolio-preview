@@ -21,10 +21,12 @@
   var compact = false;
   var lastY = scrollY();
   var lastH = docHeight();
+  var lastVH = window.innerHeight;
   var acc = 0;
   var lockUntil = 0;
   var lastFlip = 0;
-  var FLIP_AT = 26;    /* net px in one direction before the state flips */
+  var FLIP_AT = 30;    /* net px in one direction before the state flips */
+  var JUMP = 150;      /* a single frame this big is a layout jump, not a scroll */
   var SETTLE = 480;    /* ms after a flip during which we do not flip back */
   var TICKING = false;
 
@@ -51,6 +53,18 @@
     TICKING = false;
     var y = scrollY();
     var h = docHeight();
+    var vh = window.innerHeight;
+    /* iOS collapses and expands the address bar while you scroll: the visual
+       viewport changes height and the browser moves the scroll position for us.
+       None of that is the reader scrolling, so it must not count as direction. */
+    if (Math.abs(vh - lastVH) > 0.5) {
+      lastVH = vh;
+      lastY = y;
+      lastH = h;
+      acc = 0;
+      lockUntil = now() + 260;
+      return;
+    }
     /* the page itself changed size (bar grew, image decoded, address bar): the
        browser may move the scroll position for us, which is not the reader scrolling */
     if (Math.abs(h - lastH) > 0.5) {
@@ -62,6 +76,7 @@
     var d = y - lastY;
     lastY = y;
     if (!d) return;
+    if (Math.abs(d) > JUMP) { acc = 0; return; }
     if (now() < lockUntil) { acc = 0; return; }
     if (y < 80) {
       acc = 0;
@@ -92,8 +107,16 @@
   setInterval(onScroll, 180);
   window.addEventListener('resize', function () {
     lastH = docHeight();
+    lastVH = window.innerHeight;
     lastY = scrollY();
-    if (scrollY() < 80 && compact) setCompact(false, 'resize');
+    acc = 0;
+    lockUntil = now() + 350;
+  });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', function () {
+    lastVH = window.innerHeight;
+    lastY = scrollY();
+    acc = 0;
+    lockUntil = now() + 350;
   });
 
   /* ---- put every timeline dot on the track, whichever direction the page runs ---- */
