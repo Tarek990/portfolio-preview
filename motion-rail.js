@@ -54,23 +54,25 @@ function __stepperInit() {
 
   var centers = [];
   var halfW = 120;
-  var edges = { min: 0, max: 0 };
+  /* geometry read from the elements themselves, so LTR and RTL share one code path:
+     base = the track's own start edge inside the clip box, tw = track width, cw = clip width */
+  var base = 0, tw = 0, cw = 0;
 
   function measure() {
     var prev = track.style.transform;
     var prevTr = track.style.transition;
     track.style.transition = 'none';
     track.style.transform = 'translate3d(0px,0,0)';
-    var sr = rail.getBoundingClientRect();
-    var minL = Infinity, maxR = -Infinity;
+    var cr = rail.getBoundingClientRect();
+    var tr = track.getBoundingClientRect();
+    cw = rail.clientWidth;
+    base = tr.left - cr.left;
+    tw = tr.width;
     centers = planets.map(function (pl) {
       var r = pl.getBoundingClientRect();
       halfW = r.width / 2;
-      if (r.left - sr.left < minL) minL = r.left - sr.left;
-      if (r.right - sr.left > maxR) maxR = r.right - sr.left;
-      return r.left + r.width / 2 - sr.left;
+      return r.left + r.width / 2 - tr.left;
     });
-    edges.min = minL; edges.max = maxR;
     track.style.transform = prev || 'translate3d(0px,0,0)';
     track.offsetWidth;
     track.style.transition = prevTr;
@@ -94,12 +96,13 @@ function __stepperInit() {
     var i0 = Math.floor(frac);
     var i1 = Math.min(i0 + 1, planets.length - 1);
     var t = frac - i0;
-    if (!centers.length) measure();
+    if (!centers.length || !tw) measure();
     var want = (centers[i0] || 0) + ((centers[i1] || 0) - (centers[i0] || 0)) * t;
-    var x = stage.clientWidth / 2 - want;
-    /* clamp on transform-free geometry so the rail never runs past its ends */
-    var xMin = rail.clientWidth - edges.max;
-    var xMax = -edges.min;
+    /* put the wanted point at the clip centre, then pull it back so the track's own
+       start edge or end edge sits flush and never leaves empty space */
+    var x = cw / 2 - base - want;
+    var xMin = cw - base - tw;
+    var xMax = -base;
     if (xMin > xMax) x = (xMin + xMax) / 2;
     else if (x < xMin) x = xMin;
     else if (x > xMax) x = xMax;
