@@ -1,9 +1,12 @@
-/* RTL text fixes: mirror directional arrow glyphs and isolate Latin runs inside Arabic. */
+/* RTL text fixes: mirror arrow glyphs, isolate Latin and numeric runs inside Arabic,
+   and normalise Arabic-Indic digits to Latin so one numeral convention is used. */
 (function () {
   var ARROW = /[→←➜➝]/;
   var ARROW_SPLIT = /([→←➜➝])/;
-  var LATIN = /[A-Za-z][A-Za-z0-9@._+\/#-]*/g;
+  var LATIN = /[A-Za-z][A-Za-z0-9@._+\/#-]*|[+]?\d[\d.,]*/g;
   var ARABIC = /[\u0600-\u06FF]/;
+  var DIGITS = { '\u0660':'0','\u0661':'1','\u0662':'2','\u0663':'3','\u0664':'4','\u0665':'5','\u0666':'6','\u0667':'7','\u0668':'8','\u0669':'9',
+                 '\u06F0':'0','\u06F1':'1','\u06F2':'2','\u06F3':'3','\u06F4':'4','\u06F5':'5','\u06F6':'6','\u06F7':'7','\u06F8':'8','\u06F9':'9' };
   var busy = false;
 
   function wrapArrows(root) {
@@ -33,12 +36,24 @@
     });
   }
 
+  function normaliseDigits(root) {
+    if (document.documentElement.lang !== 'ar') return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = walker.nextNode())) {
+      if (!/[\u0660-\u0669\u06F0-\u06F9]/.test(n.nodeValue)) continue;
+      var p = n.parentNode;
+      if (!p || p.nodeType !== 1 || p.closest('script, style')) continue;
+      n.nodeValue = n.nodeValue.replace(/[\u0660-\u0669\u06F0-\u06F9]/g, function (d) { return DIGITS[d] || d; });
+    }
+  }
+
   function isolateLatin(root) {
     if (document.documentElement.lang !== 'ar') return;
     var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
     var nodes = [], n;
     while ((n = walker.nextNode())) {
-      if (!/[A-Za-z]/.test(n.nodeValue)) continue;
+      if (!/[A-Za-z0-9]/.test(n.nodeValue)) continue;
       var p = n.parentNode;
       if (!p || p.nodeType !== 1) continue;
       if (p.closest('script, style, svg, .ltr-run, .dir-glyph')) continue;
@@ -73,15 +88,13 @@
   function run() {
     if (busy) return;
     busy = true;
-    try { wrapArrows(document.body); isolateLatin(document.body); } catch (e) {}
+    try { wrapArrows(document.body); normaliseDigits(document.body); isolateLatin(document.body); } catch (e) {}
     busy = false;
   }
 
   document.addEventListener('DOMContentLoaded', run);
   window.addEventListener('load', run);
-  new MutationObserver(run).observe(document.documentElement, {
-    attributes: true, attributeFilter: ['lang']
-  });
+  new MutationObserver(run).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   setTimeout(run, 400);
   setTimeout(run, 1200);
   setTimeout(run, 2200);

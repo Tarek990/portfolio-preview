@@ -340,7 +340,7 @@ html[data-theme="light"] .doodle,html[data-theme="light"] .doodle *{color:#a96a1
    the measured behaviour ties it to scroll direction instead */
 .nav.is-tight .nav__links,
 .nav.is-tight .nav__inner > .btn{opacity:1!important;filter:none!important;transform:none!important;pointer-events:auto!important}
-.nav.is-compact .nav__inner{width:108px!important;max-width:108px!important}
+.nav.is-compact .nav__inner{width:238px!important;max-width:238px!important}
 /* the old build slid the whole bar off on scroll down; the measured behaviour shrinks it instead */
 .nav.is-hidden{transform:none!important}
 .nav .nav__links,
@@ -388,6 +388,9 @@ html[data-theme="light"] .timeline__item.is-lit .timeline__dot{
 /* phone: the same shrink reads as the bar tightening and the tool buttons stepping back */
 @media (max-width:560px){
   .nav.is-compact .nav__inner{width:100%!important;max-width:none!important;height:48px!important}
-  .nav.is-compact .nav__tool{opacity:0!important;filter:blur(6px)!important;pointer-events:none!important;transform:translateY(-12px)!important}
   .nav.is-compact .nav__logo-mark{transform:scale(.9)}
 }
+
+/* RTL: the timeline track and its dots mirror so the dots sit on the line */
+[dir="rtl"] .timeline__line{left:auto;right:7px}
+[dir="rtl"] .timeline__dot{left:auto;right:-34px}
