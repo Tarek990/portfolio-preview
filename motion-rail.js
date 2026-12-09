@@ -77,6 +77,12 @@ function __stepperInit() {
       if (tile > 0 && Math.abs(tile - curW) > 0.5) {
         track.style.setProperty('--tile', tile.toFixed(2) + 'px');
         track.offsetWidth;
+        /* correct once so the track spans the clip width exactly and no tile peeks at the ends */
+        var d = cw - track.getBoundingClientRect().width;
+        if (Math.abs(d) > 0.5) {
+          track.style.setProperty('--tile', (tile + d / n).toFixed(2) + 'px');
+          track.offsetWidth;
+        }
       }
     }
     var tr = track.getBoundingClientRect();
@@ -135,6 +141,12 @@ function __stepperInit() {
     if (idx !== lastIdx) {
       lastIdx = idx;
       try { planets[idx].click(); } catch (err) {}
+      /* the card is rebuilt from the site's own data on click, so re-apply the language
+         to the fresh nodes and re-flip the arrows for the new direction */
+      try {
+        if (window.__setLang) window.__setLang(document.documentElement.lang === 'ar' ? 'ar' : 'en');
+      } catch (err) {}
+      fixArrows();
     }
     work.dataset.step = idx;
   }
