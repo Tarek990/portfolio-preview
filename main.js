@@ -331,7 +331,7 @@
     }
     toast.classList.add("is-visible");
     clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => toast.classList.remove("is-visible"), 1400);
+    showToast._t = setTimeout(() => toast.classList.remove("is-visible"), 1800);
   };
   copyBtn?.addEventListener("click", async () => {
     try {
