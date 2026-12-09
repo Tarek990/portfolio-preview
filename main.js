@@ -728,7 +728,7 @@
     font-family:"JetBrains Mono",monospace; font-size:9px; letter-spacing:.14em; text-transform:uppercase;
     color:rgba(244,244,240,.42); pointer-events:none; }
   @media (max-width:900px){ .shuttle{ width:132px; height:92px; top:6%; right:4%; } }
-  .star{ position:absolute; left:4%; top:56%; width:118px; height:118px; z-index:4; cursor:grab;
+  .star{ position:absolute; left:40%; top:29%; width:118px; height:118px; z-index:4; cursor:grab;
     touch-action:none; transform-style:preserve-3d; will-change:transform;
     filter:drop-shadow(0 0 22px rgba(200,255,61,.35)); }
   .star.is-held{ cursor:grabbing; }
@@ -740,7 +740,7 @@
   .star__back{ transform:rotateY(180deg); text-align:center; font-family:"JetBrains Mono",monospace;
     font-size:9px; line-height:1.5; letter-spacing:.06em; text-transform:uppercase; color:#e8ffb0; }
   .star__back b{ display:block; color:#f4f4f0; font-size:11px; letter-spacing:.02em; text-transform:none; }
-  @media (max-width:900px){ .star{ width:86px; height:86px; left:2%; top:60%; } }
+  @media (max-width:900px){ .star{ width:86px; height:86px; left:6%; top:34%; } }
   .flightrail{ position:fixed; right:14px; top:12vh; bottom:12vh; width:2px; z-index:2; pointer-events:none;
     background:linear-gradient(to bottom, rgba(200,255,61,.06), rgba(200,255,61,.22), rgba(200,255,61,.06)); }
   .flightrail__fill{ position:absolute; left:0; top:0; width:100%; height:0%;
@@ -1365,7 +1365,7 @@
     const dock = () => {
       const w = hero.clientWidth, h = hero.clientHeight;
       const left = w < 760 ? Math.max(14, w * 0.5 - 125) : Math.max(24, w * 0.055);
-      const top = Math.min(h * 0.7, h - 150);
+      const top = Math.max(24, h - 148);
       card.style.left = left + "px";
       card.style.top = top + "px";
       paint();
