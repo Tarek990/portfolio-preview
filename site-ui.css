@@ -272,3 +272,10 @@ html[data-theme="light"] .hero__title-line--outline {
   color: transparent !important;
   -webkit-text-stroke: 1.5px rgba(138, 84, 16, 0.6) !important;
 }
+
+
+/* ---------- rtl: the project count must read 01 / 06, not 06 / 01 ---------- */
+[dir="rtl"] .pstage__count {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
