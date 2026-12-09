@@ -26,6 +26,21 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="style.css?v=84" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="site-ui.css?v=1" />
+    <script>
+      (function () {
+        try {
+          var l = localStorage.getItem("tarek-lang");
+          var t = localStorage.getItem("tarek-theme");
+          if (l === "ar") { document.documentElement.lang = "ar"; document.documentElement.dir = "rtl"; }
+          document.documentElement.setAttribute("data-theme", t === "light" ? "light" : "dark");
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div class="cursor" id="cursor" aria-hidden="true">
@@ -632,5 +647,6 @@
     <div class="toast" id="toast" role="status" aria-live="polite">Email copied</div>
 
     <script src="main.js?v=85" defer></script>
+    <script src="site-i18n.js?v=1" defer></script>
   </body>
               </html>
