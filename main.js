@@ -695,10 +695,10 @@
   .idcard.is-flipped .idcard__inner{ transform:rotateY(180deg); }
   .idcard__face{ position:absolute; inset:0; border-radius:16px; padding:14px 16px;
     background:linear-gradient(150deg,rgba(24,26,20,.97),rgba(14,15,12,.97));
-    border:1px solid rgba(183,156,250,.35); box-shadow:0 18px 40px rgba(0,0,0,.55);
+    border:1px solid rgb(244, 200, 144,.35); box-shadow:0 18px 40px rgba(0,0,0,.55);
     -webkit-backface-visibility:hidden; backface-visibility:hidden;
     display:flex; gap:12px; align-items:center; overflow:hidden; }
-  .idcard.is-held .idcard__face{ border-color:rgba(183,156,250,.8); box-shadow:0 26px 54px rgba(0,0,0,.6), 0 0 30px rgba(183,156,250,.2); }
+  .idcard.is-held .idcard__face{ border-color:rgb(244, 200, 144,.8); box-shadow:0 26px 54px rgba(0,0,0,.6), 0 0 30px rgb(244, 200, 144,.2); }
   .idcard__back{ transform:rotateY(180deg); display:block; padding:12px 14px; }
   .idcard__logo{ flex:0 0 34px; height:34px; border-radius:10px; display:grid; place-items:center;
     background:#f4b860; color:#14100b; font-family:"JetBrains Mono",monospace; font-size:12px; font-weight:700; }
@@ -706,13 +706,13 @@
   .idcard__body b{ font-size:14px; letter-spacing:-.01em; color:#f8f3e8; }
   .idcard__body span{ font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:rgba(244,244,240,.55);
     font-family:"JetBrains Mono",monospace; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .idcard__body em{ font-style:normal; font-size:10.5px; color:rgba(183,156,250,.85); font-family:"JetBrains Mono",monospace;
+  .idcard__body em{ font-style:normal; font-size:10.5px; color:rgb(244, 200, 144,.85); font-family:"JetBrains Mono",monospace;
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .idcard__hint{ position:absolute; right:10px; top:8px; font-family:"JetBrains Mono",monospace;
     font-size:8px; letter-spacing:.12em; text-transform:uppercase; color:rgba(244,244,240,.4); }
   .idcard.is-known .idcard__hint{ display:none; }
   .idcard__back b{ display:block; font-family:"JetBrains Mono",monospace; font-size:9px; letter-spacing:.14em;
-    text-transform:uppercase; color:rgba(183,156,250,.8); margin-bottom:7px; }
+    text-transform:uppercase; color:rgb(244, 200, 144,.8); margin-bottom:7px; }
   .idcard__skills{ display:flex; flex-wrap:wrap; gap:5px; }
   .idcard__skills span{ font-family:"JetBrains Mono",monospace; font-size:9.5px; letter-spacing:.04em;
     color:rgba(244,244,240,.86); border:1px solid rgba(244,244,240,.16); border-radius:999px; padding:2px 7px; }
@@ -725,13 +725,13 @@
   .spacefx{ position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; }
   .nebula{ position:fixed; inset:-12%; z-index:-1; pointer-events:none; opacity:.95;
     background:
-      radial-gradient(38% 30% at 20% 16%, rgba(126,90,220,.34), transparent 70%),
+      radial-gradient(38% 30% at 20% 16%, rgb(217, 163, 93,.34), transparent 70%),
       radial-gradient(34% 28% at 78% 26%, rgba(64,196,196,.22), transparent 72%),
-      radial-gradient(28% 22% at 64% 80%, rgba(183,156,250,.09), transparent 70%),
-      radial-gradient(42% 32% at 10% 84%, rgba(96,72,186,.22), transparent 72%);
+      radial-gradient(28% 22% at 64% 80%, rgb(244, 200, 144,.09), transparent 70%),
+      radial-gradient(42% 32% at 10% 84%, rgb(183, 136, 75,.22), transparent 72%);
     filter:blur(26px) saturate(112%); }
   .nebula::after{ content:""; position:absolute; inset:0;
-    background:linear-gradient(114deg, transparent 30%, rgba(186,198,255,.10) 44%, rgba(255,255,255,.055) 50%, rgba(186,198,255,.09) 56%, transparent 70%);
+    background:linear-gradient(114deg, transparent 30%, rgb(244, 200, 144,.10) 44%, rgba(255,255,255,.055) 50%, rgb(244, 200, 144,.09) 56%, transparent 70%);
     filter:blur(30px); }
   @media (max-width:720px){ .nebula{ opacity:.8; } }
 
@@ -742,25 +742,25 @@
     background:
       radial-gradient(circle at 30% 26%, rgba(255,255,255,.20), rgba(255,255,255,0) 40%),
       repeating-linear-gradient(-14deg, rgba(255,255,255,.07) 0 6px, rgba(0,0,0,.05) 6px 17px, rgba(255,255,255,.035) 17px 29px),
-      radial-gradient(circle at 31% 27%, #cdbcff 0%, #8b6ee0 34%, #4a3580 62%, #1d1636 84%, #0b0817 100%);
+      radial-gradient(circle at 31% 27%, #f4c890 0%, #ddae71 34%, #7e5f37 62%, #352817 84%, #302312 100%);
     box-shadow:
       inset -70px -46px 150px rgba(0,0,0,.88),
-      inset -20px -14px 60px rgba(6,4,14,.7),
+      inset -20px -14px 60px rgb(51, 35, 16,.7),
       inset 34px 24px 90px rgba(255,255,255,.10),
-      0 0 160px rgba(122,92,222,.24); }
+      0 0 160px rgb(219, 165, 95,.24); }
   @media (max-width:900px){ .bigplanet{ width:70vw; right:-18%; top:-8%; opacity:.6; } }
   main{ position:relative; z-index:1; }
   .shuttle{ position:absolute; top:9%; right:5%; width:196px; height:134px; z-index:4;
     cursor:grab; touch-action:none; transform-style:preserve-3d; will-change:transform;
     filter:drop-shadow(0 18px 34px rgba(0,0,0,.65)); }
-  .shuttle.is-held{ cursor:grabbing; filter:drop-shadow(0 22px 40px rgba(183,156,250,.25)); }
+  .shuttle.is-held{ cursor:grabbing; filter:drop-shadow(0 22px 40px rgb(244, 200, 144,.25)); }
   .shuttle__hint{ position:absolute; left:50%; bottom:-6px; transform:translateX(-50%);
     font-family:"JetBrains Mono",monospace; font-size:9px; letter-spacing:.14em; text-transform:uppercase;
     color:rgba(244,244,240,.42); pointer-events:none; }
   @media (max-width:900px){ .shuttle{ width:132px; height:92px; top:6%; right:4%; } }
   .star{ position:absolute; left:40%; top:13%; width:118px; height:118px; z-index:4; cursor:grab;
     touch-action:none; transform-style:preserve-3d; will-change:transform;
-    filter:drop-shadow(0 0 22px rgba(183,156,250,.35)); }
+    filter:drop-shadow(0 0 22px rgb(244, 200, 144,.35)); }
   .star.is-held{ cursor:grabbing; }
   .star__inner{ position:relative; width:100%; height:100%; transform-style:preserve-3d;
     transition:transform .7s cubic-bezier(.2,.8,.2,1); }
@@ -769,20 +769,20 @@
     -webkit-backface-visibility:hidden; backface-visibility:hidden; }
   .star__back{ transform:rotateY(180deg); text-align:center; font-family:"JetBrains Mono",monospace;
     font-size:12px; line-height:1.45; letter-spacing:.02em; color:#ffe9c2; padding:12px 14px;
-    background:rgba(8,11,9,.94); border:1px solid rgba(183,156,250,.42); border-radius:16px;
+    background:rgba(8,11,9,.94); border:1px solid rgb(244, 200, 144,.42); border-radius:16px;
     box-shadow:0 10px 34px rgba(0,0,0,.6); }
   .star__back b{ display:block; color:#fff3e0; font-size:15px; letter-spacing:0; margin-bottom:3px; }
-  .star__back-sub{ display:block; margin-top:7px; color:rgba(231,220,255,.72); font-size:11px; letter-spacing:.08em; text-transform:uppercase; }
+  .star__back-sub{ display:block; margin-top:7px; color:rgb(244, 200, 144,.72); font-size:11px; letter-spacing:.08em; text-transform:uppercase; }
   .star.is-flipped{ width:158px; height:158px; margin-left:-20px; margin-top:-20px; filter:none; }
   .star{ transition:width .35s ease, height .35s ease, margin .35s ease; }
   @media (max-width:900px){ .star{ width:86px; height:86px; left:6%; top:34%; } }
   .flightrail, .rocket{ display:none !important; }
   .flightrail-unused{ position:fixed; right:14px; top:12vh; bottom:12vh; width:2px; z-index:2; pointer-events:none;
-    background:linear-gradient(to bottom, rgba(183,156,250,.06), rgba(183,156,250,.22), rgba(183,156,250,.06)); }
+    background:linear-gradient(to bottom, rgb(244, 200, 144,.06), rgb(244, 200, 144,.22), rgb(244, 200, 144,.06)); }
   .flightrail__fill{ position:absolute; left:0; top:0; width:100%; height:0%;
-    background:linear-gradient(to bottom, rgba(183,156,250,.1), rgba(183,156,250,.85)); }
+    background:linear-gradient(to bottom, rgb(244, 200, 144,.1), rgb(244, 200, 144,.85)); }
   .rocket{ position:fixed; right:2px; top:0; width:36px; height:54px; z-index:3; pointer-events:none;
-    will-change:transform; filter:drop-shadow(0 0 10px rgba(183,156,250,.55)); }
+    will-change:transform; filter:drop-shadow(0 0 10px rgb(244, 200, 144,.55)); }
   @media (max-width:720px){ .flightrail{ right:8px; } .rocket{ right:2px; width:18px; height:28px; } }
 
   /* ---- skills ball inside the stack section ---- */
@@ -791,16 +791,16 @@
     font-family:"JetBrains Mono",monospace; font-size:10px; letter-spacing:.14em; text-transform:uppercase;
     color:rgba(244,244,240,.35); pointer-events:none; }
   .skillsball{ position:relative; width:100%; height:340px; border-radius:22px; overflow:hidden;
-    background:radial-gradient(circle at 50% 46%,rgba(183,156,250,.16),rgba(183,156,250,.04) 46%,transparent 70%),#080b09;
-    border:1px dashed rgba(183,156,250,.22); cursor:grab; touch-action:none; }
+    background:radial-gradient(circle at 50% 46%,rgb(244, 200, 144,.16),rgb(244, 200, 144,.04) 46%,transparent 70%),#080b09;
+    border:1px dashed rgb(244, 200, 144,.22); cursor:grab; touch-action:none; }
   .skillsball.is-held{ cursor:grabbing; }
   .skillsball span{ position:absolute; left:50%; top:50%; font-family:"JetBrains Mono",monospace;
     font-size:13.5px; letter-spacing:.03em; color:#fff3e0; white-space:nowrap; will-change:transform,opacity;
     text-shadow:0 1px 12px rgba(0,0,0,.95),0 0 2px rgba(0,0,0,.9); }
   .skillsball__globe{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); border-radius:50%;
-    border:1px solid rgba(183,156,250,.32); pointer-events:none;
-    background:radial-gradient(circle at 36% 30%,rgba(183,156,250,.13),rgba(183,156,250,.045) 52%,rgba(6,9,7,.55) 78%,rgba(6,9,7,.75) 100%);
-    box-shadow:inset 0 0 46px rgba(183,156,250,.10),inset -18px -22px 60px rgba(0,0,0,.55),0 0 46px rgba(183,156,250,.10); }
+    border:1px solid rgb(244, 200, 144,.32); pointer-events:none;
+    background:radial-gradient(circle at 36% 30%,rgb(244, 200, 144,.13),rgb(244, 200, 144,.045) 52%,rgba(6,9,7,.55) 78%,rgba(6,9,7,.75) 100%);
+    box-shadow:inset 0 0 46px rgb(244, 200, 144,.10),inset -18px -22px 60px rgba(0,0,0,.55),0 0 46px rgb(244, 200, 144,.10); }
   .skillsball__globe svg{ display:block; width:100%; height:100%; opacity:.55; }
 
   /* ---- idle life: nothing on the page sits dead ---- */
@@ -881,9 +881,9 @@
   /* ---- one big soft star behind each section's copy ---- */
   .section{ isolation:isolate; }
   .bigstar{ position:absolute; z-index:-1; pointer-events:none; opacity:.3;
-    background:radial-gradient(circle,rgba(183,156,250,.85),rgba(183,156,250,.30) 46%,transparent 72%);
+    background:radial-gradient(circle,rgb(244, 200, 144,.85),rgb(244, 200, 144,.30) 46%,transparent 72%);
     clip-path:polygon(50% 2%,56% 44%,98% 50%,56% 56%,50% 98%,44% 56%,2% 50%,44% 44%);
-    filter:blur(1.6px) drop-shadow(0 0 70px rgba(183,156,250,.22)); }
+    filter:blur(1.6px) drop-shadow(0 0 70px rgb(244, 200, 144,.22)); }
   @media (prefers-reduced-motion:reduce){ #portrait,.shuttle,.star{ animation:none; } }
 
   /* ---- project cards that turn over ---- */
@@ -894,7 +894,7 @@
   .project--flip.is-flipped .project__link{ transform:rotateY(180deg); }
   .project__back{ position:absolute; inset:0; transform:rotateY(180deg); -webkit-backface-visibility:hidden;
     backface-visibility:hidden; border-radius:var(--radius,18px); padding:26px 24px;
-    border:1px solid rgba(183,156,250,.3); background:linear-gradient(155deg,rgba(26,30,20,.98),rgba(13,14,11,.98));
+    border:1px solid rgb(244, 200, 144,.3); background:linear-gradient(155deg,rgba(26,30,20,.98),rgba(13,14,11,.98));
     display:flex; flex-direction:column; justify-content:center; gap:12px; cursor:pointer; }
   .project__back b{ font-size:20px; letter-spacing:-.01em; color:#f8f3e8; }
   .project__back .tags{ display:flex; flex-wrap:wrap; gap:6px; list-style:none; margin:0; padding:0; }
@@ -913,11 +913,11 @@
       -webkit-text-stroke:0;
       background-image:linear-gradient(96deg,#f7c98a 0%,#f4b860 32%,#ffcf9a 66%,#ffc773 100%);
       -webkit-background-clip:text; background-clip:text; color:transparent;
-      filter:drop-shadow(0 0 30px rgba(183,156,250,.24));
+      filter:drop-shadow(0 0 30px rgb(244, 200, 144,.24));
     }
   }
-  .eyebrow{ border-color:rgba(183,156,250,.34) !important;
-    background-image:linear-gradient(96deg,rgba(183,156,250,.16),rgba(255,209,102,.10)); }
+  .eyebrow{ border-color:rgb(244, 200, 144,.34) !important;
+    background-image:linear-gradient(96deg,rgb(244, 200, 144,.16),rgba(255,209,102,.10)); }
   .eyebrow::before{ content:"✦"; margin-right:7px; color:#ffc773; }
 
   /* ---- hero portrait: a slow float, never a shape change ---- */
@@ -927,10 +927,10 @@
 
   /* ---- travel meter: how far down the page you are ---- */
   .navprogress{ position:fixed; left:0; top:0; width:100%; height:2px; z-index:80;
-    background:rgba(183,156,250,.10); pointer-events:none; }
+    background:rgb(244, 200, 144,.10); pointer-events:none; }
   .navprogress i{ display:block; height:100%; width:0;
     background:linear-gradient(90deg,#f4b860,#ffcf9a 58%,#ffc773);
-    box-shadow:0 0 14px rgba(183,156,250,.55); }
+    box-shadow:0 0 14px rgb(244, 200, 144,.55); }
 
   /* ---- the nav contracts to the logo as he travels down, and opens back up on the way up ---- */
   .nav.is-hidden{ transform:none !important; }
@@ -938,7 +938,7 @@
     padding .45s var(--ease), gap .45s var(--ease), border-radius .55s var(--ease), box-shadow .45s var(--ease); }
   .nav.is-compact{ left:auto; right:clamp(12px,3vw,26px); width:74px; padding:0; gap:0;
     justify-content:center; overflow:hidden; border-radius:18px;
-    background:rgba(9,7,18,.86); border:1px solid rgba(183,156,250,.26);
+    background:rgb(47, 35, 19,.86); border:1px solid rgb(244, 200, 144,.26);
     box-shadow:0 12px 34px rgba(0,0,0,.5); backdrop-filter:blur(18px) saturate(140%); }
   .nav.is-compact > *:not(.nav__logo){ display:none !important; }
   .nav.is-compact{ overflow:hidden !important; }
@@ -956,14 +956,14 @@
   @media (max-width:430px){ .planets{ grid-template-columns:1fr; } }
   .planet{ appearance:none; -webkit-appearance:none; font:inherit; color:inherit; text-align:center;
     display:flex; flex-direction:column; align-items:center; gap:14px; padding:26px 18px 22px;
-    border-radius:20px; border:1px solid rgba(183,156,250,.16); background:rgba(12,9,22,.42);
+    border-radius:20px; border:1px solid rgb(244, 200, 144,.16); background:rgb(46, 35, 20,.42);
     cursor:pointer; transition:transform .45s var(--ease), border-color .35s ease, background .35s ease, box-shadow .45s var(--ease); }
-  .planet:hover{ transform:translateY(-4px); border-color:rgba(183,156,250,.42); }
+  .planet:hover{ transform:translateY(-4px); border-color:rgb(244, 200, 144,.42); }
   .planet:focus-visible{ outline:2px solid var(--acc-soft); outline-offset:3px; }
-  .planet.is-active{ border-color:rgba(183,156,250,.6); background:rgba(26,19,45,.66); box-shadow:0 18px 44px rgba(120,86,220,.18); }
+  .planet.is-active{ border-color:rgb(244, 200, 144,.6); background:rgb(46, 35, 20,.66); box-shadow:0 18px 44px rgb(217, 161, 89,.18); }
   .planet__ball{ position:relative; width:var(--p-size,92px); height:var(--p-size,92px); border-radius:50%; flex:0 0 auto;
     background:radial-gradient(circle at 30% 24%, var(--p-hi), var(--p-mid) 46%, var(--p-lo) 100%);
-    box-shadow:inset -16px -14px 30px rgba(3,2,10,.86), inset 8px 8px 22px rgba(255,255,255,.14),
+    box-shadow:inset -16px -14px 30px rgb(54, 36, 12,.86), inset 8px 8px 22px rgba(255,255,255,.14),
       inset 0 0 0 1px rgba(255,255,255,.07), 0 14px 30px rgba(0,0,0,.55);
     transition:transform .5s var(--ease), filter .5s var(--ease); animation:planetBob 7s ease-in-out infinite; }
   .planet__ball::before{ content:""; position:absolute; inset:0; border-radius:50%; pointer-events:none;
@@ -973,27 +973,27 @@
   .planet:nth-child(2n) .planet__ball{ animation-delay:-2.4s; }
   .planet:nth-child(3n) .planet__ball{ animation-delay:-4.1s; }
   .planet__ball::after{ content:""; position:absolute; left:-32px; right:-32px; top:50%; height:66px; margin-top:-33px;
-    border-radius:50%; border:1px solid rgba(231,220,255,.36); transform:rotate(var(--p-tilt,-17deg)) scaleY(var(--p-squash,.3)); pointer-events:none;
-    box-shadow:0 0 0 4px rgba(231,220,255,.10), 0 0 0 9px rgba(231,220,255,.15), 0 0 0 13px rgba(231,220,255,.06); }
+    border-radius:50%; border:1px solid rgb(244, 200, 144,.36); transform:rotate(var(--p-tilt,-17deg)) scaleY(var(--p-squash,.3)); pointer-events:none;
+    box-shadow:0 0 0 4px rgb(244, 200, 144,.10), 0 0 0 9px rgb(244, 200, 144,.15), 0 0 0 13px rgb(244, 200, 144,.06); }
   .planet.is-active .planet__ball{ transform:scale(1.1); }
   .planet__name{ font-size:14px; font-weight:600; letter-spacing:.01em; color:#f6f1e7; }
   .planet.is-active .planet__name{ color:#fff; }
   .planet__moon{ position:absolute; width:var(--m,10px); height:var(--m,10px); border-radius:50%; pointer-events:none;
-    background:radial-gradient(circle at 34% 30%, #fff3e0, #9d8ad6 62%, #4b3d7d 100%);
+    background:radial-gradient(circle at 34% 30%, #fff3e0, #d4b58c 62%, #7b613f 100%);
     box-shadow:0 3px 8px rgba(0,0,0,.55); animation:moonDrift 9s ease-in-out infinite; }
   @keyframes moonDrift{ 0%,100%{ transform:translate(0,0) } 50%{ transform:translate(3px,-5px) } }
   @media (prefers-reduced-motion:reduce){ .planet__moon{ animation:none; } }
   @keyframes planetBob{ 0%,100%{ transform:translateY(0) } 50%{ transform:translateY(-7px) } }
   .planet-panel{ margin-top:24px; display:grid; grid-template-columns:minmax(0,320px) minmax(0,1fr); gap:24px; align-items:start;
-    padding:22px; border-radius:22px; border:1px solid rgba(183,156,250,.2); background:rgba(11,8,20,.56); transition:opacity .3s ease; }
+    padding:22px; border-radius:22px; border:1px solid rgb(244, 200, 144,.2); background:rgb(47, 35, 20,.56); transition:opacity .3s ease; }
   .planet-panel.is-swapping{ opacity:.35; }
   .planet-panel__shot{ width:100%; aspect-ratio:16/10; object-fit:cover; object-position:top center; border-radius:14px;
-    border:1px solid rgba(183,156,250,.18); background:#100c1c; }
+    border:1px solid rgb(244, 200, 144,.18); background:#2e2315; }
   .planet-panel__body h3{ margin:0 0 10px; font-size:clamp(20px,2.2vw,27px); color:#fff3e0; }
   .planet-panel__body p{ margin:0 0 14px; color:rgba(243,241,233,.82); max-width:52ch; }
   .planet-panel__tags{ display:flex; flex-wrap:wrap; gap:6px; list-style:none; margin:0; padding:0; }
   .planet-panel__tags li{ font-family:"JetBrains Mono",monospace; font-size:10px; letter-spacing:.08em; text-transform:uppercase;
-    color:rgba(243,241,233,.8); border:1px solid rgba(183,156,250,.26); border-radius:999px; padding:4px 10px; }
+    color:rgba(243,241,233,.8); border:1px solid rgb(244, 200, 144,.26); border-radius:999px; padding:4px 10px; }
   .planet-panel__cta{ display:inline-flex; align-items:center; gap:9px; margin-top:18px; padding:11px 20px; border-radius:999px;
     background:var(--acc); color:#14100b; font-weight:600; text-decoration:none; font-size:14px;
     transition:transform .35s var(--ease), background .3s ease; }
@@ -1003,7 +1003,7 @@
 
   .toyfx{ position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:60; }
   .toy__toast{ position:fixed; left:50%; bottom:28px; transform:translate(-50%,16px); z-index:70;
-    background:rgba(183,156,250,.96); color:#14100b; font-family:"JetBrains Mono",monospace;
+    background:rgb(244, 200, 144,.96); color:#14100b; font-family:"JetBrains Mono",monospace;
     font-size:11px; letter-spacing:.12em; text-transform:uppercase; padding:10px 16px; border-radius:999px;
     opacity:0; transition:opacity .3s ease, transform .3s ease; pointer-events:none; }
   .toy__toast.is-on{ opacity:1; transform:translate(-50%,0); }
@@ -1154,7 +1154,7 @@
         sctx.beginPath(); sctx.arc(px, py, b.r, 0, Math.PI * 2); sctx.fillStyle = g; sctx.fill();
         sctx.globalAlpha = 0.32;
         sctx.beginPath(); sctx.ellipse(px, py, b.r * 1.6, b.r * 0.4, -0.32, 0, Math.PI * 2);
-        sctx.strokeStyle = "rgba(183,156,250,.5)"; sctx.lineWidth = Math.max(1, b.r * 0.05); sctx.stroke();
+        sctx.strokeStyle = "rgb(244, 200, 144,.5)"; sctx.lineWidth = Math.max(1, b.r * 0.05); sctx.stroke();
         sctx.globalAlpha = 1;
       } else if (b.k === "moon") {
         sctx.globalAlpha = 0.42;
@@ -1178,7 +1178,7 @@
         sctx.fillRect(-b.s * 1.9, -b.s * 0.18, b.s * 1.3, b.s * 0.36);
         sctx.fillRect(b.s * 0.6, -b.s * 0.18, b.s * 1.3, b.s * 0.36);
         sctx.beginPath(); sctx.arc(0, 0, b.s * 0.42, 0, Math.PI * 2); sctx.fillStyle = "#dfe6ee"; sctx.fill();
-        sctx.fillStyle = "rgba(183,156,250,.55)";
+        sctx.fillStyle = "rgb(244, 200, 144,.55)";
         sctx.fillRect(-b.s * 0.42, -b.s * 0.1, b.s * 0.84, b.s * 0.2);
         sctx.restore(); sctx.globalAlpha = 1;
       }
@@ -1217,8 +1217,8 @@
       if (shoot.life <= 0) shoot = null;
       else {
         const g = sctx.createLinearGradient(shoot.x, shoot.y, shoot.x - 90, shoot.y - 34);
-        g.addColorStop(0, `rgba(231,220,255,${shoot.life})`);
-        g.addColorStop(1, "rgba(231,220,255,0)");
+        g.addColorStop(0, `rgb(244, 200, 144,${shoot.life})`);
+        g.addColorStop(1, "rgb(244, 200, 144,0)");
         sctx.strokeStyle = g;
         sctx.lineWidth = 1.6;
         sctx.beginPath();
@@ -1250,7 +1250,7 @@
             <stop offset="0" stop-color="#f8f3e8"/><stop offset="1" stop-color="#b9b9b0"/>
           </linearGradient>
           <linearGradient id="shipGlow" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#f4b860"/><stop offset="1" stop-color="rgba(183,156,250,0)"/>
+            <stop offset="0" stop-color="#f4b860"/><stop offset="1" stop-color="rgb(244, 200, 144,0)"/>
           </linearGradient>
         </defs>
         <path d="M150 62 L196 40 L206 48 L176 78 Z" fill="#8e8e86"/>
@@ -1356,7 +1356,7 @@
       <div class="star__inner">
         <div class="star__face">
           <svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">
-            <ellipse cx="50" cy="52" rx="47" ry="15" fill="none" stroke="rgba(183,156,250,.55)" stroke-width="3.2" transform="rotate(-16 50 52)"/>
+            <ellipse cx="50" cy="52" rx="47" ry="15" fill="none" stroke="rgb(244, 200, 144,.55)" stroke-width="3.2" transform="rotate(-16 50 52)"/>
             <circle cx="50" cy="50" r="31" fill="url(#pg)"/>
             <circle cx="40" cy="41" r="6" fill="#100c08" opacity=".25"/>
             <circle cx="58" cy="58" r="9" fill="#100c08" opacity=".2"/>
@@ -1364,8 +1364,8 @@
             <defs>
               <radialGradient id="pg" cx="36%" cy="30%" r="76%">
                 <stop offset="0" stop-color="#ffd9a0"/>
-                <stop offset=".5" stop-color="#a78bfa"/>
-                <stop offset="1" stop-color="#3b2a6b"/>
+                <stop offset=".5" stop-color="#f4c890"/>
+                <stop offset="1" stop-color="#694f2c"/>
               </radialGradient>
             </defs>
           </svg>
@@ -1862,7 +1862,7 @@
     const globe = document.createElement("div");
     globe.className = "skillsball__globe";
     globe.setAttribute("aria-hidden", "true");
-    globe.innerHTML = '<svg viewBox="0 0 100 100" fill="none" stroke="rgba(183,156,250,.30)" stroke-width=".5">'
+    globe.innerHTML = '<svg viewBox="0 0 100 100" fill="none" stroke="rgb(244, 200, 144,.30)" stroke-width=".5">'
       + '<ellipse cx="50" cy="50" rx="49" ry="49"/>'
       + '<ellipse cx="50" cy="50" rx="49" ry="17"/>'
       + '<ellipse cx="50" cy="50" rx="49" ry="34"/>'
@@ -2113,17 +2113,17 @@
     const cards = [].slice.call(grid.querySelectorAll(".project"));
     if (!cards.length) return;
     const PALETTE = [
-      { hi: "#fff3e0", mid: "#f4b860", lo: "#4a2c86", size: 108, tilt: -20, squash: 0.28, band: [2, 7, 9], bo: 0.55,
+      { hi: "#fff3e0", mid: "#f4b860", lo: "#845f2e", size: 108, tilt: -20, squash: 0.28, band: [2, 7, 9], bo: 0.55,
         moons: [{ s: 11, x: 78, y: 20 }] },
-      { hi: "#ffd9a0", mid: "#9a7ef0", lo: "#33205f", size: 84, tilt: -8, squash: 0.36, band: [3, 11, 13], bo: 0.42,
+      { hi: "#ffd9a0", mid: "#edbe81", lo: "#5d4322", size: 84, tilt: -8, squash: 0.36, band: [3, 11, 13], bo: 0.42,
         moons: [] },
-      { hi: "#e6d8ff", mid: "#a98cf5", lo: "#3b2470", size: 96, tilt: 13, squash: 0.26, band: [2, 5, 7], bo: 0.62,
+      { hi: "#f4c890", mid: "#f2c78f", lo: "#6e4f26", size: 96, tilt: 13, squash: 0.26, band: [2, 5, 7], bo: 0.62,
         moons: [{ s: 9, x: 14, y: 72 }, { s: 6, x: 84, y: 34 }] },
       { hi: "#fff3e0", mid: "#f7c98a", lo: "#a06a1f", size: 78, tilt: -26, squash: 0.4, band: [2, 9, 11], bo: 0.38,
         moons: [] },
-      { hi: "#cdbaff", mid: "#8f74e8", lo: "#3a2410", size: 100, tilt: 6, squash: 0.3, band: [4, 13, 16], bo: 0.5,
+      { hi: "#f4c890", mid: "#e5b577", lo: "#3a2410", size: 100, tilt: 6, squash: 0.3, band: [4, 13, 16], bo: 0.5,
         moons: [{ s: 10, x: 18, y: 24 }] },
-      { hi: "#e0d2ff", mid: "#b48cf0", lo: "#422a78", size: 90, tilt: -14, squash: 0.32, band: [2, 6, 8], bo: 0.58,
+      { hi: "#f4c890", mid: "#edc48f", lo: "#76562c", size: 90, tilt: -14, squash: 0.32, band: [2, 6, 8], bo: 0.58,
         moons: [] }
     ];
     const data = cards.map(function (card, i) {
@@ -2303,8 +2303,8 @@
     if (reduce) return;
     const ART = {
       comet: '<svg viewBox="0 0 200 130"><defs><linearGradient id="dc1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4b860" stop-opacity="0"/><stop offset=".6" stop-color="#f4b860" stop-opacity=".55"/><stop offset="1" stop-color="#fff3e0"/></linearGradient></defs><path d="M12 112 L142 46" stroke="url(#dc1)" stroke-width="2.4" stroke-linecap="round"/><path d="M44 124 L156 70" stroke="url(#dc1)" stroke-width="1.1" stroke-linecap="round" opacity=".5"/><circle cx="148" cy="43" r="17" fill="#f4b860" opacity=".15"/><circle cx="148" cy="43" r="7.5" fill="#fff3e0"/></svg>',
-      nebula: '<svg viewBox="0 0 220 170"><defs><radialGradient id="dn1"><stop offset="0" stop-color="#c3aaff" stop-opacity=".5"/><stop offset=".5" stop-color="#c8811f" stop-opacity=".17"/><stop offset="1" stop-color="#c8811f" stop-opacity="0"/></radialGradient></defs><ellipse cx="110" cy="85" rx="104" ry="70" fill="url(#dn1)"/><circle cx="80" cy="64" r="2" fill="#fff"/><circle cx="128" cy="94" r="1.4" fill="#fff" opacity=".8"/><circle cx="112" cy="52" r="1.1" fill="#fff" opacity=".65"/><circle cx="94" cy="112" r="1.2" fill="#ffe9c2" opacity=".7"/><circle cx="146" cy="64" r="1" fill="#fff" opacity=".5"/></svg>',
-      moon: '<svg viewBox="0 0 170 170"><ellipse cx="85" cy="96" rx="72" ry="27" fill="none" stroke="#f4b860" stroke-opacity=".22" stroke-width="1" transform="rotate(-16 85 96)"/><circle cx="78" cy="82" r="40" fill="#ffeccd" opacity=".95"/><circle cx="94" cy="70" r="38" fill="#0a0916" opacity=".92"/><circle cx="132" cy="52" r="2.6" fill="#ffc773" opacity=".9"/></svg>',
+      nebula: '<svg viewBox="0 0 220 170"><defs><radialGradient id="dn1"><stop offset="0" stop-color="#f4c890" stop-opacity=".5"/><stop offset=".5" stop-color="#c8811f" stop-opacity=".17"/><stop offset="1" stop-color="#c8811f" stop-opacity="0"/></radialGradient></defs><ellipse cx="110" cy="85" rx="104" ry="70" fill="url(#dn1)"/><circle cx="80" cy="64" r="2" fill="#fff"/><circle cx="128" cy="94" r="1.4" fill="#fff" opacity=".8"/><circle cx="112" cy="52" r="1.1" fill="#fff" opacity=".65"/><circle cx="94" cy="112" r="1.2" fill="#ffe9c2" opacity=".7"/><circle cx="146" cy="64" r="1" fill="#fff" opacity=".5"/></svg>',
+      moon: '<svg viewBox="0 0 170 170"><ellipse cx="85" cy="96" rx="72" ry="27" fill="none" stroke="#f4b860" stroke-opacity=".22" stroke-width="1" transform="rotate(-16 85 96)"/><circle cx="78" cy="82" r="40" fill="#ffeccd" opacity=".95"/><circle cx="94" cy="70" r="38" fill="#2e2314" opacity=".92"/><circle cx="132" cy="52" r="2.6" fill="#ffc773" opacity=".9"/></svg>',
       ringed: '<svg viewBox="0 0 190 150"><ellipse cx="95" cy="78" rx="74" ry="19" fill="none" stroke="#f4b860" stroke-opacity=".45" stroke-width="1.4" transform="rotate(-13 95 78)"/><circle cx="95" cy="74" r="33" fill="#c8811f" opacity=".5"/><circle cx="95" cy="74" r="33" fill="none" stroke="#ffe9c2" stroke-opacity=".28" stroke-width="1"/><path d="M22 96a74 19 0 0 1 74-30" fill="none" stroke="#ffe9c2" stroke-opacity=".3" stroke-width="1.4" transform="rotate(-13 95 78)"/></svg>',
       signal: '<svg viewBox="0 0 170 170"><circle cx="34" cy="136" r="4.5" fill="#ffc773"/><path d="M34 106a30 30 0 0 1 30 30" fill="none" stroke="#f4b860" stroke-opacity=".55" stroke-width="1.8" stroke-linecap="round"/><path d="M34 82a54 54 0 0 1 54 54" fill="none" stroke="#f4b860" stroke-opacity=".34" stroke-width="1.8" stroke-linecap="round"/><path d="M34 58a78 78 0 0 1 78 78" fill="none" stroke="#f4b860" stroke-opacity=".2" stroke-width="1.8" stroke-linecap="round"/></svg>'
     };
