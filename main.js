@@ -324,8 +324,9 @@
     toast.textContent = msg;
     if (anchor && anchor.getBoundingClientRect) {
       const r = anchor.getBoundingClientRect();
+      const above = window.innerWidth > 560;
       toast.style.left = Math.round(r.left + r.width / 2) + "px";
-      toast.style.top = Math.round(r.top - 8) + "px";
+      toast.style.top = Math.round(above ? r.top - 8 : r.bottom + 8) + "px";
       toast.style.bottom = "auto";
     }
     toast.classList.add("is-visible");
