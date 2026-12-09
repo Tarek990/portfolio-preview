@@ -823,7 +823,7 @@
   @media (max-width:720px){
     .shuttle, .star{ display:none !important; }
     .shuttle__hint{ display:none !important; }
-    .bigplanet{ opacity:.42; }
+    .bigplanet{ opacity:.28; top:-26%; right:-32%; }
     .hero{ padding-bottom: 18px; }
   }
 
