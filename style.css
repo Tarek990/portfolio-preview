@@ -2446,7 +2446,7 @@ body {
   text-shadow: none;
 }
 
-.skillsball span:nth-child(n + 7) {
+.skillsball span:nth-child(n + 8) {
   display: none !important;
 }
 
