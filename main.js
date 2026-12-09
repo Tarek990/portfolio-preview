@@ -383,6 +383,38 @@
   let visible = true;
   let rafId = null;
 
+  /* drag to spin, with inertia */
+  const drag = { on: false, x: 0, y: 0 };
+  let spinVel = 0.0022;
+  let tilt = 0;
+  canvas.style.touchAction = "pan-y";
+  canvas.style.cursor = "grab";
+  canvas.addEventListener("pointerdown", (e) => {
+    drag.on = true;
+    drag.x = e.clientX;
+    drag.y = e.clientY;
+    canvas.style.cursor = "grabbing";
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!drag.on) return;
+    const dx = e.clientX - drag.x;
+    const dy = e.clientY - drag.y;
+    drag.x = e.clientX;
+    drag.y = e.clientY;
+    spin += dx * 0.011;
+    spinVel = dx * 0.011;
+    tilt = Math.max(-0.7, Math.min(0.7, tilt + dy * 0.0035));
+  });
+  const endDrag = () => {
+    if (!drag.on) return;
+    drag.on = false;
+    canvas.style.cursor = "grab";
+  };
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", endDrag);
+  canvas.addEventListener("pointerleave", endDrag);
+
   for (let i = 0; i < N; i++) {
     const y = 1 - (i / (N - 1)) * 2;
     const r = Math.sqrt(Math.max(0, 1 - y * y));
@@ -438,10 +470,15 @@
 
     pointer.x += (pointer.tx - pointer.x) * 0.05;
     pointer.y += (pointer.ty - pointer.y) * 0.05;
-    if (!reduce) spin += 0.0022;
+    if (!drag.on) {
+      spin += spinVel;
+      spinVel *= 0.945;
+      tilt *= 0.94;
+      if (Math.abs(spinVel) < 0.0022 && !reduce) spinVel = 0.0022;
+    }
 
     const angleY = spin + pointer.x * 0.6;
-    const angleX = -0.28 + pointer.y * 0.35;
+    const angleX = -0.28 + pointer.y * 0.35 + tilt;
     const cosY = Math.cos(angleY);
     const sinY = Math.sin(angleY);
     const cosX = Math.cos(angleX);
@@ -622,7 +659,6 @@
   };
   requestAnimationFrame(frame);
 })();
-
 
 /* toys.js â playful mouse toys: flingable orb, throwable chips, springy portrait,
    click bursts, a scored mini game and a hidden easter egg.
