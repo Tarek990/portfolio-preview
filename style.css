@@ -2010,12 +2010,48 @@ div[id="top"] {
   max-width: 780px;
 }
 
+/* the travelling astronaut is gone from the whole site */
+.astroside {
+  display: none !important;
+}
+
+/* type retuned for the serif display face */
+.hero__title {
+  letter-spacing: -0.018em;
+  line-height: 0.95;
+}
+
+.section__title,
+.about__lead {
+  letter-spacing: -0.012em;
+  line-height: 1.06;
+}
+
+.eyebrow {
+  letter-spacing: 0.14em;
+}
+
+.hero__lede,
+.about__copy p {
+  line-height: 1.68;
+}
+
+@media (max-width: 560px) {
+  .hero {
+    padding-top: calc(var(--nav-h) + 16px);
+  }
+
+  .hero__title {
+    letter-spacing: -0.012em;
+  }
+}
+
 @media (min-width: 901px) {
   .idcard {
     left: auto !important;
     right: 5% !important;
     top: auto !important;
-    bottom: 20% !important;
+    bottom: 28% !important;
   }
 }
 
