@@ -680,7 +680,7 @@
     opacity:0; transition:opacity .3s ease; }
   .portrait:hover .portrait__grab{ opacity:1; }
 
-  .orb{ position:absolute; width:56px; height:56px; margin:-28px 0 0 -28px; border-radius:50%;
+  .orb{ position:absolute; top:0; left:0; width:56px; height:56px; margin:-28px 0 0 -28px; border-radius:50%;
     background:radial-gradient(circle at 34% 30%,#e8ff9a,#c8ff3d 55%,#8fc71f 100%);
     box-shadow:0 0 0 1px rgba(200,255,61,.5), 0 14px 34px rgba(143,199,31,.42), inset 0 -8px 16px rgba(0,0,0,.22);
     cursor:grab; touch-action:none; z-index:4; will-change:transform;
